@@ -1,0 +1,32 @@
+@inject TimeProvider Time
+
+@* A federation peer's sync state: syncing, failing (with the last error), or not yet tried *@
+<Tooltip Title="@Hint">
+    @if (Peer.LastSuccess is { } success && Time.GetUtcNow() - success < Stale && Peer.ConsecutiveFailures == 0)
+    {
+        <Tag Small Success Icon="IconType.CheckCircle">Syncing</Tag>
+    }
+    else if (Peer.ConsecutiveFailures > 0)
+    {
+        <Tag Small Danger Icon="IconType.XCircle">Failing</Tag>
+    }
+    else if (Peer.LastAttempt is null)
+    {
+        <Tag Small Icon="IconType.Clock">Pending</Tag>
+    }
+    else
+    {
+        <Tag Small Warning Icon="IconType.Warning">Stale</Tag>
+    }
+</Tooltip>
+
+@code {
+    [Parameter, EditorRequired] public PeerState Peer { get; set; } = default!;
+
+    /// <summary>Matches <see cref="PeerDirectory.Healthy"/>: older than this, a peer isn't vouched for.</summary>
+    static readonly TimeSpan Stale = TimeSpan.FromMinutes(10);
+
+    string Hint => Peer.ConsecutiveFailures > 0
+        ? $"{Peer.ConsecutiveFailures} failed sync(s) in a row: {Peer.LastError}"
+        : Peer.LastSuccess is { } s ? $"Last synced {Format.Relative(s, Time.GetUtcNow())}" : "Not synced yet";
+}

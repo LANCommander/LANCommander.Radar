@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!--
+    The admin interface as non-routable views. Each host (the standalone app, and later the
+    LANCommander server plugin) supplies its own @page wrappers and base path, because plugin
+    routes must live under /Plugins/ and LANCommander already owns paths such as /Servers.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="LANCommander.Server.UI" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LANCommander.Radar.Core\LANCommander.Radar.Core.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Federation\LANCommander.Radar.Federation.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.GameSpy\LANCommander.Radar.Protocols.GameSpy.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.Quake\LANCommander.Radar.Protocols.Quake.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.Unreal\LANCommander.Radar.Protocols.Unreal.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.HalfLife\LANCommander.Radar.Protocols.HalfLife.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.IdTech4\LANCommander.Radar.Protocols.IdTech4.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.Cube\LANCommander.Radar.Protocols.Cube.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.Doom\LANCommander.Radar.Protocols.Doom.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.Tribes\LANCommander.Radar.Protocols.Tribes.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.Quake3\LANCommander.Radar.Protocols.Quake3.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LANCommander.Radar.Tests" />
+  </ItemGroup>
+</Project>

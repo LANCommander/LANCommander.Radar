@@ -1,0 +1,24 @@
+@{ var v = typeof(App).Assembly.GetName().Version?.ToString() ?? "0"; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <HeadOutlet @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+
+    <Theme />
+    <link rel="stylesheet" href="_content/LANCommander.Server.UI/ui.css?v=@v" />
+    <link rel="stylesheet" href="css/app.css?v=@v" />
+</head>
+<body data-theme="dark">
+    <ComponentHost @rendermode="InteractiveServer" />
+    <LocalTimeInitializer @rendermode="InteractiveServer" />
+
+    <Routes @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+
+    <script src="_framework/blazor.web.js"></script>
+    <ThemeScripts />
+    <script type="module" src="@LANCommander.Server.UI.UIAssets.BundleUrl"></script>
+</body>
+</html>

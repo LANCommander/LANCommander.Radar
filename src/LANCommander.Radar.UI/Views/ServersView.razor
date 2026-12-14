@@ -1,0 +1,248 @@
+@inherits LiveView
+@inject IServerRegistry Registry
+@inject IGameCatalog Catalog
+@inject NavigationManager Navigation
+@inject RadarLinks Links
+@inject TimeProvider Time
+@inject ServerQueryTracker Queries
+@inject DialogService Dialogs
+
+@* Every listing in the registry, whatever its source. Read-only: listings expire on their own *@
+<PageHeader Title="Servers" Subtitle="Listings this node hands to game browsers">
+    <Extra>
+        <Flex Gap="Gap.Small" Align="Align.Center">
+            <Switch Value="Live" ValueChanged="SetLive">Live</Switch>
+        </Flex>
+    </Extra>
+</PageHeader>
+
+<PageContent>
+    <Flex Vertical Gap="Gap.Medium">
+        <Table TItem="ServerRow"
+               Items="_rows"
+               Key="r => r.Key"
+               Searchable
+               SearchPlaceholder="Search game, name, address or map"
+               SearchText="r => r.SearchText"
+               ShowTotal
+               PageSize="50"
+               OnRowClick="Select"
+               RowMark="@(r => r.Key == _selected?.Key ? "selected" : "")"
+               EmptyText="@EmptyText"
+               SettingsKey="radar-servers">
+            <LeftToolbar>
+                <Flex Gap="Gap.Small" Align="Align.Center" Wrap>
+                    <Segmented TValue="ServerSourceFilter" Items="SourceItems" Value="_source" ValueChanged="SetSource" Small />
+                    <Select TValue="string" Items="_protocolItems" Value="_protocol" ValueChanged="SetProtocol" Placeholder="All protocols" Clearable Small Style="width: 180px" />
+                    @if (!string.IsNullOrEmpty(_game))
+                    {
+                        <Tag OnClose="ClearGame" CloseLabel="Show all games">@GameLabel(_protocol, _game)</Tag>
+                    }
+                </Flex>
+            </LeftToolbar>
+            <Columns>
+                <BoundColumn Property="r => r.GameLabel" Title="Game" Sortable>
+                    <Flex Vertical Align="Align.Start">
+                        <span>@context.GameLabel</span>
+                        <Typography Secondary Small Code>@context.Record.Game</Typography>
+                    </Flex>
+                </BoundColumn>
+                <BoundColumn Property="r => r.Hostname" Title="Name" Sortable>
+                    @if (context.Hostname is { } hostname)
+                    {
+                        @hostname
+                    }
+                    else
+                    {
+                        <Typography Secondary>@NoNameText(context)</Typography>
+                    }
+                </BoundColumn>
+                <BoundColumn Property="r => r.Address" Title="Address" Sortable>
+                    <Typography Code>@context.Address</Typography>
+                </BoundColumn>
+                <BoundColumn Property="r => r.Map" Title="Map" Sortable>
+                    @(context.Map ?? "–")
+                </BoundColumn>
+                <BoundColumn Property="r => r.Players" Title="Players" AlignEnd Width="90px">
+                    @(context.Players ?? "–")
+                </BoundColumn>
+                <BoundColumn Property="r => r.Record.Source" Title="Source" Sortable Width="120px">
+                    <SourceTag Source="context.Record.Source" Origin="@context.Record.Origin" />
+                </BoundColumn>
+                <BoundColumn Property="r => r.Record.LastSeen" Title="Last seen" Sortable DefaultSort="ColumnSort.Descending" Width="140px">
+                    <LocalTime Value="context.Record.LastSeen.UtcDateTime" Relative />
+                </BoundColumn>
+            </Columns>
+        </Table>
+    </Flex>
+</PageContent>
+
+@code {
+    List<ServerRow> _rows = [];
+    List<SelectItem<string>> _protocolItems = [];
+    ServerRow? _selected;
+    ServerSourceFilter _source;
+    string? _protocol;
+    string? _game;
+    string _signature = "";
+
+    static readonly IReadOnlyList<SelectItem<ServerSourceFilter>> SourceItems =
+    [
+        new(ServerSourceFilter.All, "All", false, null!, default, null!),
+        new(ServerSourceFilter.Local, "Heartbeats", false, null!, default, null!),
+        new(ServerSourceFilter.Peer, "Peers", false, null!, default, null!),
+        new(ServerSourceFilter.Upstream, "Upstreams", false, null!, default, null!),
+    ];
+
+    sealed record ServerRow(GameServerRecord Record, string GameLabel, string Address, string? Hostname, string? Map, string? Players)
+    {
+        public string Key => Record.Key.ToString();
+
+        public string SearchText => $"{GameLabel} {Record.Game} {Address} {Hostname} {Map} {Record.Origin}";
+    }
+
+    string EmptyText => _source == ServerSourceFilter.All && _protocol is null && _game is null
+        ? "No servers listed yet. Servers appear when they send a heartbeat, a peer announces them, or an upstream lists them."
+        : "No servers match these filters";
+
+    protected override void OnInitialized()
+    {
+        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(Navigation.ToAbsoluteUri(Navigation.Uri).Query);
+
+        _protocol = query.TryGetValue("protocol", out var p) ? p.ToString() : null;
+        _game = query.TryGetValue("game", out var g) ? g.ToString() : null;
+
+        if (query.TryGetValue("source", out var s) && Enum.TryParse<ServerSourceFilter>(s, true, out var source))
+            _source = source;
+
+        base.OnInitialized();
+    }
+
+    protected override void Load()
+    {
+        ServerSource? source = _source == ServerSourceFilter.All ? null : (ServerSource)((int)_source - 1);
+        var records = Registry.Query(string.IsNullOrEmpty(_protocol) ? null : _protocol, string.IsNullOrEmpty(_game) ? null : _game, source);
+
+        // Rebuild rows only when the listing set changed, so the table keeps its page and sort.
+        // Query results replace a record without touching LastSeen, so compare the record instances too.
+        var signature = string.Join('|', records.Select(r => $"{r.Key}@{r.LastSeen.UtcTicks}:{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(r)}:{Queries.Get(r.Key)?.ConsecutiveFailures}").Order(StringComparer.Ordinal));
+
+        if (signature != _signature)
+        {
+            _signature = signature;
+            _rows = records.Select(ToRow).ToList();
+
+            if (_selected is not null)
+                _selected = _rows.FirstOrDefault(r => r.Key == _selected.Key);
+        }
+
+        var protocols = Registry.Query().Select(r => r.Protocol)
+            .Concat(Catalog.All.Select(g => g.Protocol))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Order(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (!protocols.SequenceEqual(_protocolItems.Select(i => i.Value)))
+            _protocolItems = protocols.Select(p => new SelectItem<string>(p, p, false, null!, default, null!)).ToList();
+    }
+
+    /// <summary>Why a listing has no name: upstream servers only get one once a direct query answers.</summary>
+    string NoNameText(ServerRow row) => row.Record.Source != ServerSource.Upstream
+        ? "–"
+        : Queries.Get(row.Record.Key) switch
+        {
+            null => "Querying…",
+            { Responding: true } => "–",
+            _ => "No response",
+        };
+
+    static string QueryText(ServerQueryState? state, DateTimeOffset now) => state switch
+    {
+        null => "Not queried yet",
+        { Responding: true } => $"Answered {Format.Relative(state.LastAttempt, now)}",
+        { LastResponse: { } last } => $"No answer to the last {state.ConsecutiveFailures} queries; last answered {Format.Relative(last, now)}",
+        _ => $"Never answered ({state.ConsecutiveFailures} queries)",
+    };
+
+    ServerRow ToRow(GameServerRecord record) => new(
+        record,
+        GameLabel(record.Protocol, record.Game),
+        Format.EndPoint(record.EndPoint),
+        Format.Hostname(record.Properties),
+        Format.Map(record.Properties),
+        Format.Players(record.Properties));
+
+    string GameLabel(string? protocol, string game) =>
+        (protocol is null ? Catalog.All.FirstOrDefault(d => string.Equals(d.Name, game, StringComparison.OrdinalIgnoreCase)) : Catalog.Find(protocol, game))
+        ?.DisplayName ?? game;
+
+    IEnumerable<KeyValuePair<string, string>> Summary(ServerRow row)
+    {
+        var now = Time.GetUtcNow();
+
+        yield return new("Address", row.Address);
+        yield return new("Protocol", row.Record.Protocol);
+        yield return new("Game", row.Record.Game);
+        yield return new("Source", Format.SourceLabel(row.Record.Source));
+
+        if (row.Record.Origin is { } origin)
+            yield return new(row.Record.Source == ServerSource.Peer ? "Origin node" : "Origin", origin);
+
+        yield return new("Last seen", Format.Relative(row.Record.LastSeen, now));
+        yield return new("Expires", Format.Relative(row.Record.ExpiresAt, now));
+
+        if (Format.Teams(row.Record.Properties) is { } teams)
+            yield return new("Teams", teams);
+
+        if (row.Record.Source == ServerSource.Upstream)
+            yield return new("Query", QueryText(Queries.Get(row.Record.Key), now));
+    }
+
+    async Task Select(ServerRow row)
+    {
+        // Mark the row while its dialog is open, so it's clear which listing is shown.
+        _selected = row;
+
+        try
+        {
+            await Dialogs.OpenAsync<ServerDetailsDialog, ServerDetails, bool>(
+                row.Hostname ?? row.Address,
+                new ServerDetails(row.Record, Summary(row).ToList()),
+                new DialogSettings { Size = DialogSize.Large, Subtitle = $"{row.GameLabel} · {row.Record.Protocol}", NoFooter = true });
+        }
+        finally
+        {
+            if (_selected?.Key == row.Key)
+                _selected = null;
+        }
+    }
+
+    void SetLive(bool live) => Live = live;
+
+    void SetSource(ServerSourceFilter source)
+    {
+        _source = source;
+        ApplyFilters();
+    }
+
+    void SetProtocol(string? protocol)
+    {
+        _protocol = protocol;
+        ApplyFilters();
+    }
+
+    void ClearGame()
+    {
+        _game = null;
+        ApplyFilters();
+    }
+
+    void ApplyFilters()
+    {
+        _signature = "";
+        _selected = null;
+        // Keep the URL shareable without reloading the view.
+        Navigation.NavigateTo(Links.ServersFor(_protocol, _game, _source), replace: true);
+        Load();
+    }
+}

@@ -1,0 +1,179 @@
+@inherits LiveView
+@inject IServerRegistry Registry
+@inject IGameCatalog Catalog
+@inject IOptionsMonitor<RadarOptions> Options
+@inject IOptionsMonitor<FederationOptions> FederationOptions
+@inject UpstreamStatusTracker UpstreamStatus
+@inject PeerDirectory Peers
+@inject NodeIdentity Identity
+@inject RadarLinks Links
+@inject TimeProvider Time
+
+@* What this node is serving right now, and whether the things feeding it are healthy *@
+<PageHeader Title="Overview" Subtitle="Servers this node lists, and where they come from" />
+
+<PageContent>
+    <Flex Vertical Gap="Gap.Large">
+        <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card>
+                    <Statistic Title="Servers listed" Value="@Format.Count(_servers.Count)" Delta="@($"{_gamesWithServers} games")" />
+                </Card>
+            </Column>
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card>
+                    <Statistic Title="From heartbeats" Value="@Format.Count(CountOf(ServerSource.Local))" Delta="Servers reporting to this node" Success="@(CountOf(ServerSource.Local) > 0)" />
+                </Card>
+            </Column>
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card>
+                    <Statistic Title="From peers" Value="@Format.Count(CountOf(ServerSource.Peer))" Delta="@PeersDelta" Warning="@(_peers.Count > 0 && _healthyPeers == 0)" />
+                </Card>
+            </Column>
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card>
+                    <Statistic Title="From upstreams" Value="@Format.Count(CountOf(ServerSource.Upstream))" Delta="@UpstreamsDelta" Warning="@(_failingUpstreams > 0)" />
+                </Card>
+            </Column>
+        </Row>
+
+        <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
+            <Column Xs="24" Lg="16">
+                <Card Title="Busiest games" Subtitle="by servers listed">
+                    <BarChart Items="_topGames"
+                              Label="g => g.Label"
+                              Value="g => g.Servers"
+                              ValueFormat="FormatCount"
+                              ValueTitle="Servers"
+                              CategoryFormat="Abbreviate"
+                              Horizontal
+                              SingleColor
+                              BarRadius="2"
+                              Height="300"
+                              EmptyText="No servers listed yet" />
+                </Card>
+            </Column>
+            <Column Xs="24" Lg="8">
+                <Card Title="Sources">
+                    <PieChart Items="_sources"
+                              Label="s => s.Label"
+                              Value="s => s.Servers"
+                              ValueFormat="FormatCount"
+                              ValueTitle="Servers"
+                              Donut
+                              Height="300"
+                              EmptyText="No servers listed yet" />
+                </Card>
+            </Column>
+        </Row>
+
+        <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
+            <Column Xs="24" Lg="12">
+                <Card Panel Title="Upstreams" Count="@_upstreams.Count">
+                    <Extra><Button Text Small Href="@Links.Upstreams">View all</Button></Extra>
+                    <ChildContent>
+                        @if (_upstreams.Count == 0)
+                        {
+                            <Empty Small Title="No upstreams configured" Description="Upstreams pull server lists from other master servers." />
+                        }
+                        else
+                        {
+                            <Table TItem="UpstreamDefinition" Items="_upstreams" NoPaging Small Frameless Key="u => u.Name">
+                                <Columns>
+                                    <BoundColumn Property="u => u.Name" Title="Name" />
+                                    <BoundColumn Property="u => u.Protocol" Title="Protocol" />
+                                    <TemplateColumn TItem="UpstreamDefinition" Title="Status" Width="140px">
+                                        <UpstreamHealthTag Upstream="context" Results="UpstreamStatus.ForUpstream(context.Name)" />
+                                    </TemplateColumn>
+                                </Columns>
+                            </Table>
+                        }
+                    </ChildContent>
+                </Card>
+            </Column>
+            <Column Xs="24" Lg="12">
+                <Card Panel Title="Federation" Count="@_peers.Count">
+                    <Extra><Button Text Small Href="@Links.Federation">View all</Button></Extra>
+                    <ChildContent>
+                        @if (!FederationOptions.CurrentValue.Enabled)
+                        {
+                            <Empty Small Title="Federation is off" Description="This node neither shares its servers nor receives other nodes'." />
+                        }
+                        else if (_peers.Count == 0)
+                        {
+                            <Empty Small Title="No peers yet" Description="@($"Node {Format.ShortNodeId(Identity.NodeId)} has no peers. Add one in configuration to join a network.")" />
+                        }
+                        else
+                        {
+                            <Table TItem="PeerState" Items="_peers" NoPaging Small Frameless Key="p => p.Url">
+                                <Columns>
+                                    <BoundColumn Property="p => p.Url" Title="Peer" />
+                                    <TemplateColumn TItem="PeerState" Title="Status" Width="140px">
+                                        <PeerHealthTag Peer="context" />
+                                    </TemplateColumn>
+                                </Columns>
+                            </Table>
+                        }
+                    </ChildContent>
+                </Card>
+            </Column>
+        </Row>
+    </Flex>
+</PageContent>
+
+@code {
+    IReadOnlyList<GameServerRecord> _servers = [];
+    IReadOnlyList<UpstreamDefinition> _upstreams = [];
+    IReadOnlyList<PeerState> _peers = [];
+    List<GameCount> _topGames = [];
+    List<GameCount> _sources = [];
+    int _gamesWithServers;
+    int _healthyPeers;
+    int _failingUpstreams;
+
+    const int TopGames = 10;
+
+    sealed record GameCount(string Label, double Servers);
+
+    int CountOf(ServerSource source) => _servers.Count(s => s.Source == source);
+
+    string PeersDelta => _peers.Count == 0 ? "No peers" : $"{_healthyPeers} of {_peers.Count} peers syncing";
+
+    string UpstreamsDelta => _upstreams.Count == 0
+        ? "None configured"
+        : _failingUpstreams > 0 ? $"{_failingUpstreams} failing" : $"{_upstreams.Count(u => u.Enabled)} enabled";
+
+    static string FormatCount(double value) => value.ToString("N0");
+
+    static string Abbreviate(string label) => label.Length > 28 ? label[..27] + "…" : label;
+
+    protected override void Load()
+    {
+        _servers = Registry.Query();
+        _upstreams = Options.CurrentValue.Upstreams;
+        _peers = Peers.All;
+        _healthyPeers = Peers.Healthy().Count;
+        _failingUpstreams = _upstreams.Count(u => u.Enabled && UpstreamStatus.ForUpstream(u.Name).Any(r => !r.Succeeded));
+
+        var byGame = _servers.GroupBy(s => (s.Protocol, s.Game)).ToList();
+        _gamesWithServers = byGame.Count;
+
+        var top = byGame
+            .Select(g => new GameCount(Catalog.Find(g.Key.Protocol, g.Key.Game)?.DisplayName ?? g.Key.Game, g.Count()))
+            .OrderByDescending(g => g.Servers).ThenBy(g => g.Label)
+            .Take(TopGames)
+            .ToList();
+
+        var sources = _servers.GroupBy(s => s.Source)
+            .OrderBy(g => g.Key)
+            .Select(g => new GameCount(Format.SourceLabel(g.Key), g.Count()))
+            .ToList();
+
+        // Charts redraw from scratch when handed a new list, so only do that when something changed.
+        if (!top.SequenceEqual(_topGames))
+            _topGames = top;
+
+        if (!sources.SequenceEqual(_sources))
+            _sources = sources;
+    }
+}

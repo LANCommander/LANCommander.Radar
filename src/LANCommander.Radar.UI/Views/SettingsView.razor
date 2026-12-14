@@ -1,0 +1,175 @@
+@using LANCommander.Radar.Protocols.GameSpy
+@using LANCommander.Radar.Protocols.GameSpy.Arcade
+@using LANCommander.Radar.Protocols.GameSpy.Presence
+@using LANCommander.Radar.Protocols.Quake
+@using LANCommander.Radar.Protocols.Quake3
+@using LANCommander.Radar.Protocols.Unreal
+@using LANCommander.Radar.Protocols.Tribes
+@using LANCommander.Radar.Protocols.HalfLife
+@using LANCommander.Radar.Protocols.IdTech4
+@using LANCommander.Radar.Protocols.Cube
+@using LANCommander.Radar.Protocols.Doom
+@inject IOptionsMonitor<RadarOptions> Options
+@inject IOptionsMonitor<GameSpyOptions> GameSpy
+@inject IOptionsMonitor<PresenceOptions> Presence
+@inject IOptionsMonitor<ArcadeOptions> Arcade
+@inject IOptionsMonitor<Quake3Options> Quake3
+@inject IOptionsMonitor<QuakeOptions> Quake
+@inject IOptionsMonitor<UnrealOptions> Unreal
+@inject IOptionsMonitor<TribesOptions> Tribes
+@inject IOptionsMonitor<HalfLifeOptions> HalfLife
+@inject IOptionsMonitor<IdTech4Options> IdTech4
+@inject IOptionsMonitor<CubeOptions> Cube
+@inject IOptionsMonitor<DoomOptions> Doom
+@inject IOptionsMonitor<FederationOptions> Federation
+@inject IGameCatalog Catalog
+
+@* The configuration in effect. Read-only: settings come from appsettings.json and environment variables *@
+<PageHeader Title="Settings" Subtitle="The configuration this node is running with" />
+
+<PageContent>
+    <Flex Vertical Gap="Gap.Large">
+        <Alert Info Title="Configured outside the interface">
+            Change these in <Typography Code>appsettings.json</Typography> or with environment variables such as
+            <Typography Code>Radar__GameSpy__HeartbeatPort=27900</Typography>. Ports and listeners take effect after a restart.
+        </Alert>
+
+        <Card Panel Title="Listeners" Subtitle="Open these ports to the internet for game servers and browsers to reach the node">
+            <Table TItem="Listener" Items="Listeners" NoPaging Small Frameless Key="l => l.Name">
+                <Columns>
+                    <BoundColumn Property="l => l.Name" Title="Service" />
+                    <BoundColumn Property="l => l.Used" Title="Used by" />
+                    <BoundColumn Property="l => l.Port" Title="Port" Width="140px">
+                        <Typography Code>@context.Port/@context.Transport</Typography>
+                    </BoundColumn>
+                    <BoundColumn Property="l => l.Enabled" Title="Status" Width="100px">
+                        @if (context.Enabled)
+                        {
+                            <Tag Small Success>On</Tag>
+                        }
+                        else
+                        {
+                            <Tag Small>Off</Tag>
+                        }
+                    </BoundColumn>
+                </Columns>
+            </Table>
+        </Card>
+
+        <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
+            <Column Xs="24" Lg="12">
+                <Card Panel Title="Registry">
+                    <SettingsTable Items="Registry" />
+                </Card>
+            </Column>
+            <Column Xs="24" Lg="12">
+                <Card Panel Title="GameSpy checks">
+                    <SettingsTable Items="GameSpyChecks" />
+                </Card>
+            </Column>
+        </Row>
+
+        <Card Panel Title="Federation">
+            <SettingsTable Items="FederationSettings" />
+        </Card>
+    </Flex>
+</PageContent>
+
+@code {
+    sealed record Listener(string Name, string Used, int Port, string Transport, bool Enabled);
+
+    IEnumerable<Listener> Listeners
+    {
+        get
+        {
+            var gs = GameSpy.CurrentValue;
+            var q3 = Quake3.CurrentValue;
+            var quake = Quake.CurrentValue;
+            var unreal = Unreal.CurrentValue;
+            var tribes = Tribes.CurrentValue;
+            var halfLife = HalfLife.CurrentValue;
+            var idTech4 = IdTech4.CurrentValue;
+            var cube = Cube.CurrentValue;
+            var doom = Doom.CurrentValue;
+
+            return
+            [
+                new("GameSpy heartbeats (QR1/QR2)", "Game servers", gs.HeartbeatPort, "udp", gs.Enabled),
+                new("GameSpy legacy list", "Browsers in pre-2003 games; GameSpy Arcade web services", gs.ListPort, "tcp", gs.Enabled),
+                new("GameSpy Server Browsing v2", "Browsers in QR2-era games, group room lists, join requests to hosts", gs.ServerBrowserPort, "tcp", gs.Enabled),
+                new("GameSpy NAT negotiation", "Players joining hosts behind NAT (natneg1/2/3)", gs.NatNegPort, "udp", gs.Enabled && gs.NatNegEnabled),
+                new("GameSpy Peerchat", "Lobbies and staging rooms of peer-to-peer games", gs.PeerchatPort, "tcp", gs.Enabled && gs.PeerchatEnabled),
+                new("GameSpy Presence login (gpcm)", "Accounts, buddies and status", Presence.CurrentValue.ConnectionManagerPort, "tcp", gs.Enabled && Presence.CurrentValue.Enabled),
+                new("GameSpy Presence search (gpsp)", "Account checks and profile search", Presence.CurrentValue.SearchManagerPort, "tcp", gs.Enabled && Presence.CurrentValue.Enabled),
+                new("GameSpy stats", "Persistent player data (gamestats)", gs.GameStatsPort, "tcp", gs.Enabled && gs.GameStatsEnabled),
+                .. q3.AllListeners().Select(l => l.AcceptGameNames
+                    ? new Listener("Quake 3 / dpmaster", "Servers and browsers", l.Port, "udp", q3.Enabled)
+                    : new Listener($"Quake 3 engine: {l.Game}", "Servers and browsers for this game only", l.Port, "udp", q3.Enabled)),
+                .. q3.AuthorizePorts.Distinct().Select(p =>
+                    new Listener("Quake 3 engine CD-key authorize", "Game servers checking joining players", p, "udp", q3.Enabled)),
+                new("QuakeWorld master", "Servers and browsers", quake.QuakeWorld.Port, "udp", quake.QuakeWorld.Enabled),
+                new("Quake II master", gs.Enabled && gs.HeartbeatPort == quake.Quake2.Port ? "Servers and browsers (shares the GameSpy heartbeat socket)" : "Servers and browsers", quake.Quake2.Port, "udp", quake.Quake2.Enabled),
+                new("Unreal Engine 2 master", "Servers and browsers (UT2004)", unreal.Port, "tcp", unreal.Enabled),
+                new("Unreal Engine 2 port detection", "Game servers proving their ports", unreal.Port, "udp", unreal.Enabled),
+                new("Starsiege: Tribes master", "Servers and browsers", tribes.Tribes1.Port, "udp", tribes.Tribes1.Enabled),
+                new("Starsiege master", "Servers and browsers", tribes.Starsiege.Port, "udp", tribes.Starsiege.Enabled),
+                new("Half-Life master", "Servers and browsers (GoldSrc, Xash3D)", halfLife.Port, "udp", halfLife.Enabled),
+                new("id Tech 4 master", "Servers and browsers (Doom 3, Quake 4, Prey)", idTech4.Port, "udp", idTech4.Enabled),
+                new("Sauerbraten master", "Servers and browsers (Cube 2)", cube.Sauerbraten.Port, "tcp", cube.Enabled && cube.Sauerbraten.Enabled),
+                new("Tesseract master", "Servers and browsers", cube.Tesseract.Port, "tcp", cube.Enabled && cube.Tesseract.Enabled),
+                new("Zandronum master", "Servers and launchers (Doomseeker)", doom.Zandronum.Port, "udp", doom.Zandronum.Enabled),
+                new("Odamex master", "Servers and launchers (Odalaunch, Doomseeker)", doom.Odamex.Port, "udp", doom.Odamex.Enabled),
+                .. tribes.Torque.AllListeners().Select(l =>
+                    new Listener($"Tribes 2 / Torque master: {l.Game}", "Servers and browsers", l.Port, "udp", tribes.Torque.Enabled)),
+            ];
+        }
+    }
+
+    IEnumerable<KeyValuePair<string, string>> Registry
+    {
+        get
+        {
+            var o = Options.CurrentValue;
+
+            yield return new("Listing lifetime", $"{o.ServerTtlSeconds}s without a heartbeat");
+            yield return new("Unknown games", o.AllowUnknownGames ? "Accepted" : "Rejected");
+            yield return new("Game lists", o.GameLists.Count == 0 ? "None" : string.Join(", ", o.GameLists.Select(l => l.Url ?? l.Path)));
+            yield return new("Catalog", $"{Catalog.All.Count:N0} games, {o.Games.Count} configured overrides");
+            yield return new("Upstreams", $"{o.Upstreams.Count(u => u.Enabled)} of {o.Upstreams.Count} enabled");
+        }
+    }
+
+    IEnumerable<KeyValuePair<string, string>> GameSpyChecks
+    {
+        get
+        {
+            var o = GameSpy.CurrentValue;
+
+            yield return new("Verify QR1 heartbeats", o.VerifyQr1Heartbeats ? "Query \\status\\ before listing" : "Off");
+            yield return new("Enforce QR2 challenge", o.EnforceQr2Challenge ? "Reject wrong secret keys" : "Off");
+            yield return new("Require client validation", o.RequireClientValidation ? "Reject browsers with a wrong \\validate\\" : "Off");
+            yield return new("Query timeout", $"{o.QueryTimeoutMilliseconds}ms");
+            yield return new("Group rooms", o.GroupRooms.Count > 0 ? $"{o.GroupRooms.Count} configured" : o.DefaultGroupRoom ? "One \"Lobby\" per game" : "None");
+            yield return new("Account creation", Presence.CurrentValue.AllowAccountCreation ? "Games can create GameSpy accounts" : "Off");
+            yield return new("GameSpy Arcade", !Arcade.CurrentValue.Enabled ? "Off" : Arcade.CurrentValue.HttpPort > 0 ? $"Web services on the list port and tcp/{Arcade.CurrentValue.HttpPort}" : "Web services on the list port");
+        }
+    }
+
+    IEnumerable<KeyValuePair<string, string>> FederationSettings
+    {
+        get
+        {
+            var o = Federation.CurrentValue;
+
+            yield return new("Enabled", o.Enabled ? "Yes" : "No");
+            yield return new("Public URL", o.PublicUrl ?? "Not set");
+            yield return new("Key file", o.KeyPath);
+            yield return new("Configured peers", o.Peers.Count.ToString());
+            yield return new("Trust mode", o.TrustMode.ToString());
+            yield return new("Trusted origins", o.TrustedOrigins.Count == 0 ? "None" : string.Join(", ", o.TrustedOrigins));
+            yield return new("Blocked origins", o.BlockedOrigins.Count == 0 ? "None" : string.Join(", ", o.BlockedOrigins));
+            yield return new("Federate private addresses", o.FederatePrivateAddresses ? "Yes" : "No");
+            yield return new("Limits", $"{o.MaxPeers} peers, {o.MaxAnnouncementsPerOrigin:N0} announcements per origin, {o.MaxClockSkewSeconds}s clock skew");
+        }
+    }
+}

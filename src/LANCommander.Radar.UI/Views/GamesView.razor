@@ -1,0 +1,160 @@
+@inherits LiveView
+@inject IGameCatalog Catalog
+@inject IServerRegistry Registry
+@inject IOptionsMonitor<RadarOptions> Options
+@inject RadarLinks Links
+
+@* The game catalog: which gamenames this node accepts, and the secret keys it checks them with *@
+<PageHeader Title="Games" Subtitle="@Subtitle" />
+
+<PageContent>
+    <Flex Vertical Gap="Gap.Medium">
+        @if (Options.CurrentValue.AllowUnknownGames)
+        {
+            <Alert Info Closable Title="Unknown games are accepted">
+                Servers for games missing from the catalog are still listed; they just can't be checked against a secret key.
+                Set <Typography Code>Radar:AllowUnknownGames</Typography> to false to accept catalogued games only.
+            </Alert>
+        }
+
+        <Table TItem="GameRow"
+               Items="Filtered"
+               Key="g => g.Key"
+               Searchable
+               SearchPlaceholder="Search name or gamename"
+               SearchText="g => g.SearchText"
+               ShowTotal
+               PageSize="50"
+               EmptyText="No games match these filters"
+               SettingsKey="radar-games">
+            <LeftToolbar>
+                <Segmented TValue="GameFilter" Items="FilterItems" Value="_filter" ValueChanged="SetFilter" Small />
+            </LeftToolbar>
+            <Columns>
+                <BoundColumn Property="g => g.Label" Title="Game" Sortable DefaultSort="ColumnSort.Ascending" />
+                <BoundColumn Property="g => g.Definition.Name" Title="Gamename" Sortable Width="180px">
+                    <Typography Code>@context.Definition.Name</Typography>
+                </BoundColumn>
+                <BoundColumn Property="g => g.Definition.Protocol" Title="Protocol" Sortable Width="110px" />
+                <BoundColumn Property="g => g.Definition.SecretKey" Title="Secret key" Width="170px">
+                    @if (context.Definition.SecretKey is { Length: > 0 } key)
+                    {
+                        <Flex Gap="Gap.Small" Align="Align.Center">
+                            <Typography Code>@key</Typography>
+                            @if (context.Definition.AlternateSecretKeys.Count > 0)
+                            {
+                                <Tooltip Title="@($"Also accepted: {string.Join(", ", context.Definition.AlternateSecretKeys)}")">
+                                    <Tag Small>+@context.Definition.AlternateSecretKeys.Count</Tag>
+                                </Tooltip>
+                            }
+                            @if (context.Definition.LearnedFrom.Count > 0)
+                            {
+                                <Tooltip Title="@($"Learned through federation from {string.Join(", ", context.Definition.LearnedFrom.Select(o => o[..Math.Min(8, o.Length)]))}")">
+                                    <Tag Small Info>Federated</Tag>
+                                </Tooltip>
+                            }
+                        </Flex>
+                    }
+                    else
+                    {
+                        <Typography Secondary>None</Typography>
+                    }
+                </BoundColumn>
+                <BoundColumn Property="g => g.Definition.QueryPort" Title="Query port" AlignEnd Width="110px">
+                    @(context.Definition.QueryPort?.ToString() ?? "–")
+                </BoundColumn>
+                <BoundColumn Property="g => g.Servers" Title="Servers" Sortable AlignEnd Width="100px">
+                    @if (context.Servers > 0)
+                    {
+                        <a href="@Links.ServersFor(context.Definition.Protocol, context.Definition.Name)">@Format.Count(context.Servers)</a>
+                    }
+                    else
+                    {
+                        <Typography Secondary>0</Typography>
+                    }
+                </BoundColumn>
+            </Columns>
+        </Table>
+    </Flex>
+</PageContent>
+
+@code {
+    List<GameRow> _rows = [];
+    List<GameRow> _filtered = [];
+    GameFilter _filter = GameFilter.All;
+    string _signature = "";
+
+    // A fresh list every 5s is wasteful for a catalog this size, and counts don't move that fast.
+    protected override TimeSpan RefreshInterval => TimeSpan.FromSeconds(15);
+
+    enum GameFilter { All, WithServers, WithKeys, WithoutKeys }
+
+    static readonly IReadOnlyList<SelectItem<GameFilter>> FilterItems =
+    [
+        new(GameFilter.All, "All", false, null!, default, null!),
+        new(GameFilter.WithServers, "With servers", false, null!, default, null!),
+        new(GameFilter.WithKeys, "With keys", false, null!, default, null!),
+        new(GameFilter.WithoutKeys, "Without keys", false, null!, default, null!),
+    ];
+
+    sealed record GameRow(GameDefinition Definition, string Label, int Servers)
+    {
+        public string Key => $"{Definition.Protocol}/{Definition.Name}";
+
+        public string SearchText => $"{Label} {Definition.Name}";
+    }
+
+    string Subtitle
+    {
+        get
+        {
+            var withKeys = _rows.Count(r => !string.IsNullOrEmpty(r.Definition.SecretKey));
+            return $"{Format.Count(_rows.Count)} games, {Format.Count(withKeys)} with secret keys";
+        }
+    }
+
+    List<GameRow> Filtered => _filtered;
+
+    protected override void Load()
+    {
+        var counts = Registry.Query()
+            .GroupBy(r => (Protocol: r.Protocol.ToLowerInvariant(), Game: r.Game.ToLowerInvariant()))
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        var games = Catalog.All;
+        // The catalog hands out a new list whenever it changes (configuration reload, learned keys).
+        var signature = $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(games)}:{string.Join(',', counts.OrderBy(c => c.Key).Select(c => $"{c.Key}={c.Value}"))}";
+
+        if (signature == _signature)
+            return;
+
+        _signature = signature;
+
+        var rows = games
+            .Select(d => new GameRow(d, d.DisplayName ?? d.Name, counts.GetValueOrDefault((d.Protocol.ToLowerInvariant(), d.Name.ToLowerInvariant()))))
+            .ToList();
+
+        // Games with live servers that the catalog doesn't know (accepted when AllowUnknownGames is on).
+        var known = rows.Select(r => (r.Definition.Protocol.ToLowerInvariant(), r.Definition.Name.ToLowerInvariant())).ToHashSet();
+
+        foreach (var (key, count) in counts.Where(c => !known.Contains(c.Key)))
+            rows.Add(new GameRow(new GameDefinition { Protocol = key.Protocol, Name = key.Game }, key.Game, count));
+
+        _rows = rows;
+        ApplyFilter();
+    }
+
+    void SetFilter(GameFilter filter)
+    {
+        _filter = filter;
+        ApplyFilter();
+    }
+
+    void ApplyFilter() => _filtered = _filter switch
+    {
+        GameFilter.WithServers => _rows.Where(r => r.Servers > 0).ToList(),
+        GameFilter.WithKeys => _rows.Where(r => !string.IsNullOrEmpty(r.Definition.SecretKey)).ToList(),
+        GameFilter.WithoutKeys => _rows.Where(r => string.IsNullOrEmpty(r.Definition.SecretKey)).ToList(),
+        _ => _rows,
+    };
+}

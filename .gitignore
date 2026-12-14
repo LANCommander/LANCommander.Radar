@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+TestResults/
+# Node identity private keys are generated on first run and must never be committed.
+data/
+*.pem

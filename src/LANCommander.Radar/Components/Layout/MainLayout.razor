@@ -1,0 +1,61 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+@inject LANCommander.Radar.Federation.NodeIdentity Identity
+@implements IDisposable
+
+@* The standalone shell: a sidebar with the Radar menu, and the page beside it *@
+<div class="@(_menuOpen ? "radar-layout radar-layout-menu-open" : "radar-layout")">
+    <header class="radar-mobile-header">
+        <span class="radar-brand-name">Radar</span>
+        <Button Text Icon="IconType.List" OnClick="ToggleMenu" aria-label="Menu" />
+    </header>
+
+    <aside class="radar-sidebar">
+        <a href="/" class="radar-sidebar-brand">
+            <Icon Type="IconType.Broadcast" />
+            <span class="radar-brand-name">Radar</span>
+        </a>
+
+        <div class="radar-sidebar-menu">
+            <RadarMenu />
+        </div>
+
+        <div class="radar-sidebar-footer">
+            <Tooltip Title="@($"This node's federation id: {Identity.NodeId}")">
+                <span>node @Identity.NodeId[..8]</span>
+            </Tooltip>
+            <span>v@(Version)</span>
+            @* A full page load: /logout is an endpoint, not a Blazor page *@
+            <a href="/logout" class="radar-sign-out" @onclick="SignOut" @onclick:preventDefault>sign out</a>
+        </div>
+    </aside>
+
+    <main class="radar-content">
+        <ErrorHandler Title="Unexpected Error">
+            @Body
+        </ErrorHandler>
+    </main>
+</div>
+
+@code {
+    bool _menuOpen;
+
+    static readonly string Version = typeof(MainLayout).Assembly.GetName().Version?.ToString(3) ?? "";
+
+    protected override void OnInitialized() => Navigation.LocationChanged += CloseMenu;
+
+    void ToggleMenu() => _menuOpen = !_menuOpen;
+
+    void SignOut() => Navigation.NavigateTo("/logout", forceLoad: true);
+
+    void CloseMenu(object? sender, LocationChangedEventArgs e)
+    {
+        if (!_menuOpen)
+            return;
+
+        _menuOpen = false;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= CloseMenu;
+}

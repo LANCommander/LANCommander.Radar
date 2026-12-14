@@ -1,0 +1,19 @@
+@* Where a listing came from: a heartbeat to this node, a federation peer, or an upstream master *@
+<Tooltip Title="@Hint">
+    <Tag Small Success="@(Source == ServerSource.Local)" Info="@(Source == ServerSource.Peer)" Warning="@(Source == ServerSource.Upstream)">
+        @Format.SourceLabel(Source)
+    </Tag>
+</Tooltip>
+
+@code {
+    [Parameter, EditorRequired] public ServerSource Source { get; set; }
+    [Parameter] public string? Origin { get; set; }
+
+    string Hint => Source switch
+    {
+        ServerSource.Local => "Sent a heartbeat to this node",
+        ServerSource.Peer => $"Announced by node {Origin}",
+        ServerSource.Upstream => $"Pulled from upstream {Origin}",
+        _ => "",
+    };
+}

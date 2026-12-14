@@ -1,0 +1,112 @@
+@inherits LiveView
+@inject IOptionsMonitor<RadarOptions> Options
+@inject UpstreamStatusTracker Status
+@inject IServerRegistry Registry
+@inject RadarLinks Links
+@inject TimeProvider Time
+
+@* External master servers this node pulls lists from. Pull only: heartbeats are never forwarded *@
+<PageHeader Title="Upstreams" Subtitle="Other master servers this node pulls server lists from" />
+
+<PageContent>
+    <Flex Vertical Gap="Gap.Large">
+        <Table TItem="UpstreamDefinition"
+               Items="_upstreams"
+               Key="u => u.Name"
+               NoPaging
+               EmptyText="No upstreams configured. Add them under Radar:Upstreams."
+               SettingsKey="radar-upstreams">
+            <Columns>
+                <BoundColumn Property="u => u.Name" Title="Name" Sortable />
+                <BoundColumn Property="u => u.Protocol" Title="Protocol" Sortable Width="120px" />
+                <BoundColumn Property="u => u.Host" Title="Address">
+                    <Typography Code>@context.Host:@context.Port</Typography>
+                </BoundColumn>
+                <TemplateColumn TItem="UpstreamDefinition" Title="Games">
+                    <Flex Gap="Gap.Small" Wrap>
+                        @foreach (var game in context.Games)
+                        {
+                            <Tag Small>@game</Tag>
+                        }
+                    </Flex>
+                </TemplateColumn>
+                <BoundColumn Property="u => u.IntervalSeconds" Title="Every" AlignEnd Width="90px">
+                    @Format.Span(TimeSpan.FromSeconds(context.IntervalSeconds))
+                </BoundColumn>
+                <TemplateColumn TItem="UpstreamDefinition" Title="Next poll" Width="110px">
+                    @if (context.Enabled && Status.NextPoll(context.Name) is { } next)
+                    {
+                        @Format.Relative(next, Time.GetUtcNow())
+                    }
+                    else
+                    {
+                        <Typography Secondary>–</Typography>
+                    }
+                </TemplateColumn>
+                <TemplateColumn TItem="UpstreamDefinition" Title="Listed" Width="90px">
+                    @{ var listed = Registry.Query(source: ServerSource.Upstream).Count(r => r.Origin == context.Name); }
+                    @if (listed > 0)
+                    {
+                        <a href="@Links.ServersFor(source: ServerSourceFilter.Upstream)">@Format.Count(listed)</a>
+                    }
+                    else
+                    {
+                        <Typography Secondary>0</Typography>
+                    }
+                </TemplateColumn>
+                <TemplateColumn TItem="UpstreamDefinition" Title="Status" Width="120px">
+                    <UpstreamHealthTag Upstream="context" Results="Status.ForUpstream(context.Name)" />
+                </TemplateColumn>
+            </Columns>
+        </Table>
+
+        <Card Panel Title="Latest polls" Subtitle="The most recent pull of each game from each upstream">
+            <Table TItem="UpstreamPollResult"
+                   Items="_polls"
+                   Key="p => p.Upstream + '/' + p.Game"
+                   NoPaging Small Frameless
+                   EmptyText="Nothing polled yet">
+                <Columns>
+                    <BoundColumn Property="p => p.Upstream" Title="Upstream" Sortable />
+                    <BoundColumn Property="p => p.Game" Title="Game" Sortable>
+                        <Typography Code>@context.Game</Typography>
+                    </BoundColumn>
+                    <BoundColumn Property="p => p.At" Title="When" Sortable DefaultSort="ColumnSort.Descending" Width="140px">
+                        <LocalTime Value="context.At.UtcDateTime" Relative />
+                    </BoundColumn>
+                    <BoundColumn Property="p => p.Duration" Title="Took" AlignEnd Width="80px">
+                        @Format.Span(context.Duration)
+                    </BoundColumn>
+                    <BoundColumn Property="p => p.ServerCount" Title="Servers" AlignEnd Width="90px">
+                        @(context.ServerCount?.ToString("N0") ?? "–")
+                    </BoundColumn>
+                    <TemplateColumn TItem="UpstreamPollResult" Title="Result">
+                        @if (context.Succeeded)
+                        {
+                            <Tag Small Success>OK</Tag>
+                        }
+                        else
+                        {
+                            <Typography Danger>@context.Error</Typography>
+                        }
+                    </TemplateColumn>
+                </Columns>
+            </Table>
+        </Card>
+    </Flex>
+</PageContent>
+
+@code {
+    IReadOnlyList<UpstreamDefinition> _upstreams = [];
+    List<UpstreamPollResult> _polls = [];
+
+    protected override void Load()
+    {
+        _upstreams = Options.CurrentValue.Upstreams;
+
+        var polls = Status.All.OrderBy(p => p.Upstream).ThenBy(p => p.Game).ToList();
+
+        if (!polls.SequenceEqual(_polls))
+            _polls = polls;
+    }
+}

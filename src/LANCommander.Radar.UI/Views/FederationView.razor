@@ -1,0 +1,186 @@
+@inherits LiveView
+@inject NodeIdentity Identity
+@inject PeerDirectory Peers
+@inject AnnouncementStore Store
+@inject IServerRegistry Registry
+@inject IOptionsMonitor<FederationOptions> Options
+@inject RadarLinks Links
+@inject TimeProvider Time
+
+@* This node's place in the network: its identity, who it syncs with, and whose servers it relays *@
+<PageHeader Title="Federation" Subtitle="Sharing server listings with other Radar nodes">
+    <Tags>
+        @if (Options.CurrentValue.Enabled)
+        {
+            <Tag Success Small>Enabled</Tag>
+        }
+        else
+        {
+            <Tag Small>Disabled</Tag>
+        }
+    </Tags>
+</PageHeader>
+
+<PageContent>
+    <Flex Vertical Gap="Gap.Large">
+        @if (!Options.CurrentValue.Enabled)
+        {
+            <Alert Warning Title="Federation is off">
+                This node isn't syncing with peers. Set <Typography Code>Radar:Federation:Enabled</Typography> to true to join a network.
+            </Alert>
+        }
+
+        <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card><Statistic Title="Peers" Value="@Format.Count(_peers.Count)" Delta="@($"{_healthy} syncing")" Warning="@(_peers.Count > 0 && _healthy == 0)" /></Card>
+            </Column>
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card><Statistic Title="Origin nodes" Value="@Format.Count(_origins.Count)" Delta="Nodes whose servers reach us" /></Card>
+            </Column>
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card><Statistic Title="Announcements held" Value="@Format.Count(Store.RemoteCount)" Delta="Relayed onward unchanged" /></Card>
+            </Column>
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card><Statistic Title="Servers shared" Value="@Format.Count(_shared)" Delta="Our heartbeats peers can pull" /></Card>
+            </Column>
+        </Row>
+
+        <Card Panel Title="This node" Subtitle="Peers identify this node by its id, derived from its public key">
+            <Table TItem="NodeField" Items="_node" NoPaging Small Frameless Key="f => f.Name">
+                <Columns>
+                    <BoundColumn Property="f => f.Name" Title="Property" Width="200px" />
+                    <BoundColumn Property="f => f.Value" Title="Value">
+                        @if (context.Mono)
+                        {
+                            <Typography Code Ellipsis>@context.Value</Typography>
+                        }
+                        else
+                        {
+                            @context.Value
+                        }
+                    </BoundColumn>
+                </Columns>
+            </Table>
+        </Card>
+
+        <Card Panel Title="Peers" Count="@_peers.Count" Subtitle="Configured peers are retried forever; discovered ones are dropped after repeated failures">
+            <Table TItem="PeerState"
+                   Items="_peers"
+                   Key="p => p.Url"
+                   NoPaging Small Frameless
+                   EmptyText="No peers. Add one under Radar:Federation:Peers to join a network.">
+                <Columns>
+                    <BoundColumn Property="p => p.Url" Title="URL" Sortable>
+                        <Typography Code>@context.Url</Typography>
+                    </BoundColumn>
+                    <BoundColumn Property="p => p.NodeId" Title="Node" Width="150px">
+                        <Tooltip Title="@(context.NodeId ?? "Not contacted yet")">
+                            <Typography Code>@Format.ShortNodeId(context.NodeId)</Typography>
+                        </Tooltip>
+                        @if (context.PinnedNodeId is not null)
+                        {
+                            <Tooltip Title="Only accepted while it presents this node id">
+                                <Icon Type="IconType.ShieldCheck" />
+                            </Tooltip>
+                        }
+                    </BoundColumn>
+                    <BoundColumn Property="p => p.Configured" Title="Added" Width="110px">
+                        @if (context.Configured)
+                        {
+                            <Tag Small>Configured</Tag>
+                        }
+                        else
+                        {
+                            <Tag Small Info>Discovered</Tag>
+                        }
+                    </BoundColumn>
+                    <BoundColumn Property="p => p.LastSuccess" Title="Last synced" Sortable Width="140px">
+                        @if (context.LastSuccess is { } success)
+                        {
+                            <LocalTime Value="success.UtcDateTime" Relative />
+                        }
+                        else
+                        {
+                            <Typography Secondary>Never</Typography>
+                        }
+                    </BoundColumn>
+                    <BoundColumn Property="p => p.LastAccepted" Title="New" AlignEnd Width="80px" />
+                    <TemplateColumn TItem="PeerState" Title="Status" Width="120px">
+                        <PeerHealthTag Peer="context" />
+                    </TemplateColumn>
+                </Columns>
+            </Table>
+        </Card>
+
+        <Card Panel Title="Origin nodes" Count="@_origins.Count" Subtitle="Nodes whose servers are listed here, directly or relayed through a peer">
+            <Table TItem="OriginRow"
+                   Items="_origins"
+                   Key="o => o.NodeId"
+                   NoPaging Small Frameless
+                   EmptyText="No servers received from other nodes yet">
+                <Columns>
+                    <BoundColumn Property="o => o.NodeId" Title="Node" Sortable>
+                        <Typography Code>@context.NodeId</Typography>
+                    </BoundColumn>
+                    <BoundColumn Property="o => o.Direct" Title="Via" Width="110px">
+                        @if (context.Direct)
+                        {
+                            <Tag Small Success>Direct peer</Tag>
+                        }
+                        else
+                        {
+                            <Tag Small>Relayed</Tag>
+                        }
+                    </BoundColumn>
+                    <BoundColumn Property="o => o.Games" Title="Games" AlignEnd Sortable Width="90px" />
+                    <BoundColumn Property="o => o.Servers" Title="Servers" AlignEnd Sortable DefaultSort="ColumnSort.Descending" Width="90px">
+                        <a href="@Links.ServersFor(source: ServerSourceFilter.Peer)">@Format.Count(context.Servers)</a>
+                    </BoundColumn>
+                </Columns>
+            </Table>
+        </Card>
+    </Flex>
+</PageContent>
+
+@code {
+    IReadOnlyList<PeerState> _peers = [];
+    List<OriginRow> _origins = [];
+    List<NodeField> _node = [];
+    int _healthy;
+    int _shared;
+
+    sealed record OriginRow(string NodeId, bool Direct, int Games, int Servers);
+
+    sealed record NodeField(string Name, string Value, bool Mono = false);
+
+    protected override void Load()
+    {
+        var options = Options.CurrentValue;
+
+        _peers = Peers.All;
+        _healthy = Peers.Healthy().Count;
+        _shared = Registry.Query(source: ServerSource.Local).Count(r => options.FederatePrivateAddresses || AddressPolicy.IsPubliclyRoutable(r.EndPoint.Address));
+
+        var origins = Registry.Query(source: ServerSource.Peer)
+            .GroupBy(r => r.Origin ?? "")
+            .Select(g => new OriginRow(g.Key, Peers.IsDirectPeer(g.Key), g.Select(r => (r.Protocol, r.Game)).Distinct().Count(), g.Count()))
+            .OrderByDescending(o => o.Servers)
+            .ToList();
+
+        if (!origins.SequenceEqual(_origins))
+            _origins = origins;
+
+        if (_node.Count == 0)
+        {
+            _node =
+            [
+                new("Node id", Identity.NodeId, Mono: true),
+                new("Public key", Identity.PublicKey, Mono: true),
+                options.PublicUrl is { } url ? new("Public URL", url, Mono: true) : new("Public URL", "Not set: peers can't learn this node's address through peer exchange"),
+                new("Trust", options.TrustMode == TrustMode.Open ? "Open: accepts any verified origin" : $"Peers: only {options.TrustedOrigins.Count} trusted origin(s) and direct peers"),
+                new("Peer discovery", options.DiscoverPeers ? $"On, up to {options.MaxPeers} peers" : "Off"),
+                new("Sync", $"Every {Format.Span(TimeSpan.FromSeconds(options.SyncIntervalSeconds))}; announcements live {Format.Span(TimeSpan.FromSeconds(options.AnnouncementTtlSeconds))}"),
+            ];
+        }
+    }
+}

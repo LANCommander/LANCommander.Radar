@@ -1,0 +1,56 @@
+@inherits Dialog<ServerDetails, bool>
+
+@* One listing's details: where it came from, every property it reports, and its players *@
+<Flex Vertical Gap="Gap.Medium">
+    <Row Gap="Gap.Large" VerticalGap="Gap.Medium">
+        <Column Xs="24" Lg="10">
+            <Table TItem="KeyValuePair<string, string>" Items="Options.Summary" NoPaging Small Frameless Key="p => p.Key">
+                <Columns>
+                    <BoundColumn Property="p => p.Key" Title="Listing" Width="140px" />
+                    <BoundColumn Property="p => p.Value" Title="Value" />
+                </Columns>
+            </Table>
+        </Column>
+        <Column Xs="24" Lg="14">
+            <Table TItem="KeyValuePair<string, string>"
+                   Items="Properties"
+                   NoPaging Small Frameless Key="p => p.Key"
+                   EmptyText="This listing carries no server properties">
+                <Columns>
+                    <BoundColumn Property="p => p.Key" Title="Property" Width="180px" />
+                    <BoundColumn Property="p => p.Value" Title="Value" />
+                </Columns>
+            </Table>
+        </Column>
+    </Row>
+
+    @if (Players.Count > 0)
+    {
+        <Table TItem="Format.Player" Items="Players" NoPaging Small Frameless Key="p => p.Index">
+            <Columns>
+                <BoundColumn Property="p => p.Name" Title="@($"Players ({Players.Count})")" />
+                <BoundColumn Property="p => p.Score" Title="Score" AlignEnd Width="100px" />
+                <BoundColumn Property="p => p.Ping" Title="Ping" AlignEnd Width="100px" />
+                @if (Players.Any(p => p.Team is not null))
+                {
+                    <BoundColumn Property="p => p.Team" Title="Team" Width="100px" />
+                }
+            </Columns>
+        </Table>
+    }
+</Flex>
+
+@code {
+    IReadOnlyList<KeyValuePair<string, string>> Properties = [];
+    IReadOnlyList<Format.Player> Players = [];
+
+    protected override void OnParametersSet()
+    {
+        Properties = Options.Record.Properties
+            .Where(p => !Format.IsPlayerKey(p.Key) && !Format.IsHiddenKey(p.Key))
+            .OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        Players = Format.PlayerList(Options.Record.Properties);
+    }
+}

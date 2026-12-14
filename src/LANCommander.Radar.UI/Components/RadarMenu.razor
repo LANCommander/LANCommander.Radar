@@ -1,0 +1,16 @@
+@inject RadarLinks Links
+@inject IServerRegistry Registry
+@inject PeerDirectory Peers
+
+@* Navigation for the standalone app. Inside LANCommander the plugin contributes navigation
+   extensions instead, so this is not used there. *@
+<Menu Variant="MenuVariant.Sidebar">
+    <MenuItem Href="@Links.Overview" Icon="IconType.SquaresFour" Exact>Overview</MenuItem>
+    <MenuItem Href="@Links.Servers" Icon="IconType.HardDrives" Count="@Registry.Count">Servers</MenuItem>
+    <MenuItem Href="@Links.Games" Icon="IconType.GameController">Games</MenuItem>
+    <MenuDivider />
+    <MenuItem Href="@Links.Upstreams" Icon="IconType.CloudArrowDown">Upstreams</MenuItem>
+    <MenuItem Href="@Links.Federation" Icon="IconType.ShareNetwork" Count="@(Peers.All.Count is > 0 and var n ? n : null)">Federation</MenuItem>
+    <MenuDivider />
+    <MenuItem Href="@Links.Settings" Icon="IconType.GearSix">Settings</MenuItem>
+</Menu>

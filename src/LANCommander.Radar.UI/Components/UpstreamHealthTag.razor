@@ -1,0 +1,45 @@
+@inject TimeProvider Time
+
+@* An upstream's state from its latest polls: one tag across all of its games *@
+<Tooltip Title="@Hint">
+    @if (!Upstream.Enabled)
+    {
+        <Tag Small>Disabled</Tag>
+    }
+    else if (Results.Count == 0)
+    {
+        <Tag Small Icon="IconType.Clock">Pending</Tag>
+    }
+    else if (Results.All(r => r.Succeeded))
+    {
+        <Tag Small Success Icon="IconType.CheckCircle">OK</Tag>
+    }
+    else if (Results.Any(r => r.Succeeded))
+    {
+        <Tag Small Warning Icon="IconType.Warning">Partial</Tag>
+    }
+    else
+    {
+        <Tag Small Danger Icon="IconType.XCircle">Failing</Tag>
+    }
+</Tooltip>
+
+@code {
+    [Parameter, EditorRequired] public UpstreamDefinition Upstream { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<UpstreamPollResult> Results { get; set; } = [];
+
+    string Hint
+    {
+        get
+        {
+            var failed = Results.Where(r => !r.Succeeded).ToList();
+
+            if (failed.Count > 0)
+                return string.Join("; ", failed.Select(r => $"{r.Game}: {r.Error}"));
+
+            return Results.Count == 0
+                ? "Not polled yet"
+                : $"Last polled {Format.Relative(Results.Max(r => r.At), Time.GetUtcNow())}";
+        }
+    }
+}

@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LANCommander.Radar/LANCommander.Radar.csproj" />
+    <Project Path="src/LANCommander.Radar.Core/LANCommander.Radar.Core.csproj" />
+    <Project Path="src/LANCommander.Radar.Federation/LANCommander.Radar.Federation.csproj" />
+    <Project Path="src/LANCommander.Radar.Protocols.GameSpy/LANCommander.Radar.Protocols.GameSpy.csproj" />
+    <Project Path="src/LANCommander.Radar.Protocols.Quake/LANCommander.Radar.Protocols.Quake.csproj" />
+    <Project Path="src/LANCommander.Radar.Protocols.Unreal/LANCommander.Radar.Protocols.Unreal.csproj" />
+    <Project Path="src/LANCommander.Radar.Protocols.HalfLife/LANCommander.Radar.Protocols.HalfLife.csproj" />
+    <Project Path="src/LANCommander.Radar.Protocols.IdTech4/LANCommander.Radar.Protocols.IdTech4.csproj" />
+    <Project Path="src/LANCommander.Radar.Protocols.Cube/LANCommander.Radar.Protocols.Cube.csproj" />
+    <Project Path="src/LANCommander.Radar.Protocols.Doom/LANCommander.Radar.Protocols.Doom.csproj" />
+    <Project Path="src/LANCommander.Radar.Protocols.Tribes/LANCommander.Radar.Protocols.Tribes.csproj" />
+    <Project Path="src/LANCommander.Radar.Protocols.Quake3/LANCommander.Radar.Protocols.Quake3.csproj" />
+    <Project Path="src/LANCommander.Radar.UI/LANCommander.Radar.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LANCommander.Radar.Tests/LANCommander.Radar.Tests.csproj" />
+  </Folder>
+  <Folder Name="/perf/">
+    <Project Path="perf/LANCommander.Radar.Benchmarks/LANCommander.Radar.Benchmarks.csproj" />
+    <Project Path="perf/LANCommander.Radar.LoadTest/LANCommander.Radar.LoadTest.csproj" />
+  </Folder>
+</Solution>
