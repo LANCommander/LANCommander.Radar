@@ -70,7 +70,8 @@ public sealed class QuakeWorldMaster(
     HeartbeatVerifier verifier,
     IOptions<QuakeOptions> options,
     ILogger<QuakeWorldMaster> logger,
-    ListRequestLimiter? limiter = null) : ISharedUdpHandler
+    ListRequestLimiter? limiter = null,
+    ClientActivity? activity = null) : ISharedUdpHandler
 {
     public int Port => options.Value.QuakeWorld.Port;
 
@@ -94,7 +95,7 @@ public sealed class QuakeWorldMaster(
                     await verifier.ShutdownAsync(QuakeWorldProtocol.Protocol, QuakeWorldProtocol.Game, remote, ProbeAsync, cancellationToken);
                     break;
 
-                case 'c' when limiter.Allows(remote.Address):
+                case 'c' when limiter.AllowsList(remote.Address, activity, QuakeWorldProtocol.Protocol):
                     var servers = registry.Query(QuakeWorldProtocol.Protocol, QuakeWorldProtocol.Game).Select(r => r.EndPoint);
 
                     foreach (var reply in QuakeProtocol.BuildServerList(QuakeWorldProtocol.ListHeader, servers))

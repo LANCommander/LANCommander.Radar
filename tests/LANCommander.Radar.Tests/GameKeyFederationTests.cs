@@ -18,7 +18,7 @@ public class GameKeyFederationTests
         {
             Options = options ?? new FederationOptions();
             var monitor = Opts.Monitor(Options);
-            Catalog = new GameCatalog(Opts.Monitor(new RadarOptions { Games = [.. games] }), null, Learned);
+            Catalog = new GameCatalog(Opts.Monitor(new RadarOptions { Games = [.. games] }), new InMemoryGameListStore(), null, Learned);
             Store = new GameKeyStore(Identity, Catalog, Learned, new PeerDirectory(monitor, time), monitor, time, NullLogger<GameKeyStore>.Instance);
         }
     }
@@ -200,28 +200,17 @@ public class GameKeyFederationTests
     [Fact]
     public void OwnKeyedGames_ComeFromConfigurationAndJsonLists_NotGslist()
     {
-        var directory = Directory.CreateTempSubdirectory();
+        var lists = new InMemoryGameListStore();
+        lists.Save(new StoredGameList("extra.json", System.Text.Encoding.UTF8.GetBytes("""[{ "Protocol": "gamespy", "Name": "fromjson", "SecretKey": "Json01" }, { "Protocol": "gamespy", "Name": "nokey" }]"""), null, DateTimeOffset.UtcNow));
+        lists.Save(new StoredGameList("gslist.cfg", System.Text.Encoding.UTF8.GetBytes("Shipped Game".PadRight(54) + "shipped Ship01\n"), null, DateTimeOffset.UtcNow));
 
-        try
+        var catalog = new GameCatalog(Opts.Monitor(new RadarOptions
         {
-            var json = Path.Combine(directory.FullName, "extra.json");
-            File.WriteAllText(json, """[{ "Protocol": "gamespy", "Name": "fromjson", "SecretKey": "Json01" }, { "Protocol": "gamespy", "Name": "nokey" }]""");
+            GameLists = [new() { Name = "extra.json" }, new() { Name = "gslist.cfg" }],
+            Games = [Game("fromconfig", "Conf01")],
+        }), lists);
 
-            var cfg = Path.Combine(directory.FullName, "gslist.cfg");
-            File.WriteAllText(cfg, "Shipped Game".PadRight(54) + "shipped Ship01\n");
-
-            var catalog = new GameCatalog(Opts.Monitor(new RadarOptions
-            {
-                GameLists = [new() { Path = json }, new() { Path = cfg }],
-                Games = [Game("fromconfig", "Conf01")],
-            }));
-
-            Assert.NotNull(catalog.Find("gamespy", "shipped"));
-            Assert.Equal(["fromconfig", "fromjson"], catalog.OwnKeyedGames.Select(g => g.Name).Order());
-        }
-        finally
-        {
-            directory.Delete(true);
-        }
+        Assert.NotNull(catalog.Find("gamespy", "shipped"));
+        Assert.Equal(["fromconfig", "fromjson"], catalog.OwnKeyedGames.Select(g => g.Name).Order());
     }
 }

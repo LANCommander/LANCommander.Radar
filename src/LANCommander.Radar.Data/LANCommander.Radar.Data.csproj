@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Radar's database: one EF Core model both hosts share, so a standalone node's tables are the
+    plugin's tables. The context derives from LANCommander's PluginDbContext, which names every
+    table Plugin_Radar_*; the standalone app uses the same names in its own SQLite file.
+
+    EF Core is pinned to the version LANCommander server runs (see Directory.Packages.props): the
+    plugin loads into the server's process and uses its EF Core.
+  -->
+  <ItemGroup>
+    <PackageReference Include="LANCommander.Server.Plugins" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LANCommander.Radar.Core\LANCommander.Radar.Core.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Federation\LANCommander.Radar.Federation.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.GameSpy\LANCommander.Radar.Protocols.GameSpy.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LANCommander.Radar.Tests" />
+  </ItemGroup>
+</Project>

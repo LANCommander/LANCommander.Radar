@@ -152,18 +152,14 @@ public class FederationTests
     [Fact]
     public void NodeIdentity_PersistsAcrossLoads()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"mp-key-{Guid.NewGuid():N}.pem");
+        using var database = TestDatabase.Create();
 
-        try
-        {
-            using var first = NodeIdentity.LoadOrCreate(path);
-            using var second = NodeIdentity.LoadOrCreate(path);
-            Assert.Equal(first.NodeId, second.NodeId);
-        }
-        finally
-        {
-            File.Delete(path);
-        }
+        using var first = NodeIdentity.LoadOrCreate(new LANCommander.Radar.Data.DbNodeKeyStore(database.Contexts));
+        using var second = NodeIdentity.LoadOrCreate(new LANCommander.Radar.Data.DbNodeKeyStore(database.Contexts));
+        using var other = NodeIdentity.LoadOrCreate(new InMemoryNodeKeyStore());
+
+        Assert.Equal(first.NodeId, second.NodeId);
+        Assert.NotEqual(first.NodeId, other.NodeId);
     }
 }
 

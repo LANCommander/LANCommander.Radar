@@ -50,7 +50,8 @@ public sealed class UnrealMasterServer(
     IOptions<UnrealOptions> options,
     IOptionsMonitor<RadarOptions> masterOptions,
     TimeProvider timeProvider,
-    ILogger<UnrealMasterServer> logger) : BackgroundService
+    ILogger<UnrealMasterServer> logger,
+    ClientActivity? activity = null) : BackgroundService
 {
     private static readonly TimeSpan HandshakeTimeout = TimeSpan.FromSeconds(30);
 
@@ -220,7 +221,7 @@ public sealed class UnrealMasterServer(
             await SendAsync(stream, approved.ToFrame(), handshake.Token);
 
             if (login.IsClient)
-                await HandleClientAsync(stream, login, handshake.Token);
+                await HandleClientAsync(stream, login, address, handshake.Token);
             else
                 await HandleServerAsync(stream, login, address, handshake.Token, stoppingToken);
         }
@@ -233,7 +234,7 @@ public sealed class UnrealMasterServer(
 
     #region Clients
 
-    private async Task HandleClientAsync(NetworkStream stream, Login login, CancellationToken cancellationToken)
+    private async Task HandleClientAsync(NetworkStream stream, Login login, IPAddress address, CancellationToken cancellationToken)
     {
         if (login.Version >= Ut2004Version)
         {
@@ -246,6 +247,7 @@ public sealed class UnrealMasterServer(
         switch (request.ReadByte())
         {
             case ClientRequest.ServerList:
+                activity?.RecordList(Protocol, address);
                 await SendServerListAsync(stream, login, ReadFilters(request), cancellationToken);
                 break;
 

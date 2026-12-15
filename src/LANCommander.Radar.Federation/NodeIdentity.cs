@@ -26,27 +26,22 @@ public sealed class NodeIdentity : IDisposable
 
     public static NodeIdentity Create() => new(ECDsa.Create(ECCurve.NamedCurves.nistP256));
 
-    public static NodeIdentity LoadOrCreate(string path)
+    /// <summary>
+    /// The node's key from <paramref name="store"/>, or a new one saved there. Losing the stored key
+    /// means a new node id.
+    /// </summary>
+    public static NodeIdentity LoadOrCreate(INodeKeyStore store)
     {
         var key = ECDsa.Create();
 
-        if (File.Exists(path))
+        if (store.Load() is { } pem)
         {
-            key.ImportFromPem(File.ReadAllText(path));
+            key.ImportFromPem(pem);
             return new NodeIdentity(key);
         }
 
         key.GenerateKey(ECCurve.NamedCurves.nistP256);
-
-        var directory = Path.GetDirectoryName(Path.GetFullPath(path));
-
-        if (directory is not null)
-            Directory.CreateDirectory(directory);
-
-        File.WriteAllText(path, key.ExportPkcs8PrivateKeyPem());
-
-        if (!OperatingSystem.IsWindows())
-            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        store.Save(key.ExportPkcs8PrivateKeyPem());
 
         return new NodeIdentity(key);
     }
@@ -77,4 +72,25 @@ public sealed class NodeIdentity : IDisposable
     }
 
     public void Dispose() => _key.Dispose();
+}
+
+/// <summary>
+/// Where the node's private key (PKCS#8 PEM) is kept. Hosts keep it in Radar's database, which
+/// makes the database a secret: anyone with it can sign as this node.
+/// </summary>
+public interface INodeKeyStore
+{
+    string? Load();
+
+    void Save(string pem);
+}
+
+/// <summary>Keeps the key in memory only, so every run is a new node. For tests.</summary>
+public sealed class InMemoryNodeKeyStore : INodeKeyStore
+{
+    private string? _pem;
+
+    public string? Load() => _pem;
+
+    public void Save(string pem) => _pem = pem;
 }

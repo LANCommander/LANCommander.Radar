@@ -1,0 +1,135 @@
+@typeparam TSettings where TSettings : class, new()
+@inject RadarConfiguration Radar
+@inject NotificationService Notifications
+@inject AlertService Alerts
+
+@*
+    Edits part of one options section. Saves only the properties it lists (or all of them), and only
+    to Radar's database; Reset puts them back to the built-in defaults.
+*@
+<Card Title="@Title" Subtitle="@Subtitle">
+    <Extra>
+        @if (_customized)
+        {
+            <Tooltip Title="Differs from the built-in default">
+                <Tag Small Info>Customized</Tag>
+            </Tooltip>
+        }
+        @if (RequiresRestart)
+        {
+            <Tooltip Title="Changes here apply after Radar restarts">
+                <Tag Small>Restart to apply</Tag>
+            </Tooltip>
+        }
+    </Extra>
+    <ChildContent>
+        <Form Model="_model" OnSubmit="SaveAsync" Loading="_saving">
+            @ChildContent(_model)
+
+            <Flex Gap="Gap.Small" Justify="Justify.End">
+                @if (_customized)
+                {
+                    <Button Text OnClick="ResetAsync">Reset to defaults</Button>
+                }
+                <Button Primary Submit>Save</Button>
+            </Flex>
+        </Form>
+    </ChildContent>
+</Card>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] public string? Subtitle { get; set; }
+
+    /// <summary>The configuration section, e.g. <c>Radar:GameSpy</c>.</summary>
+    [Parameter, EditorRequired] public string Section { get; set; } = "";
+
+    /// <summary>The properties this card edits. Null edits the whole class.</summary>
+    [Parameter] public IReadOnlyCollection<string>? Properties { get; set; }
+
+    /// <summary>Every change here applies only after a restart.</summary>
+    [Parameter] public bool RequiresRestart { get; set; }
+
+    /// <summary>Some changes need a restart: given the settings before and after, whether this one does.</summary>
+    [Parameter] public Func<TSettings, TSettings, bool>? NeedsRestart { get; set; }
+
+    /// <summary>An error message for invalid settings, or null when they can be saved.</summary>
+    [Parameter] public Func<TSettings, string?>? Validate { get; set; }
+
+    /// <summary>Called after a save or reset, with the settings now in effect.</summary>
+    [Parameter] public EventCallback<TSettings> OnSaved { get; set; }
+
+    [Parameter, EditorRequired] public RenderFragment<TSettings> ChildContent { get; set; } = default!;
+
+    TSettings _model = new();
+    bool _customized;
+    bool _saving;
+
+    protected override void OnInitialized() => Load();
+
+    void Load()
+    {
+        _model = Radar.Get<TSettings>(Section);
+        _customized = Properties is null ? Radar.IsCustomized<TSettings>(Section) : Radar.IsCustomized<TSettings>(Section, Properties);
+    }
+
+    bool Restart(TSettings before, TSettings after) => RequiresRestart || (NeedsRestart?.Invoke(before, after) ?? false);
+
+    async Task SaveAsync()
+    {
+        if (Validate?.Invoke(_model) is { } error)
+        {
+            Notifications.Error("Not saved", error);
+            return;
+        }
+
+        _saving = true;
+
+        try
+        {
+            var before = Radar.Get<TSettings>(Section);
+            var restart = Restart(before, _model);
+
+            Radar.Save(Section, _model, restart, Properties);
+            Load();
+
+            Notifications.Success($"{Title} saved", restart ? "Restart Radar for the changes to take effect." : null);
+            await OnSaved.InvokeAsync(_model);
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, $"Could not save {Title.ToLowerInvariant()}");
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    async Task ResetAsync()
+    {
+        if (!await Alerts.ConfirmAsync($"Go back to the built-in defaults for {Title.ToLowerInvariant()}?", "Reset to defaults", "Reset", danger: true))
+            return;
+
+        try
+        {
+            var before = Radar.Get<TSettings>(Section);
+            var after = Radar.GetDefault<TSettings>(Section);
+            var restart = Restart(before, after);
+
+            if (Properties is null)
+                Radar.Reset<TSettings>(Section, restart);
+            else
+                Radar.Reset<TSettings>(Section, Properties, restart);
+
+            Load();
+            Notifications.Success($"{Title} reset", restart ? "Restart Radar for the changes to take effect." : null);
+            await OnSaved.InvokeAsync(_model);
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, $"Could not reset {Title.ToLowerInvariant()}");
+        }
+    }
+}

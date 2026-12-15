@@ -29,9 +29,6 @@ public sealed class ArcadeOptions
     /// <summary>Also serve the Arcade web services on this port (e.g. 80). 0 = only on the list port.</summary>
     public int HttpPort { get; set; }
 
-    /// <summary>Catalog state, portraits, icons, user rooms and service files.</summary>
-    public string DataPath { get; set; } = "data/arcade";
-
     /// <summary>
     /// Offer every keyed GameSpy game in the node's catalog as an Arcade service, so players can
     /// browse and chat in its lobby. Arcade only finds installed games, and launches them, when a

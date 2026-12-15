@@ -1,49 +1,55 @@
 using LANCommander.Radar;
 using LANCommander.Radar.Core;
-using LANCommander.Radar.Federation;
-using LANCommander.Radar.Protocols.GameSpy;
-using LANCommander.Radar.Protocols.HalfLife;
-using LANCommander.Radar.Protocols.IdTech4;
-using LANCommander.Radar.Protocols.Cube;
-using LANCommander.Radar.Protocols.Doom;
-using LANCommander.Radar.Protocols.Quake;
-using LANCommander.Radar.Protocols.Quake3;
+using LANCommander.Radar.Core.Settings;
+using LANCommander.Radar.Data;
+using LANCommander.Radar.Data.Migrations.Sqlite;
+using LANCommander.Radar.Hosting;
 using LANCommander.Radar.Protocols.Tribes;
-using LANCommander.Radar.Protocols.Unreal;
 using LANCommander.Radar.Components;
 using LANCommander.Radar.UI;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.Configure<RadarOptions>(builder.Configuration.GetSection(RadarOptions.SectionName));
-builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<IServerRegistry, InMemoryServerRegistry>();
-builder.Services.AddSingleton(sp => new ListRequestLimiter(sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<RadarOptions>>()));
-builder.Services.AddSingleton<LearnedGameKeys>();
-builder.Services.AddSingleton<IGameCatalog, GameCatalog>();
-builder.Services.AddSingleton(sp => new GameListDownloader(
-    sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<RadarOptions>>(),
-    new HttpClient { Timeout = TimeSpan.FromSeconds(60) },
-    sp.GetRequiredService<ILogger<GameListDownloader>>()));
-builder.Services.AddSingleton<UpstreamStatusTracker>();
-builder.Services.AddHostedService<RegistrySweepService>();
-builder.Services.AddHostedService<UpstreamPollingService>();
-builder.Services.AddSingleton<ServerQueryTracker>();
-builder.Services.AddHostedService<ServerQueryService>();
+// Radar keeps its settings and data in a SQLite file (data/radar.db unless ConnectionStrings:Radar
+// says otherwise), with the same tables LANCommander keeps for the plugin. It's migrated here,
+// before anything reads it.
+var connectionString = builder.Configuration.GetConnectionString("Radar") ?? "Data Source=data/radar.db";
+var database = await RadarSqlite.OpenAsync(connectionString);
 
-builder.Services.AddGameSpyProtocol(builder.Configuration);
-builder.Services.AddQuake3Protocol(builder.Configuration);
-builder.Services.AddQuakeProtocols(builder.Configuration);
-builder.Services.AddUnrealProtocol(builder.Configuration);
-builder.Services.AddTribesProtocols(builder.Configuration);
-builder.Services.AddHalfLifeProtocol(builder.Configuration);
-builder.Services.AddIdTech4Protocol(builder.Configuration);
-builder.Services.AddCubeProtocol(builder.Configuration);
-builder.Services.AddDoomProtocols(builder.Configuration);
-builder.Services.AddFederation(builder.Configuration);
+using (var startupLogs = LoggerFactory.Create(logging => logging.AddConfiguration(builder.Configuration.GetSection("Logging")).AddConsole()))
+{
+    // A node from before the database kept its data in files in data/; they move in once.
+    LegacyDataImport.Run(database, "data", startupLogs.CreateLogger("LANCommander.Radar.Data"));
+}
 
-builder.Services.ConfigureHttpJsonOptions(o =>
-    o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
+// The database is the source of truth for every Radar setting. An empty one is filled from the
+// built-in defaults, with any Radar settings this host still has (an old appsettings.json,
+// Radar__* environment variables, an old data/settings.json) laid over them; after that those
+// are no longer read.
+var defaults = RadarDefaults.Load();
+var radar = RadarConfiguration.Create(
+    defaults,
+    new DbSettingsStorage(database, Path.GetFullPath(new SqliteConnectionStringBuilder(connectionString).DataSource)),
+    RadarDefaults.Seed(defaults, builder.Configuration, "data/settings.json"));
+
+builder.Services.AddSingleton<IDbContextFactory<RadarDbContext>>(database);
+builder.Services.AddRadar(radar);
+
+// Public reads (/api/v1, /federation/v1) are cached for a short while, so many browsers or peers
+// asking at once cost one registry walk. Signed-in admins bypass it (the default policy skips
+// authenticated requests). Cache-Control lets a reverse proxy or CDN in front cache them too.
+var httpCacheSeconds = radar.Get<RadarOptions>(RadarOptions.SectionName).HttpCacheSeconds;
+const string PublicCache = "public";
+
+builder.Services.AddOutputCache(o =>
+{
+    if (httpCacheSeconds > 0)
+        o.AddPolicy(PublicCache, b => b.Expire(TimeSpan.FromSeconds(httpCacheSeconds)).SetVaryByQuery("*"));
+    else
+        o.AddPolicy(PublicCache, b => b.NoCache());
+});
 
 // Admin interface. It needs the admin password, which gets generated into data/admin-password.txt
 // if none is configured. /api/v1, /federation/v1, /health and the game endpoints stay public.
@@ -56,50 +62,28 @@ var app = builder.Build();
 // Create (or load) the admin password at startup so its location is logged right away.
 _ = app.Services.GetRequiredService<AdminPassword>();
 
-// Fetch configured game lists that haven't been downloaded yet, then load them up front so a
-// missing or broken list shows up in the startup log, not on the first heartbeat.
-await app.Services.GetRequiredService<GameListDownloader>().EnsureAsync(app.Lifetime.ApplicationStopping);
-_ = app.Services.GetRequiredService<IGameCatalog>().All;
+await app.Services.InitializeRadarAsync(app.Lifetime.ApplicationStopping);
 
-string[] protocols = [GameSpyOptions.Protocol, Quake3Protocol.Protocol, QuakeWorldProtocol.Protocol, Quake2Protocol.Protocol, UnrealMasterProtocol.Protocol, DarkstarProtocol.Protocol, TorqueProtocol.Protocol, HalfLifeProtocol.Protocol, IdTech4Protocol.Protocol, CubeProtocol.Protocol, ZandronumProtocol.Protocol, OdamexProtocol.Protocol];
+var publicEndpoints = app.MapRadarPublicEndpoints();
 
-app.MapFederationEndpoints(protocols);
+if (httpCacheSeconds > 0)
+{
+    publicEndpoints.CacheOutput(PublicCache);
+    publicEndpoints.AddEndpointFilter(async (context, next) =>
+    {
+        context.HttpContext.Response.Headers.CacheControl = $"public, max-age={httpCacheSeconds}";
+        return await next(context);
+    });
+}
+
+// TribesNext clients call fixed paths at the root of the master's host, so only the standalone app
+// can serve them.
 app.MapTribesNextEndpoints();
-
-var api = app.MapGroup("/api/v1");
-
-api.MapGet("/servers", (IServerRegistry registry, string? protocol, string? game, ServerSource? source) =>
-    registry.Query(protocol, game, source)
-        .OrderBy(r => r.Protocol).ThenBy(r => r.Game).ThenBy(r => r.EndPoint.ToString())
-        .Select(r => new
-        {
-            r.Protocol,
-            r.Game,
-            Address = r.EndPoint.Address.ToString(),
-            r.EndPoint.Port,
-            r.Source,
-            r.Origin,
-            r.LastSeen,
-            r.ExpiresAt,
-            r.Properties,
-        }));
-
-api.MapGet("/games", (IServerRegistry registry, IGameCatalog catalog) =>
-    registry.Query()
-        .GroupBy(r => (r.Protocol, r.Game))
-        .Select(g => new
-        {
-            g.Key.Protocol,
-            g.Key.Game,
-            DisplayName = catalog.Find(g.Key.Protocol, g.Key.Game)?.DisplayName,
-            Servers = g.Count(),
-        })
-        .OrderBy(g => g.Protocol).ThenBy(g => g.Game));
-
-app.MapGet("/health", (IServerRegistry registry) => Results.Ok(new { status = "ok", servers = registry.Count }));
+app.MapRadarHealth();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseOutputCache();
 app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapAdminLogin();

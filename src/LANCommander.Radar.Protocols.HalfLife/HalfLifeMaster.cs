@@ -131,7 +131,8 @@ public sealed class HalfLifeMasterServer(
     IOptionsMonitor<RadarOptions> masterOptions,
     TimeProvider timeProvider,
     ILogger<HalfLifeMasterServer> logger,
-    ListRequestLimiter? limiter = null) : BackgroundService
+    ListRequestLimiter? limiter = null,
+    ClientActivity? activity = null) : BackgroundService
 {
     /// <summary>
     /// A challenge stays good for repeated heartbeats until the server asks for a new one or this
@@ -213,7 +214,7 @@ public sealed class HalfLifeMasterServer(
             // Anyone can send this with a forged address, so we don't remove the listing here. The
             // server stops answering queries once it's gone, so the listing will just expire.
         }
-        else if (HalfLifeProtocol.TryParseListRequest(data.Span, out var request) && limiter.Allows(remote.Address))
+        else if (HalfLifeProtocol.TryParseListRequest(data.Span, out var request) && limiter.AllowsList(remote.Address, activity, HalfLifeProtocol.Protocol))
         {
             foreach (var packet in BuildList(request))
                 await SendAsync(packet, remote, cancellationToken);

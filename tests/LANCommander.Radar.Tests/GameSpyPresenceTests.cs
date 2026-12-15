@@ -63,7 +63,7 @@ public class GameSpyPresenceTests
     [Fact]
     public void AccountStore_CreatesAccountsAndProfiles()
     {
-        var store = new GpAccountStore((string?)null);
+        var store = new GpAccountStore();
         var hash = GpCrypto.Md5Hex("pw");
 
         Assert.Equal(GpCreateResult.Created, store.Create("a@example.com", "Alpha", "alpha", hash, 1, out var first));
@@ -83,26 +83,19 @@ public class GameSpyPresenceTests
     [Fact]
     public void AccountStore_PersistsAcrossRestarts()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"gp-{Guid.NewGuid():N}.json");
+        using var database = TestDatabase.Create();
 
-        try
-        {
-            var store = new GpAccountStore(path);
-            store.Create("a@example.com", "Alpha", "alpha", GpCrypto.Md5Hex("pw"), 0, out var profile);
-            store.Update(() => profile!.Buddies.Add(12345));
+        var store = new GpAccountStore(new LANCommander.Radar.Data.DbGpAccountStorage(database.Contexts));
+        store.Create("a@example.com", "Alpha", "alpha", GpCrypto.Md5Hex("pw"), 0, out var profile);
+        store.Update(() => profile!.Buddies.Add(12345));
 
-            var reloaded = new GpAccountStore(path);
-            var loaded = reloaded.FindByUniqueNick("alpha")!;
+        var reloaded = new GpAccountStore(new LANCommander.Radar.Data.DbGpAccountStorage(database.Contexts));
+        var loaded = reloaded.FindByUniqueNick("alpha")!;
 
-            Assert.Equal(profile!.Id, loaded.Id);
-            Assert.Contains(12345, loaded.Buddies);
-            Assert.Equal(GpCreateResult.Created, reloaded.Create("b@example.com", "Beta", "", GpCrypto.Md5Hex("pw"), 0, out var next));
-            Assert.True(next!.Id > loaded.Id);
-        }
-        finally
-        {
-            File.Delete(path);
-        }
+        Assert.Equal(profile!.Id, loaded.Id);
+        Assert.Contains(12345, loaded.Buddies);
+        Assert.Equal(GpCreateResult.Created, reloaded.Create("b@example.com", "Beta", "", GpCrypto.Md5Hex("pw"), 0, out var next));
+        Assert.True(next!.Id > loaded.Id);
     }
 
     // ----- Connection manager, end to end -----
@@ -261,7 +254,7 @@ public class GameSpyPresenceTests
     [Fact]
     public void SearchManager_ChecksAccountsAndSearches()
     {
-        var store = new GpAccountStore((string?)null);
+        var store = new GpAccountStore();
         store.Create("a@example.com", "Alpha", "alpha", GpCrypto.Md5Hex("pw"), 1, out var alpha);
         store.Create("a@example.com", "Alt", "", GpCrypto.Md5Hex("pw"), 1, out _);
         var search = new GpSearchManager(store, Options.Create(new PresenceOptions()), NullLogger<GpSearchManager>.Instance);
@@ -288,7 +281,7 @@ public class GameSpyPresenceTests
     [Fact]
     public void SearchManager_NewUserReportsErrorsInline()
     {
-        var store = new GpAccountStore((string?)null);
+        var store = new GpAccountStore();
         var search = new GpSearchManager(store, Options.Create(new PresenceOptions()), NullLogger<GpSearchManager>.Instance);
         var pw = GpCrypto.EncodePassword("pw");
 
@@ -313,7 +306,7 @@ public class GameSpyPresenceTests
 
         public static async Task<PresenceNode> StartAsync()
         {
-            var accounts = new GpAccountStore((string?)null);
+            var accounts = new GpAccountStore();
             var options = Options.Create(new PresenceOptions { ConnectionManagerPort = 0, SearchManagerPort = 0 });
             var gpcm = new GpConnectionManager(accounts, options, TimeProvider.System, NullLogger<GpConnectionManager>.Instance);
             await gpcm.StartAsync(CancellationToken.None);

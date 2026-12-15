@@ -71,7 +71,7 @@ public class PeerchatServerTests : IAsyncLifetime
     private const string Game = "nwn";
     private const string SecretKey = "Adv39k";
 
-    private readonly GpAccountStore _accounts = new((string?)null);
+    private readonly GpAccountStore _accounts = new();
     private PeerchatServer _server = null!;
 
     public async Task InitializeAsync()

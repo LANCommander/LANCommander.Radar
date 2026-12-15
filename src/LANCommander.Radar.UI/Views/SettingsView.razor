@@ -1,175 +1,281 @@
 @using LANCommander.Radar.Protocols.GameSpy
-@using LANCommander.Radar.Protocols.GameSpy.Arcade
 @using LANCommander.Radar.Protocols.GameSpy.Presence
-@using LANCommander.Radar.Protocols.Quake
-@using LANCommander.Radar.Protocols.Quake3
-@using LANCommander.Radar.Protocols.Unreal
-@using LANCommander.Radar.Protocols.Tribes
-@using LANCommander.Radar.Protocols.HalfLife
-@using LANCommander.Radar.Protocols.IdTech4
-@using LANCommander.Radar.Protocols.Cube
-@using LANCommander.Radar.Protocols.Doom
-@inject IOptionsMonitor<RadarOptions> Options
-@inject IOptionsMonitor<GameSpyOptions> GameSpy
-@inject IOptionsMonitor<PresenceOptions> Presence
-@inject IOptionsMonitor<ArcadeOptions> Arcade
-@inject IOptionsMonitor<Quake3Options> Quake3
-@inject IOptionsMonitor<QuakeOptions> Quake
-@inject IOptionsMonitor<UnrealOptions> Unreal
-@inject IOptionsMonitor<TribesOptions> Tribes
-@inject IOptionsMonitor<HalfLifeOptions> HalfLife
-@inject IOptionsMonitor<IdTech4Options> IdTech4
-@inject IOptionsMonitor<CubeOptions> Cube
-@inject IOptionsMonitor<DoomOptions> Doom
-@inject IOptionsMonitor<FederationOptions> Federation
-@inject IGameCatalog Catalog
+@inject RadarConfiguration Radar
+@inject IOptions<RadarUIOptions> UIOptions
 
-@* The configuration in effect. Read-only: settings come from appsettings.json and environment variables *@
-<PageHeader Title="Settings" Subtitle="The configuration this node is running with" />
+@*
+    The node's settings, kept in Radar's database (the standalone app's SQLite file, or LANCommander's
+    database for the plugin). Reset goes back to the built-in defaults.
+*@
+<PageHeader Title="Settings" Subtitle="How this node runs" />
 
 <PageContent>
     <Flex Vertical Gap="Gap.Large">
-        <Alert Info Title="Configured outside the interface">
-            Change these in <Typography Code>appsettings.json</Typography> or with environment variables such as
-            <Typography Code>Radar__GameSpy__HeartbeatPort=27900</Typography>. Ports and listeners take effect after a restart.
+        @if (Radar.PendingRestart.Count > 0)
+        {
+            <Alert Warning Title="Restart to apply">
+                Some saved changes take effect after Radar restarts: @string.Join(", ", Radar.PendingRestart.Select(SectionLabel)).
+            </Alert>
+        }
+
+        <Alert Info Title="Where settings are saved">
+            Settings are kept in Radar's database, <Typography Code>@Radar.Store.Location</Typography>, which is
+            the only place they're read from. Reset puts a setting back to its built-in default. Game lists, group
+            rooms, GameSpy Arcade and messages of the day have no editor here yet, so they keep the values the
+            database started with.
         </Alert>
 
-        <Card Panel Title="Listeners" Subtitle="Open these ports to the internet for game servers and browsers to reach the node">
-            <Table TItem="Listener" Items="Listeners" NoPaging Small Frameless Key="l => l.Name">
-                <Columns>
-                    <BoundColumn Property="l => l.Name" Title="Service" />
-                    <BoundColumn Property="l => l.Used" Title="Used by" />
-                    <BoundColumn Property="l => l.Port" Title="Port" Width="140px">
-                        <Typography Code>@context.Port/@context.Transport</Typography>
-                    </BoundColumn>
-                    <BoundColumn Property="l => l.Enabled" Title="Status" Width="100px">
-                        @if (context.Enabled)
-                        {
-                            <Tag Small Success>On</Tag>
-                        }
-                        else
-                        {
-                            <Tag Small>Off</Tag>
-                        }
-                    </BoundColumn>
-                </Columns>
-            </Table>
-        </Card>
+        <ListenerSettings />
 
         <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
             <Column Xs="24" Lg="12">
-                <Card Panel Title="Registry">
-                    <SettingsTable Items="Registry" />
-                </Card>
+                <SettingsCard TSettings="RadarOptions" Title="Registry" Subtitle="Listings and the queries that fill in their details"
+                              Section="@RadarOptions.SectionName" Properties="RegistryProperties"
+                              NeedsRestart="(before, after) => before.HttpCacheSeconds != after.HttpCacheSeconds"
+                              Validate="ValidateRegistry">
+                    <FormItem Label="Listing lifetime (seconds)" Help="How long a server stays listed without another heartbeat">
+                        <NumberInput TValue="int" @bind-Value="context.ServerTtlSeconds" Min="30" />
+                    </FormItem>
+                    <FormItem>
+                        <Checkbox @bind-Value="context.AllowUnknownGames">Accept heartbeats for games not in the catalog</Checkbox>
+                    </FormItem>
+                    <FormItem Help="Upstream masters only hand out addresses; queries add the name, map and players">
+                        <Checkbox @bind-Value="context.QueryUpstreamServers">Query servers pulled from upstreams</Checkbox>
+                    </FormItem>
+                    <Row Gap="Gap.Medium">
+                        <Column Fill>
+                            <FormItem Label="Re-query every (seconds)">
+                                <NumberInput TValue="int" @bind-Value="context.ServerQueryIntervalSeconds" Min="30" />
+                            </FormItem>
+                        </Column>
+                        <Column Fill>
+                            <FormItem Label="Queries at once">
+                                <NumberInput TValue="int" @bind-Value="context.ServerQueryConcurrency" Min="1" />
+                            </FormItem>
+                        </Column>
+                        <Column Fill>
+                            <FormItem Label="Queries per round">
+                                <NumberInput TValue="int" @bind-Value="context.ServerQueryBatchSize" Min="1" />
+                            </FormItem>
+                        </Column>
+                    </Row>
+                    <FormItem Label="Public API cache (seconds)" Help="How long /api/v1 and federation responses are cached; 0 turns it off. Applies after a restart.">
+                        <NumberInput TValue="int" @bind-Value="context.HttpCacheSeconds" Min="0" />
+                    </FormItem>
+                </SettingsCard>
             </Column>
             <Column Xs="24" Lg="12">
-                <Card Panel Title="GameSpy checks">
-                    <SettingsTable Items="GameSpyChecks" />
-                </Card>
+                <SettingsCard TSettings="RadarOptions" Title="List rate limit" Subtitle="Server-list requests per client address and in total"
+                              Section="@RadarOptions.SectionName" Properties="RateLimitProperties" RequiresRestart
+                              Validate="ValidateRateLimit">
+                    <FormItem>
+                        <Switch @bind-Value="context.ListRateLimit.Enabled">Limit list requests</Switch>
+                    </FormItem>
+                    <Row Gap="Gap.Medium">
+                        <Column Fill>
+                            <FormItem Label="Per address, per second">
+                                <NumberInput TValue="double" @bind-Value="context.ListRateLimit.PerAddressPerSecond" Min="0" Step="0.5" />
+                            </FormItem>
+                        </Column>
+                        <Column Fill>
+                            <FormItem Label="Per address, burst">
+                                <NumberInput TValue="double" @bind-Value="context.ListRateLimit.PerAddressBurst" Min="1" />
+                            </FormItem>
+                        </Column>
+                    </Row>
+                    <Row Gap="Gap.Medium">
+                        <Column Fill>
+                            <FormItem Label="Total per second" Help="0 for no total limit">
+                                <NumberInput TValue="double" @bind-Value="context.ListRateLimit.TotalPerSecond" Min="0" />
+                            </FormItem>
+                        </Column>
+                        <Column Fill>
+                            <FormItem Label="Total burst">
+                                <NumberInput TValue="double" @bind-Value="context.ListRateLimit.TotalBurst" Min="1" />
+                            </FormItem>
+                        </Column>
+                    </Row>
+                    <FormItem Help="A LAN party browses all at once, often from one address">
+                        <Checkbox @bind-Value="context.ListRateLimit.ExemptPrivateAddresses">Don't limit private (LAN) addresses</Checkbox>
+                    </FormItem>
+                </SettingsCard>
             </Column>
         </Row>
 
-        <Card Panel Title="Federation">
-            <SettingsTable Items="FederationSettings" />
-        </Card>
+        <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
+            <Column Xs="24" Lg="12">
+                <SettingsCard TSettings="GameSpyOptions" Title="GameSpy checks" Subtitle="What a heartbeat or browser has to prove"
+                              Section="@GameSpyOptions.SectionName" Properties="GameSpyCheckProperties" RequiresRestart>
+                    <FormItem Help="Query \status\ on the heartbeat's query port before listing">
+                        <Checkbox @bind-Value="context.VerifyQr1Heartbeats">Verify QR1 heartbeats</Checkbox>
+                    </FormItem>
+                    <FormItem Help="Reject servers that answer the challenge with the wrong secret key">
+                        <Checkbox @bind-Value="context.EnforceQr2Challenge">Enforce the QR2 challenge</Checkbox>
+                    </FormItem>
+                    <FormItem Help="Reject browsers whose \validate\ is wrong">
+                        <Checkbox @bind-Value="context.RequireClientValidation">Require client validation</Checkbox>
+                    </FormItem>
+                    <FormItem Help="Without group rooms set up, give every game one">
+                        <Checkbox @bind-Value="context.DefaultGroupRoom">One "Lobby" group room per game</Checkbox>
+                    </FormItem>
+                    <FormItem Label="Query timeout (ms)">
+                        <NumberInput TValue="int" @bind-Value="context.QueryTimeoutMilliseconds" Min="100" />
+                    </FormItem>
+                </SettingsCard>
+            </Column>
+            <Column Xs="24" Lg="12">
+                <SettingsCard TSettings="PresenceOptions" Title="GameSpy accounts" Subtitle="Presence (gpcm, gpsp)"
+                              Section="@PresenceOptions.SectionName" Properties="PresenceAccountProperties" RequiresRestart>
+                    <FormItem Help="Off: only accounts that already exist can log in">
+                        <Checkbox @bind-Value="context.AllowAccountCreation">Let games create GameSpy accounts</Checkbox>
+                    </FormItem>
+                </SettingsCard>
+            </Column>
+        </Row>
+
+        <SettingsCard TSettings="FederationOptions" Title="Federation" Subtitle="Sharing verified servers with other Radar nodes"
+                      Section="@FederationOptions.SectionName" Properties="FederationProperties"
+                      NeedsRestart="(before, after) => before.Enabled != after.Enabled || before.SyncIntervalSeconds != after.SyncIntervalSeconds"
+                      Validate="ValidateFederation">
+            <Row Gap="Gap.Medium">
+                <Column Xs="24" Lg="12">
+                    <FormItem Help="Turning federation on or off applies after a restart">
+                        <Switch @bind-Value="context.Enabled">Federate with other nodes</Switch>
+                    </FormItem>
+                    <FormItem Label="Public URL" Help="@($"Where other nodes reach this one, e.g. {PublicUrlExample}. Leave empty to only pull from peers.")">
+                        <TextInput @bind-Value="context.PublicUrl" Placeholder="https://" />
+                    </FormItem>
+                    <FormItem Label="Peers" Help="Node URLs to sync with">
+                        <TagsInput TItem="string"
+                                   Items="Array.Empty<string>()"
+                                   Values="context.Peers.Select(p => p.Url)"
+                                   ValuesChanged="urls => SetPeers(context, urls)"
+                                   Text="u => u"
+                                   OnCreate="url => Task.FromResult(url.Trim())"
+                                   Placeholder="https://node.example.com" />
+                    </FormItem>
+                    <Row Gap="Gap.Medium">
+                        <Column Fill>
+                            <FormItem Label="Sync every (seconds)">
+                                <NumberInput TValue="int" @bind-Value="context.SyncIntervalSeconds" Min="5" />
+                            </FormItem>
+                        </Column>
+                        <Column Fill>
+                            <FormItem Label="Most peers">
+                                <NumberInput TValue="int" @bind-Value="context.MaxPeers" Min="1" />
+                            </FormItem>
+                        </Column>
+                    </Row>
+                    <FormItem Help="Add peers that other nodes know about">
+                        <Checkbox @bind-Value="context.DiscoverPeers">Discover peers</Checkbox>
+                    </FormItem>
+                </Column>
+                <Column Xs="24" Lg="12">
+                    <FormItem Label="Trust" Help="Open: any signed announcement whose origin isn't blocked. Peers: only direct peers and trusted origins.">
+                        <EnumSelect TEnum="TrustMode" @bind-Value="context.TrustMode" />
+                    </FormItem>
+                    <FormItem Label="Trusted origins" Help="Node ids">
+                        <TagsInput TItem="string"
+                                   Items="Array.Empty<string>()"
+                                   Values="context.TrustedOrigins"
+                                   ValuesChanged="ids => context.TrustedOrigins = ids.ToList()"
+                                   Text="id => id"
+                                   OnCreate="id => Task.FromResult(id.Trim())" />
+                    </FormItem>
+                    <FormItem Label="Blocked origins" Help="Node ids whose announcements are dropped">
+                        <TagsInput TItem="string"
+                                   Items="Array.Empty<string>()"
+                                   Values="context.BlockedOrigins"
+                                   ValuesChanged="ids => context.BlockedOrigins = ids.ToList()"
+                                   Text="id => id"
+                                   OnCreate="id => Task.FromResult(id.Trim())" />
+                    </FormItem>
+                    <FormItem>
+                        <Checkbox @bind-Value="context.FederatePrivateAddresses">Announce servers on private addresses</Checkbox>
+                    </FormItem>
+                    <FormItem>
+                        <Checkbox @bind-Value="context.ShareGameKeys">Share game secret keys with peers</Checkbox>
+                    </FormItem>
+                    <FormItem>
+                        <Checkbox @bind-Value="context.LearnGameKeys">Learn game secret keys from peers</Checkbox>
+                    </FormItem>
+                </Column>
+            </Row>
+        </SettingsCard>
     </Flex>
 </PageContent>
 
 @code {
-    sealed record Listener(string Name, string Used, int Port, string Transport, bool Enabled);
+    string PublicUrlExample => UIOptions.Value.PublicEndpointsPath.TrimEnd('/') is { Length: > 0 } path
+        ? $"https://lancommander.example.com{path}"
+        : "https://radar.example.com";
 
-    IEnumerable<Listener> Listeners
+    static readonly string[] RegistryProperties =
+    [
+        nameof(RadarOptions.ServerTtlSeconds), nameof(RadarOptions.AllowUnknownGames), nameof(RadarOptions.QueryUpstreamServers),
+        nameof(RadarOptions.ServerQueryIntervalSeconds), nameof(RadarOptions.ServerQueryConcurrency), nameof(RadarOptions.ServerQueryBatchSize),
+        nameof(RadarOptions.HttpCacheSeconds),
+    ];
+
+    static readonly string[] RateLimitProperties = [nameof(RadarOptions.ListRateLimit)];
+
+    static readonly string[] GameSpyCheckProperties =
+    [
+        nameof(GameSpyOptions.VerifyQr1Heartbeats), nameof(GameSpyOptions.EnforceQr2Challenge), nameof(GameSpyOptions.RequireClientValidation),
+        nameof(GameSpyOptions.DefaultGroupRoom), nameof(GameSpyOptions.QueryTimeoutMilliseconds),
+    ];
+
+    static readonly string[] PresenceAccountProperties = [nameof(PresenceOptions.AllowAccountCreation)];
+
+    static readonly string[] FederationProperties =
+    [
+        nameof(FederationOptions.Enabled), nameof(FederationOptions.PublicUrl), nameof(FederationOptions.Peers),
+        nameof(FederationOptions.SyncIntervalSeconds), nameof(FederationOptions.MaxPeers), nameof(FederationOptions.DiscoverPeers),
+        nameof(FederationOptions.TrustMode), nameof(FederationOptions.TrustedOrigins), nameof(FederationOptions.BlockedOrigins),
+        nameof(FederationOptions.FederatePrivateAddresses), nameof(FederationOptions.ShareGameKeys), nameof(FederationOptions.LearnGameKeys),
+    ];
+
+    static string SectionLabel(string section) =>
+        section.StartsWith($"{RadarOptions.SectionName}:", StringComparison.OrdinalIgnoreCase) ? section[(RadarOptions.SectionName.Length + 1)..] : "General";
+
+    static string? ValidateRegistry(RadarOptions o) =>
+        o.ServerTtlSeconds < 30 ? "Keep listings for at least 30 seconds." :
+        o.ServerQueryIntervalSeconds < 30 ? "Re-query servers at most every 30 seconds." :
+        o.ServerQueryConcurrency < 1 || o.ServerQueryBatchSize < 1 ? "Allow at least one query at a time and per round." :
+        o.HttpCacheSeconds < 0 ? "The cache time can't be negative." :
+        null;
+
+    static string? ValidateRateLimit(RadarOptions o) =>
+        o.ListRateLimit is { PerAddressPerSecond: < 0 } or { TotalPerSecond: < 0 } or { PerAddressBurst: < 1 } or { TotalBurst: < 1 }
+            ? "Rates can't be negative, and bursts must be at least 1."
+            : null;
+
+    static string? ValidateFederation(FederationOptions o)
     {
-        get
-        {
-            var gs = GameSpy.CurrentValue;
-            var q3 = Quake3.CurrentValue;
-            var quake = Quake.CurrentValue;
-            var unreal = Unreal.CurrentValue;
-            var tribes = Tribes.CurrentValue;
-            var halfLife = HalfLife.CurrentValue;
-            var idTech4 = IdTech4.CurrentValue;
-            var cube = Cube.CurrentValue;
-            var doom = Doom.CurrentValue;
+        if (!string.IsNullOrWhiteSpace(o.PublicUrl) && !IsHttpUrl(o.PublicUrl))
+            return "The public URL must be an http:// or https:// address.";
 
-            return
-            [
-                new("GameSpy heartbeats (QR1/QR2)", "Game servers", gs.HeartbeatPort, "udp", gs.Enabled),
-                new("GameSpy legacy list", "Browsers in pre-2003 games; GameSpy Arcade web services", gs.ListPort, "tcp", gs.Enabled),
-                new("GameSpy Server Browsing v2", "Browsers in QR2-era games, group room lists, join requests to hosts", gs.ServerBrowserPort, "tcp", gs.Enabled),
-                new("GameSpy NAT negotiation", "Players joining hosts behind NAT (natneg1/2/3)", gs.NatNegPort, "udp", gs.Enabled && gs.NatNegEnabled),
-                new("GameSpy Peerchat", "Lobbies and staging rooms of peer-to-peer games", gs.PeerchatPort, "tcp", gs.Enabled && gs.PeerchatEnabled),
-                new("GameSpy Presence login (gpcm)", "Accounts, buddies and status", Presence.CurrentValue.ConnectionManagerPort, "tcp", gs.Enabled && Presence.CurrentValue.Enabled),
-                new("GameSpy Presence search (gpsp)", "Account checks and profile search", Presence.CurrentValue.SearchManagerPort, "tcp", gs.Enabled && Presence.CurrentValue.Enabled),
-                new("GameSpy stats", "Persistent player data (gamestats)", gs.GameStatsPort, "tcp", gs.Enabled && gs.GameStatsEnabled),
-                .. q3.AllListeners().Select(l => l.AcceptGameNames
-                    ? new Listener("Quake 3 / dpmaster", "Servers and browsers", l.Port, "udp", q3.Enabled)
-                    : new Listener($"Quake 3 engine: {l.Game}", "Servers and browsers for this game only", l.Port, "udp", q3.Enabled)),
-                .. q3.AuthorizePorts.Distinct().Select(p =>
-                    new Listener("Quake 3 engine CD-key authorize", "Game servers checking joining players", p, "udp", q3.Enabled)),
-                new("QuakeWorld master", "Servers and browsers", quake.QuakeWorld.Port, "udp", quake.QuakeWorld.Enabled),
-                new("Quake II master", gs.Enabled && gs.HeartbeatPort == quake.Quake2.Port ? "Servers and browsers (shares the GameSpy heartbeat socket)" : "Servers and browsers", quake.Quake2.Port, "udp", quake.Quake2.Enabled),
-                new("Unreal Engine 2 master", "Servers and browsers (UT2004)", unreal.Port, "tcp", unreal.Enabled),
-                new("Unreal Engine 2 port detection", "Game servers proving their ports", unreal.Port, "udp", unreal.Enabled),
-                new("Starsiege: Tribes master", "Servers and browsers", tribes.Tribes1.Port, "udp", tribes.Tribes1.Enabled),
-                new("Starsiege master", "Servers and browsers", tribes.Starsiege.Port, "udp", tribes.Starsiege.Enabled),
-                new("Half-Life master", "Servers and browsers (GoldSrc, Xash3D)", halfLife.Port, "udp", halfLife.Enabled),
-                new("id Tech 4 master", "Servers and browsers (Doom 3, Quake 4, Prey)", idTech4.Port, "udp", idTech4.Enabled),
-                new("Sauerbraten master", "Servers and browsers (Cube 2)", cube.Sauerbraten.Port, "tcp", cube.Enabled && cube.Sauerbraten.Enabled),
-                new("Tesseract master", "Servers and browsers", cube.Tesseract.Port, "tcp", cube.Enabled && cube.Tesseract.Enabled),
-                new("Zandronum master", "Servers and launchers (Doomseeker)", doom.Zandronum.Port, "udp", doom.Zandronum.Enabled),
-                new("Odamex master", "Servers and launchers (Odalaunch, Doomseeker)", doom.Odamex.Port, "udp", doom.Odamex.Enabled),
-                .. tribes.Torque.AllListeners().Select(l =>
-                    new Listener($"Tribes 2 / Torque master: {l.Game}", "Servers and browsers", l.Port, "udp", tribes.Torque.Enabled)),
-            ];
-        }
+        if (o.Peers.FirstOrDefault(p => !IsHttpUrl(p.Url)) is { } peer)
+            return $"{peer.Url} isn't an http:// or https:// address.";
+
+        if (o.SyncIntervalSeconds < 5)
+            return "Sync at most every 5 seconds.";
+
+        o.PublicUrl = string.IsNullOrWhiteSpace(o.PublicUrl) ? null : o.PublicUrl.Trim();
+        return null;
     }
 
-    IEnumerable<KeyValuePair<string, string>> Registry
+    static bool IsHttpUrl(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+
+    /// <summary>Keeps the node id pinned to a peer URL that stays in the list.</summary>
+    static void SetPeers(FederationOptions options, IEnumerable<string> urls)
     {
-        get
-        {
-            var o = Options.CurrentValue;
+        var existing = options.Peers.ToDictionary(p => p.Url, StringComparer.OrdinalIgnoreCase);
 
-            yield return new("Listing lifetime", $"{o.ServerTtlSeconds}s without a heartbeat");
-            yield return new("Unknown games", o.AllowUnknownGames ? "Accepted" : "Rejected");
-            yield return new("Game lists", o.GameLists.Count == 0 ? "None" : string.Join(", ", o.GameLists.Select(l => l.Url ?? l.Path)));
-            yield return new("Catalog", $"{Catalog.All.Count:N0} games, {o.Games.Count} configured overrides");
-            yield return new("Upstreams", $"{o.Upstreams.Count(u => u.Enabled)} of {o.Upstreams.Count} enabled");
-        }
-    }
-
-    IEnumerable<KeyValuePair<string, string>> GameSpyChecks
-    {
-        get
-        {
-            var o = GameSpy.CurrentValue;
-
-            yield return new("Verify QR1 heartbeats", o.VerifyQr1Heartbeats ? "Query \\status\\ before listing" : "Off");
-            yield return new("Enforce QR2 challenge", o.EnforceQr2Challenge ? "Reject wrong secret keys" : "Off");
-            yield return new("Require client validation", o.RequireClientValidation ? "Reject browsers with a wrong \\validate\\" : "Off");
-            yield return new("Query timeout", $"{o.QueryTimeoutMilliseconds}ms");
-            yield return new("Group rooms", o.GroupRooms.Count > 0 ? $"{o.GroupRooms.Count} configured" : o.DefaultGroupRoom ? "One \"Lobby\" per game" : "None");
-            yield return new("Account creation", Presence.CurrentValue.AllowAccountCreation ? "Games can create GameSpy accounts" : "Off");
-            yield return new("GameSpy Arcade", !Arcade.CurrentValue.Enabled ? "Off" : Arcade.CurrentValue.HttpPort > 0 ? $"Web services on the list port and tcp/{Arcade.CurrentValue.HttpPort}" : "Web services on the list port");
-        }
-    }
-
-    IEnumerable<KeyValuePair<string, string>> FederationSettings
-    {
-        get
-        {
-            var o = Federation.CurrentValue;
-
-            yield return new("Enabled", o.Enabled ? "Yes" : "No");
-            yield return new("Public URL", o.PublicUrl ?? "Not set");
-            yield return new("Key file", o.KeyPath);
-            yield return new("Configured peers", o.Peers.Count.ToString());
-            yield return new("Trust mode", o.TrustMode.ToString());
-            yield return new("Trusted origins", o.TrustedOrigins.Count == 0 ? "None" : string.Join(", ", o.TrustedOrigins));
-            yield return new("Blocked origins", o.BlockedOrigins.Count == 0 ? "None" : string.Join(", ", o.BlockedOrigins));
-            yield return new("Federate private addresses", o.FederatePrivateAddresses ? "Yes" : "No");
-            yield return new("Limits", $"{o.MaxPeers} peers, {o.MaxAnnouncementsPerOrigin:N0} announcements per origin, {o.MaxClockSkewSeconds}s clock skew");
-        }
+        options.Peers = urls
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(url => existing.TryGetValue(url, out var peer) ? peer : new PeerDefinition { Url = url })
+            .ToList();
     }
 }

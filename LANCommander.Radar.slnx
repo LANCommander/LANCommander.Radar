@@ -13,6 +13,12 @@
     <Project Path="src/LANCommander.Radar.Protocols.Tribes/LANCommander.Radar.Protocols.Tribes.csproj" />
     <Project Path="src/LANCommander.Radar.Protocols.Quake3/LANCommander.Radar.Protocols.Quake3.csproj" />
     <Project Path="src/LANCommander.Radar.UI/LANCommander.Radar.UI.csproj" />
+    <Project Path="src/LANCommander.Radar.Data/LANCommander.Radar.Data.csproj" />
+    <Project Path="src/LANCommander.Radar.Data.Migrations.Sqlite/LANCommander.Radar.Data.Migrations.Sqlite.csproj" />
+    <Project Path="src/LANCommander.Radar.Data.Migrations.MySql/LANCommander.Radar.Data.Migrations.MySql.csproj" />
+    <Project Path="src/LANCommander.Radar.Data.Migrations.PostgreSql/LANCommander.Radar.Data.Migrations.PostgreSql.csproj" />
+    <Project Path="src/LANCommander.Radar.Hosting/LANCommander.Radar.Hosting.csproj" />
+    <Project Path="src/LANCommander.Plugins.Radar/LANCommander.Plugins.Radar.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/LANCommander.Radar.Tests/LANCommander.Radar.Tests.csproj" />

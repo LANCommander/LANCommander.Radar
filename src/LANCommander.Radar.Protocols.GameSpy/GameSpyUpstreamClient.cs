@@ -32,8 +32,33 @@ public sealed class GameSpyUpstreamClient(IGameCatalog catalog) : IUpstreamClien
         var request = $"\\gamename\\{loginGame}\\location\\0\\validate\\{validate}\\final\\\\list\\\\gamename\\{game}\\final\\";
         await stream.WriteAsync(GameSpyText.Encoding.GetBytes(request), cancellationToken);
 
-        var response = await ReadUntilAsync(stream, s => s.EndsWith("\\final\\"), cancellationToken);
-        return ParseListResponse(response).Select(ep => new UpstreamServer(game, ep)).ToList();
+        var response = await ReadUntilAsync(stream, s => IsComplete(GameSpyText.Encoding.GetBytes(s), secretKey), cancellationToken);
+        return ParseListResponse(Decrypt(response, secretKey)).Select(ep => new UpstreamServer(game, ep)).ToList();
+    }
+
+    private static bool IsComplete(byte[] response, string secretKey) =>
+        GameSpyText.Encoding.GetString(Decrypt(response, secretKey)).EndsWith("\\final\\");
+
+    /// <summary>
+    /// Some masters (master.bf1942.org) answer with an <c>\enctype\2</c> list even when the request
+    /// didn't ask for one. A plain reply starts with <c>\</c> or ends with <c>\final\</c>. Anything else
+    /// with a valid header is decrypted with the login game's key.
+    /// </summary>
+    internal static byte[] Decrypt(byte[] response, string secretKey)
+    {
+        if (response.Length == 0 || response[0] == (byte)'\\' || GameSpyText.Encoding.GetString(response).EndsWith("\\final\\"))
+            return response;
+
+        // The key length varies per reply (master.bf1942.org sends 12 or 13 bytes), so take it from the header.
+        var keyLength = response[0] ^ 0xEC;
+        var headerLength = 1 + keyLength;
+
+        if (keyLength is < 1 or > 32 || response.Length < headerLength)
+            return response;
+
+        var body = response[headerLength..];
+        CEngineCipher.FromHeader(response, secretKey).Apply(body);
+        return body;
     }
 
     /// <summary>Accepts both the plain <c>\ip\a.b.c.d:port</c> and compressed 6-byte forms.</summary>

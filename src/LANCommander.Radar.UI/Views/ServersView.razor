@@ -6,6 +6,7 @@
 @inject TimeProvider Time
 @inject ServerQueryTracker Queries
 @inject DialogService Dialogs
+@inject IOptionsMonitor<RadarOptions> Options
 
 @* Every listing in the registry, whatever its source. Read-only: listings expire on their own *@
 <PageHeader Title="Servers" Subtitle="Listings this node hands to game browsers">
@@ -18,7 +19,8 @@
 
 <PageContent>
     <Flex Vertical Gap="Gap.Medium">
-        <Table TItem="ServerRow"
+        <Table @ref="_table"
+               TItem="ServerRow"
                Items="_rows"
                Key="r => r.Key"
                Searchable
@@ -37,6 +39,10 @@
                     @if (!string.IsNullOrEmpty(_game))
                     {
                         <Tag OnClose="ClearGame" CloseLabel="Show all games">@GameLabel(_protocol, _game)</Tag>
+                    }
+                    @if (!string.IsNullOrEmpty(_origin))
+                    {
+                        <Tag OnClose="ClearOrigin" CloseLabel="Show all origins">@_origin</Tag>
                     }
                 </Flex>
             </LeftToolbar>
@@ -58,12 +64,18 @@
                     }
                 </BoundColumn>
                 <BoundColumn Property="r => r.Address" Title="Address" Sortable>
-                    <Typography Code>@context.Address</Typography>
+                    <Flex Vertical Align="Align.Start">
+                        <Typography Code>@context.Address</Typography>
+                        @if (context.Mirrors.Count > 0)
+                        {
+                            <Typography Secondary Small>@MirrorsText(context.Mirrors.Count)</Typography>
+                        }
+                    </Flex>
                 </BoundColumn>
                 <BoundColumn Property="r => r.Map" Title="Map" Sortable>
                     @(context.Map ?? "–")
                 </BoundColumn>
-                <BoundColumn Property="r => r.Players" Title="Players" AlignEnd Width="90px">
+                <BoundColumn Property="r => r.PlayerCount" Title="Players" AlignEnd Sortable Width="90px">
                     @(context.Players ?? "–")
                 </BoundColumn>
                 <BoundColumn Property="r => r.Record.Source" Title="Source" Sortable Width="120px">
@@ -74,17 +86,28 @@
                 </BoundColumn>
             </Columns>
         </Table>
+
+        @foreach (var credit in _credits)
+        {
+            <Typography Secondary Small>@credit</Typography>
+        }
     </Flex>
 </PageContent>
 
 @code {
-    List<ServerRow> _rows = [];
+    readonly List<ServerRow> _rows = [];
+    List<string> _credits = [];
     List<SelectItem<string>> _protocolItems = [];
+    Table<ServerRow>? _table;
     ServerRow? _selected;
     ServerSourceFilter _source;
     string? _protocol;
     string? _game;
-    string _signature = "";
+    string? _origin;
+    // Rows changed on a timer tick: the table re-reads them after the render, without its loading indicator.
+    bool _refresh;
+    // Null forces the next Load to rebuild the rows: an empty result has an empty signature.
+    string? _signature;
 
     static readonly IReadOnlyList<SelectItem<ServerSourceFilter>> SourceItems =
     [
@@ -94,14 +117,17 @@
         new(ServerSourceFilter.Upstream, "Upstreams", false, null!, default, null!),
     ];
 
-    sealed record ServerRow(GameServerRecord Record, string GameLabel, string Address, string? Hostname, string? Map, string? Players)
+    /// <param name="Mirrors">Other addresses of the same server (see <see cref="ServerMirrors"/>), shown in this one row.</param>
+    sealed record ServerRow(GameServerRecord Record, IReadOnlyList<GameServerRecord> Mirrors, string GameLabel, string Address, string? Hostname, string? Map, string? Players, int? PlayerCount)
     {
         public string Key => Record.Key.ToString();
 
-        public string SearchText => $"{GameLabel} {Record.Game} {Address} {Hostname} {Map} {Record.Origin}";
+        public string SearchText => $"{GameLabel} {Record.Game} {Address} {Hostname} {Map} {Record.Origin} {string.Join(' ', Mirrors.Select(m => Format.EndPoint(m.EndPoint)))}";
     }
 
-    string EmptyText => _source == ServerSourceFilter.All && _protocol is null && _game is null
+    static string MirrorsText(int count) => count == 1 ? "+1 mirror" : $"+{count} mirrors";
+
+    string EmptyText => _source == ServerSourceFilter.All && _protocol is null && _game is null && _origin is null
         ? "No servers listed yet. Servers appear when they send a heartbeat, a peer announces them, or an upstream lists them."
         : "No servers match these filters";
 
@@ -111,6 +137,7 @@
 
         _protocol = query.TryGetValue("protocol", out var p) ? p.ToString() : null;
         _game = query.TryGetValue("game", out var g) ? g.ToString() : null;
+        _origin = query.TryGetValue("origin", out var o) ? o.ToString() : null;
 
         if (query.TryGetValue("source", out var s) && Enum.TryParse<ServerSourceFilter>(s, true, out var source))
             _source = source;
@@ -123,6 +150,9 @@
         ServerSource? source = _source == ServerSourceFilter.All ? null : (ServerSource)((int)_source - 1);
         var records = Registry.Query(string.IsNullOrEmpty(_protocol) ? null : _protocol, string.IsNullOrEmpty(_game) ? null : _game, source);
 
+        if (!string.IsNullOrEmpty(_origin))
+            records = records.Where(r => string.Equals(r.Origin, _origin, StringComparison.OrdinalIgnoreCase)).ToList();
+
         // Rebuild rows only when the listing set changed, so the table keeps its page and sort.
         // Query results replace a record without touching LastSeen, so compare the record instances too.
         var signature = string.Join('|', records.Select(r => $"{r.Key}@{r.LastSeen.UtcTicks}:{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(r)}:{Queries.Get(r.Key)?.ConsecutiveFailures}").Order(StringComparer.Ordinal));
@@ -130,11 +160,25 @@
         if (signature != _signature)
         {
             _signature = signature;
-            _rows = records.Select(ToRow).ToList();
+            // Refilled in place: a new list would make the table reload with its loading indicator.
+            _rows.Clear();
+            _rows.AddRange(ServerMirrors.Collapse(records).Select(ToRow));
+            _refresh = true;
 
             if (_selected is not null)
                 _selected = _rows.FirstOrDefault(r => r.Key == _selected.Key);
         }
+
+        // Credit the upstreams whose listings are on screen, where their terms ask for it.
+        var origins = records.Where(r => r.Source == ServerSource.Upstream).Select(r => r.Origin).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var credits = Options.CurrentValue.Upstreams
+            .Where(u => !string.IsNullOrWhiteSpace(u.Attribution) && origins.Contains(u.Name))
+            .Select(u => u.Attribution!)
+            .Distinct()
+            .ToList();
+
+        if (!credits.SequenceEqual(_credits))
+            _credits = credits;
 
         var protocols = Registry.Query().Select(r => r.Protocol)
             .Concat(Catalog.All.Select(g => g.Protocol))
@@ -156,6 +200,9 @@
             _ => "No response",
         };
 
+    string? Credit(string? upstream) =>
+        Options.CurrentValue.Upstreams.FirstOrDefault(u => string.Equals(u.Name, upstream, StringComparison.OrdinalIgnoreCase))?.Attribution is { Length: > 0 } credit ? credit : null;
+
     static string QueryText(ServerQueryState? state, DateTimeOffset now) => state switch
     {
         null => "Not queried yet",
@@ -164,13 +211,17 @@
         _ => $"Never answered ({state.ConsecutiveFailures} queries)",
     };
 
-    ServerRow ToRow(GameServerRecord record) => new(
+    ServerRow ToRow(ServerMirrors.Group group) => ToRow(group.Primary, group.Mirrors);
+
+    ServerRow ToRow(GameServerRecord record, IReadOnlyList<GameServerRecord> mirrors) => new(
         record,
+        mirrors,
         GameLabel(record.Protocol, record.Game),
         Format.EndPoint(record.EndPoint),
         Format.Hostname(record.Properties),
         Format.Map(record.Properties),
-        Format.Players(record.Properties));
+        Format.Players(record.Properties),
+        Format.PlayerCount(record.Properties));
 
     string GameLabel(string? protocol, string game) =>
         (protocol is null ? Catalog.All.FirstOrDefault(d => string.Equals(d.Name, game, StringComparison.OrdinalIgnoreCase)) : Catalog.Find(protocol, game))
@@ -181,12 +232,18 @@
         var now = Time.GetUtcNow();
 
         yield return new("Address", row.Address);
+
+        if (row.Mirrors.Count > 0)
+            yield return new($"Mirrors ({row.Mirrors.Count})", string.Join(", ", row.Mirrors.Select(m => Format.EndPoint(m.EndPoint))));
         yield return new("Protocol", row.Record.Protocol);
         yield return new("Game", row.Record.Game);
         yield return new("Source", Format.SourceLabel(row.Record.Source));
 
         if (row.Record.Origin is { } origin)
             yield return new(row.Record.Source == ServerSource.Peer ? "Origin node" : "Origin", origin);
+
+        if (row.Record.Source == ServerSource.Upstream && Credit(row.Record.Origin) is { } credit)
+            yield return new("Credit", credit);
 
         yield return new("Last seen", Format.Relative(row.Record.LastSeen, now));
         yield return new("Expires", Format.Relative(row.Record.ExpiresAt, now));
@@ -219,30 +276,51 @@
 
     void SetLive(bool live) => Live = live;
 
-    void SetSource(ServerSourceFilter source)
+    Task SetSource(ServerSourceFilter source)
     {
         _source = source;
-        ApplyFilters();
+        return ApplyFilters();
     }
 
-    void SetProtocol(string? protocol)
+    Task SetProtocol(string? protocol)
     {
         _protocol = protocol;
-        ApplyFilters();
+        return ApplyFilters();
     }
 
-    void ClearGame()
+    Task ClearGame()
     {
         _game = null;
-        ApplyFilters();
+        return ApplyFilters();
     }
 
-    void ApplyFilters()
+    Task ClearOrigin()
     {
-        _signature = "";
+        _origin = null;
+        return ApplyFilters();
+    }
+
+    async Task ApplyFilters()
+    {
+        _signature = null;
         _selected = null;
         // Keep the URL shareable without reloading the view.
-        Navigation.NavigateTo(Links.ServersFor(_protocol, _game, _source), replace: true);
+        Navigation.NavigateTo(Links.ServersFor(_protocol, _game, _source, _origin), replace: true);
         Load();
+
+        // Other rows: back to the first page, with the loading indicator.
+        _refresh = false;
+
+        if (_table is not null)
+            await _table.FirstPageAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_refresh && _table is not null)
+        {
+            _refresh = false;
+            await _table.RefreshAsync();
+        }
     }
 }

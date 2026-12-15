@@ -19,7 +19,8 @@ public sealed class ServerBrowserServer(
     IOptions<GameSpyOptions> gameSpyOptions,
     ILogger<ServerBrowserServer> logger,
     IQr2ClientMessenger? messenger = null,
-    IPeerchatRooms? peerchat = null) : BackgroundService
+    IPeerchatRooms? peerchat = null,
+    ClientActivity? activity = null) : BackgroundService
 {
     private readonly GameSpyOptions _options = gameSpyOptions.Value;
     private readonly IServerRegistry _registry = registry;
@@ -27,6 +28,7 @@ public sealed class ServerBrowserServer(
     private readonly ILogger _logger = logger;
     private readonly IQr2ClientMessenger? _messenger = messenger;
     private readonly IPeerchatRooms? _peerchat = peerchat;
+    private readonly ClientActivity? _activity = activity;
     private TcpListener? _listener;
 
     public IPEndPoint? LocalEndPoint => _listener?.LocalEndpoint as IPEndPoint;
@@ -176,6 +178,9 @@ public sealed class ServerBrowserServer(
         private async Task HandleListRequestAsync(SbProtocol.ListRequest request, CancellationToken cancellationToken)
         {
             var secretKey = owner._catalog.Find(GameSpyOptions.Protocol, request.FromGame)?.SecretKey;
+
+            owner._activity?.RecordList(GameSpyOptions.Protocol, _remote.Address,
+                served: !string.IsNullOrEmpty(secretKey) && owner._catalog.IsAccepted(GameSpyOptions.Protocol, request.ForGame));
 
             // The reply is encrypted with the requesting game's key. Without it, the client can't read anything.
             if (string.IsNullOrEmpty(secretKey))

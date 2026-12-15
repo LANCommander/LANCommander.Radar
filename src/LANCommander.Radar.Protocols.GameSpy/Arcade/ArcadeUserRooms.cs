@@ -22,7 +22,7 @@ public sealed class ArcadeUserRoom
 /// <summary>
 /// Arcade's user rooms ("chat clubs"): Peerchat channels named <c>#GSP!cc_&lt;pid&gt;_&lt;id&gt;</c>
 /// that a player creates over HTTP (<c>club.aspx</c>) and owns. Saved to
-/// <c>user-rooms.json</c>. The room's members keep their own list in stats storage.
+/// <see cref="IArcadeStorage"/>. The room's members keep their own list in stats storage.
 /// </summary>
 public sealed class ArcadeUserRooms : IPeerchatChannelPolicy
 {
@@ -33,16 +33,19 @@ public sealed class ArcadeUserRooms : IPeerchatChannelPolicy
     private readonly ILogger _logger;
     private readonly TimeProvider _time;
     private readonly Lock _lock = new();
-    private readonly string? _path;
+    private readonly IArcadeStorage _storage;
     private readonly Dictionary<string, ArcadeUserRoom> _rooms = new(StringComparer.OrdinalIgnoreCase);
 
-    public ArcadeUserRooms(IOptions<ArcadeOptions> options, TimeProvider time, ILogger<ArcadeUserRooms>? logger = null)
+    public ArcadeUserRooms(IOptions<ArcadeOptions> options, IArcadeStorage storage, TimeProvider time, ILogger<ArcadeUserRooms>? logger = null)
     {
         _options = options.Value;
         _time = time;
         _logger = logger ?? (ILogger)NullLogger.Instance;
-        _path = string.IsNullOrEmpty(_options.DataPath) ? null : Path.Combine(_options.DataPath, "user-rooms.json");
-        Load();
+        _storage = storage;
+
+        // A storage that can't be read throws, rather than starting empty and overwriting it.
+        foreach (var room in storage.LoadUserRooms())
+            _rooms[room.Channel] = room;
     }
 
     public PeerchatChannelRule? Find(string channel)
@@ -154,38 +157,15 @@ public sealed class ArcadeUserRooms : IPeerchatChannelPolicy
         return clean.Length > max ? clean[..max] : clean;
     }
 
-    private void Load()
-    {
-        if (_path is null || !File.Exists(_path))
-            return;
-
-        try
-        {
-            foreach (var room in JsonSerializer.Deserialize<List<ArcadeUserRoom>>(File.ReadAllText(_path)) ?? [])
-                _rooms[room.Channel] = room;
-        }
-        catch (JsonException ex)
-        {
-            // Refuse to start rather than overwrite rooms with an empty list.
-            throw new InvalidOperationException($"Arcade user rooms file {_path} is corrupt; fix or remove it", ex);
-        }
-    }
-
     private void Save()
     {
-        if (_path is null)
-            return;
-
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_path))!);
-            var temp = _path + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(_rooms.Values.ToList()));
-            File.Move(temp, _path, overwrite: true);
+            _storage.SaveUserRooms(_rooms.Values.ToList());
         }
-        catch (IOException ex)
+        catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Can't save user rooms to {Path}", _path);
+            _logger.LogWarning(ex, "Can't save user rooms");
         }
     }
 }

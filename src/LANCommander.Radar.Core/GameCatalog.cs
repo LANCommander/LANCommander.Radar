@@ -31,20 +31,22 @@ public interface IGameCatalog
 public sealed class GameCatalog : IGameCatalog
 {
     private readonly IOptionsMonitor<RadarOptions> _options;
+    private readonly IGameListStore _lists;
     private readonly LearnedGameKeys? _learned;
     private readonly ILogger<GameCatalog> _logger;
     private readonly Lock _lock = new();
     private Local? _local;
     private Snapshot? _snapshot;
 
-    /// <summary>What config and the game list files say. Only reloaded when the options change.</summary>
+    /// <summary>What config and the game lists say. Only reloaded when the options change.</summary>
     private sealed record Local(RadarOptions Source, Dictionary<(string, string), GameDefinition> Games, IReadOnlyList<GameDefinition> OwnKeyed);
 
     private sealed record Snapshot(Local Local, int LearnedVersion, Dictionary<(string, string), GameDefinition> Games, IReadOnlyList<GameDefinition> All);
 
-    public GameCatalog(IOptionsMonitor<RadarOptions> options, ILogger<GameCatalog>? logger = null, LearnedGameKeys? learned = null)
+    public GameCatalog(IOptionsMonitor<RadarOptions> options, IGameListStore lists, ILogger<GameCatalog>? logger = null, LearnedGameKeys? learned = null)
     {
         _options = options;
+        _lists = lists;
         _learned = learned;
         _logger = logger ?? NullLogger<GameCatalog>.Instance;
     }
@@ -93,35 +95,35 @@ public sealed class GameCatalog : IGameCatalog
 
         foreach (var source in options.GameLists)
         {
-            var path = source.ResolvePath();
+            var name = source.ResolveName();
 
-            if (path is null)
+            if (name is null)
             {
-                _logger.LogWarning("Game list entry {Source} has neither a path nor a usable URL", source);
+                _logger.LogWarning("Game list entry {Source} has neither a name nor a usable URL", source);
                 continue;
             }
 
-            if (!File.Exists(path))
+            if (_lists.Load(name) is not { } list)
             {
-                _logger.LogWarning("Game list {Path} not found", path);
+                _logger.LogWarning("Game list {Name} hasn't been downloaded", name);
                 continue;
             }
 
             try
             {
-                var loaded = GameListLoader.Load(path);
-                var curated = Path.GetExtension(path).Equals(".json", StringComparison.OrdinalIgnoreCase);
+                var loaded = GameListLoader.Parse(list.Content, name);
+                var curated = GameListLoader.IsJson(name);
 
                 foreach (var game in loaded)
-                    if (games.TryAdd(KeyOf(game), game) && curated) // earlier files win
+                    if (games.TryAdd(KeyOf(game), game) && curated) // earlier lists win
                         own[KeyOf(game)] = game;
 
-                _logger.LogInformation("Loaded {Count} games ({Keyed} with secret keys) from {Path}",
-                    loaded.Count, loaded.Count(g => g.SecretKey is not null), path);
+                _logger.LogInformation("Loaded {Count} games ({Keyed} with secret keys) from {Name}",
+                    loaded.Count, loaded.Count(g => g.SecretKey is not null), name);
             }
-            catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException)
+            catch (System.Text.Json.JsonException ex)
             {
-                _logger.LogWarning(ex, "Could not load game list {Path}", path);
+                _logger.LogWarning(ex, "Could not load game list {Name}", name);
             }
         }
 

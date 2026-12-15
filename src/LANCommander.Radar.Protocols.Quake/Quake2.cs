@@ -55,7 +55,8 @@ public sealed class Quake2Master(
     HeartbeatVerifier verifier,
     IOptions<QuakeOptions> options,
     ILogger<Quake2Master> logger,
-    ListRequestLimiter? limiter = null) : ISharedUdpHandler
+    ListRequestLimiter? limiter = null,
+    ClientActivity? activity = null) : ISharedUdpHandler
 {
     public int Port => options.Value.Quake2.Port;
 
@@ -80,7 +81,7 @@ public sealed class Quake2Master(
             {
                 await send(QuakeProtocol.Oob("ack"), remote, cancellationToken);
             }
-            else if (Quake2Protocol.IsQuery(text) && limiter.Allows(remote.Address))
+            else if (Quake2Protocol.IsQuery(text) && limiter.AllowsList(remote.Address, activity, Quake2Protocol.Protocol))
             {
                 var servers = registry.Query(Quake2Protocol.Protocol, Quake2Protocol.Game).Select(r => r.EndPoint);
 

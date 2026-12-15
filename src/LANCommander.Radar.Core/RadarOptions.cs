@@ -15,8 +15,8 @@ public sealed class RadarOptions
 
     /// <summary>
     /// Game catalogs to load (gslist <c>.cfg</c> or <c>.json</c>), combined into one catalog.
-    /// When a game appears in several lists, the earlier list wins. Lists with a
-    /// <see cref="GameListSource.Url"/> are downloaded at startup if their file doesn't exist yet.
+    /// When a game appears in several lists, the earlier list wins. A list is downloaded from its
+    /// <see cref="GameListSource.Url"/> at startup if the database doesn't have it yet.
     /// </summary>
     public List<GameListSource> GameLists { get; set; } = [];
 
@@ -37,6 +37,12 @@ public sealed class RadarOptions
     /// <summary>Most servers queried per 10-second round, to spread the load after a big upstream pull.</summary>
     public int ServerQueryBatchSize { get; set; } = 400;
 
+    /// <summary>
+    /// How long the public HTTP API (<c>/api/v1</c>) and federation endpoints are cached, here and by
+    /// anything in between (<c>Cache-Control: public</c>). 0 turns caching off.
+    /// </summary>
+    public int HttpCacheSeconds { get; set; } = 30;
+
     /// <summary>Limits on server-list requests per client address and in total.</summary>
     public ListRateLimitOptions ListRateLimit { get; set; } = new();
 
@@ -45,44 +51,30 @@ public sealed class RadarOptions
 
 public sealed class GameListSource
 {
-    /// <summary>Folder that downloaded lists without a <see cref="Path"/> are saved to, relative to the app directory.</summary>
-    public const string DefaultDirectory = "data/gamelists";
-
-    /// <summary>
-    /// Where to download the list from when its file doesn't exist. Optional: without it,
-    /// <see cref="Path"/> must already exist.
-    /// </summary>
+    /// <summary>Where to download the list from when the database doesn't have it yet.</summary>
     public string? Url { get; set; }
 
     /// <summary>
-    /// The list's file, relative to the app directory. The extension picks the format
-    /// (<c>.json</c>; anything else is read as gslist). Defaults to the URL's file name in
-    /// <see cref="DefaultDirectory"/>.
+    /// The list's name, under which its contents are kept. The extension picks the format
+    /// (<c>.json</c>; anything else is read as gslist). Defaults to the URL's file name.
     /// </summary>
-    public string? Path { get; set; }
+    public string? Name { get; set; }
 
-    /// <summary>The file to read (and download to), or <c>null</c> if neither a path nor a usable URL is set.</summary>
-    public string? ResolvePath()
+    /// <summary>The name the list is kept under, or <c>null</c> if neither a name nor a usable URL is set.</summary>
+    public string? ResolveName()
     {
-        var path = Path;
+        if (!string.IsNullOrWhiteSpace(Name))
+            return Name.Trim();
 
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            if (!Uri.TryCreate(Url, UriKind.Absolute, out var uri))
-                return null;
+        if (!Uri.TryCreate(Url, UriKind.Absolute, out var uri))
+            return null;
 
-            var name = System.IO.Path.GetFileName(uri.AbsolutePath);
+        var name = System.IO.Path.GetFileName(uri.AbsolutePath);
 
-            if (string.IsNullOrWhiteSpace(name) || name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0)
-                return null;
-
-            path = System.IO.Path.Combine(DefaultDirectory, name);
-        }
-
-        return System.IO.Path.IsPathRooted(path) ? path : System.IO.Path.Combine(AppContext.BaseDirectory, path);
+        return string.IsNullOrWhiteSpace(name) || name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0 ? null : name;
     }
 
-    public override string ToString() => Path ?? Url ?? "";
+    public override string ToString() => Name ?? Url ?? "";
 }
 
 public sealed class GameDefinition
@@ -139,7 +131,18 @@ public sealed class UpstreamDefinition
     /// <summary>Games to pull from this upstream. Each must be known to the protocol.</summary>
     public List<string> Games { get; set; } = [];
 
+    /// <summary>
+    /// Seconds between polls. Some clients raise it to what their upstream tolerates
+    /// (<see cref="IUpstreamClient.MinimumInterval"/>). After a restart the next poll still waits for
+    /// the interval to pass since the last one.
+    /// </summary>
     public int IntervalSeconds { get; set; } = 300;
+
+    /// <summary>
+    /// Credit shown wherever this upstream's listings are, for upstreams whose terms ask for it
+    /// (333networks does).
+    /// </summary>
+    public string? Attribution { get; set; }
 
     /// <summary>
     /// GameSpy only: the gamename (and its secret key from the catalog) this node identifies as

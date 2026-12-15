@@ -161,7 +161,8 @@ public sealed class CubeMasterServer(
     IOptions<CubeOptions> options,
     IOptionsMonitor<RadarOptions> masterOptions,
     TimeProvider timeProvider,
-    ILogger<CubeMasterServer> logger) : BackgroundService
+    ILogger<CubeMasterServer> logger,
+    ClientActivity? activity = null) : BackgroundService
 {
     /// <summary>How long a registration lasts (master.cpp's KEEPALIVE_TIME).</summary>
     internal static readonly TimeSpan RegistrationLifetime = TimeSpan.FromMinutes(65);
@@ -326,6 +327,7 @@ public sealed class CubeMasterServer(
         switch (args[0])
         {
             case "list":
+                activity?.RecordList(CubeProtocol.Protocol, address);
                 var list = new StringBuilder();
 
                 foreach (var server in ListServers(game))

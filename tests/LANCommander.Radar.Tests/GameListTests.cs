@@ -59,114 +59,89 @@ public class GameListTests
     [Fact]
     public void ConfiguredGamesOverrideListEntries()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"gslist-{Guid.NewGuid():N}.cfg");
-        File.WriteAllText(path, Row("Unreal Tournament", "ut", "uMctFb") + "\n" + Row("Battlefield 1942", "bfield1942", "HpWx9z"));
+        var lists = new InMemoryGameListStore();
+        lists.Save(List("gslist.cfg", Row("Unreal Tournament", "ut", "uMctFb") + "\n" + Row("Battlefield 1942", "bfield1942", "HpWx9z")));
 
-        try
+        var catalog = new GameCatalog(Opts.Monitor(new RadarOptions
         {
-            var catalog = new GameCatalog(Opts.Monitor(new RadarOptions
-            {
-                GameLists = [new() { Path = path }],
-                Games = [new GameDefinition { Protocol = "gamespy", Name = "ut", SecretKey = "Z5Nfb0" }],
-            }));
+            GameLists = [new() { Name = "gslist.cfg" }],
+            Games = [new GameDefinition { Protocol = "gamespy", Name = "ut", SecretKey = "Z5Nfb0" }],
+        }), lists);
 
-            Assert.Equal("Z5Nfb0", catalog.Find("gamespy", "UT")!.SecretKey);
-            Assert.Equal("HpWx9z", catalog.Find("GameSpy", "bfield1942")!.SecretKey);
-            Assert.Null(catalog.Find("quake3", "bfield1942"));
-        }
-        finally
-        {
-            File.Delete(path);
-        }
+        Assert.Equal("Z5Nfb0", catalog.Find("gamespy", "UT")!.SecretKey);
+        Assert.Equal("HpWx9z", catalog.Find("GameSpy", "bfield1942")!.SecretKey);
+        Assert.Null(catalog.Find("quake3", "bfield1942"));
     }
 
     [Fact]
-    public void ListPath_DefaultsToUrlFileNameInDataFolder()
+    public void ListName_DefaultsToUrlFileName()
     {
-        var path = new GameListSource { Url = "https://example.test/papers/gslist.cfg?x=1" }.ResolvePath();
-
-        Assert.Equal(Path.Combine(AppContext.BaseDirectory, GameListSource.DefaultDirectory, "gslist.cfg"), path);
-        Assert.Null(new GameListSource().ResolvePath());
-        Assert.Null(new GameListSource { Url = "https://example.test/" }.ResolvePath());
+        Assert.Equal("gslist.cfg", new GameListSource { Url = "https://example.test/papers/gslist.cfg?x=1" }.ResolveName());
+        Assert.Equal("mine.json", new GameListSource { Url = "https://example.test/papers/gslist.cfg", Name = " mine.json " }.ResolveName());
+        Assert.Null(new GameListSource().ResolveName());
+        Assert.Null(new GameListSource { Url = "https://example.test/" }.ResolveName());
     }
 
     [Fact]
     public async Task Downloader_FetchesMissingLists_AndCombinesThemInOrder()
     {
-        var directory = Directory.CreateTempSubdirectory();
+        var lists = new InMemoryGameListStore();
+        lists.Save(List("existing.cfg", Row("Kept", "kept", "Keep01")));
 
-        try
+        var responses = new Dictionary<string, string>
         {
-            var cfg = Path.Combine(directory.FullName, "lists", "gslist.cfg");
-            var json = Path.Combine(directory.FullName, "lists", "extra.json");
-            var existing = Path.Combine(directory.FullName, "existing.cfg");
-            File.WriteAllText(existing, Row("Kept", "kept", "Keep01"));
+            ["http://lists.test/gslist.cfg"] = Row("Unreal Tournament", "ut", "uMctFb") + "\n" + Row("Battlefield 1942", "bfield1942", "HpWx9z"),
+            ["http://lists.test/extra.json"] = """[{ "Protocol": "gamespy", "Name": "ut", "SecretKey": "Z5Nfb0" }]""",
+            ["http://lists.test/existing.cfg"] = "should not be fetched",
+        };
+        var handler = new StubHandler(responses);
 
-            var responses = new Dictionary<string, string>
-            {
-                ["http://lists.test/gslist.cfg"] = Row("Unreal Tournament", "ut", "uMctFb") + "\n" + Row("Battlefield 1942", "bfield1942", "HpWx9z"),
-                ["http://lists.test/extra.json"] = """[{ "Protocol": "gamespy", "Name": "ut", "SecretKey": "Z5Nfb0" }]""",
-                ["http://lists.test/existing.cfg"] = "should not be fetched",
-            };
-            var handler = new StubHandler(responses);
-
-            var options = new RadarOptions
-            {
-                GameLists =
-                [
-                    new() { Url = "http://lists.test/extra.json", Path = json },
-                    new() { Url = "http://lists.test/gslist.cfg", Path = cfg },
-                    new() { Url = "http://lists.test/existing.cfg", Path = existing },
-                ],
-            };
-
-            await new GameListDownloader(Microsoft.Extensions.Options.Options.Create(options), new HttpClient(handler)).EnsureAsync();
-
-            Assert.DoesNotContain("http://lists.test/existing.cfg", handler.Requested);
-            Assert.True(File.Exists(cfg) && File.Exists(json));
-
-            var catalog = new GameCatalog(Opts.Monitor(options));
-            Assert.Equal("Z5Nfb0", catalog.Find("gamespy", "ut")!.SecretKey); // earlier list wins
-            Assert.Equal("HpWx9z", catalog.Find("gamespy", "bfield1942")!.SecretKey);
-            Assert.Equal("Keep01", catalog.Find("gamespy", "kept")!.SecretKey);
-        }
-        finally
+        var options = new RadarOptions
         {
-            directory.Delete(true);
-        }
+            GameLists =
+            [
+                new() { Url = "http://lists.test/extra.json" },
+                new() { Url = "http://lists.test/gslist.cfg" },
+                new() { Url = "http://lists.test/existing.cfg" },
+            ],
+        };
+
+        await new GameListDownloader(Microsoft.Extensions.Options.Options.Create(options), lists, new HttpClient(handler)).EnsureAsync();
+
+        Assert.DoesNotContain("http://lists.test/existing.cfg", handler.Requested);
+        Assert.Equal("http://lists.test/gslist.cfg", lists.Load("gslist.cfg")!.Url);
+        Assert.NotNull(lists.Load("extra.json"));
+
+        var catalog = new GameCatalog(Opts.Monitor(options), lists);
+        Assert.Equal("Z5Nfb0", catalog.Find("gamespy", "ut")!.SecretKey); // earlier list wins
+        Assert.Equal("HpWx9z", catalog.Find("gamespy", "bfield1942")!.SecretKey);
+        Assert.Equal("Keep01", catalog.Find("gamespy", "kept")!.SecretKey);
     }
 
     [Fact]
     public async Task Downloader_DoesNotSaveFailedOrEmptyDownloads()
     {
-        var directory = Directory.CreateTempSubdirectory();
+        var lists = new InMemoryGameListStore();
+        var handler = new StubHandler(new() { ["http://lists.test/empty.cfg"] = "<html>Not here</html>" });
 
-        try
+        var options = new RadarOptions
         {
-            var empty = Path.Combine(directory.FullName, "empty.cfg");
-            var missing = Path.Combine(directory.FullName, "missing.cfg");
-            var handler = new StubHandler(new() { ["http://lists.test/empty.cfg"] = "<html>Not here</html>" });
+            GameLists =
+            [
+                new() { Url = "http://lists.test/empty.cfg" },
+                new() { Url = "http://lists.test/missing.cfg" },
+            ],
+        };
 
-            var options = new RadarOptions
-            {
-                GameLists =
-                [
-                    new() { Url = "http://lists.test/empty.cfg", Path = empty },
-                    new() { Url = "http://lists.test/missing.cfg", Path = missing },
-                ],
-            };
+        await new GameListDownloader(Microsoft.Extensions.Options.Options.Create(options), lists, new HttpClient(handler)).EnsureAsync();
 
-            await new GameListDownloader(Microsoft.Extensions.Options.Options.Create(options), new HttpClient(handler)).EnsureAsync();
-
-            Assert.Equal(2, handler.Requested.Count);
-            Assert.False(File.Exists(empty));
-            Assert.False(File.Exists(missing));
-        }
-        finally
-        {
-            directory.Delete(true);
-        }
+        Assert.Equal(2, handler.Requested.Count);
+        Assert.Null(lists.Load("empty.cfg"));
+        Assert.Null(lists.Load("missing.cfg"));
     }
+
+    private static StoredGameList List(string name, string content) =>
+        new(name, System.Text.Encoding.Latin1.GetBytes(content), null, DateTimeOffset.UtcNow);
 
     private sealed class StubHandler(Dictionary<string, string> responses) : HttpMessageHandler
     {

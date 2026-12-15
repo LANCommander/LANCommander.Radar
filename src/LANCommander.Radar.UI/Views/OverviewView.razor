@@ -8,9 +8,10 @@
 @inject NodeIdentity Identity
 @inject RadarLinks Links
 @inject TimeProvider Time
+@inject ClientActivity Activity
 
-@* What this node is serving right now, and whether the things feeding it are healthy *@
-<PageHeader Title="Overview" Subtitle="Servers this node lists, and where they come from" />
+@* What this node is serving right now, who is asking for it, and whether the things feeding it are healthy *@
+<PageHeader Title="Overview" Subtitle="Servers this node lists, where they come from, and the clients browsing them" />
 
 <PageContent>
     <Flex Vertical Gap="Gap.Large">
@@ -63,6 +64,59 @@
                               Donut
                               Height="300"
                               EmptyText="No servers listed yet" />
+                </Card>
+            </Column>
+        </Row>
+
+        @* Game clients asking for server lists. Heartbeats from servers aren't counted. *@
+        <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card>
+                    <Statistic Title="Clients, last 15 minutes" Value="@Format.Count(_recent.Clients)" Delta="Browsing right now" Success="@(_recent.Clients > 0)" />
+                </Card>
+            </Column>
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card>
+                    <Statistic Title="Clients, last hour" Value="@Format.Count(_hour.Clients)" Delta="@($"{Format.Count(_day.Clients)} in the last 24 hours")" />
+                </Card>
+            </Column>
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card>
+                    <Statistic Title="List requests, last hour" Value="@Format.Count(_hour.Requests)" Delta="@($"{Format.Count(_day.Requests)} in the last 24 hours")" />
+                </Card>
+            </Column>
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card>
+                    <Statistic Title="Dropped, last hour" Value="@Format.Count(_hour.Dropped)" Delta="@DroppedDelta" Warning="@(_hour.Dropped > 0)" />
+                </Card>
+            </Column>
+        </Row>
+
+        <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
+            <Column Xs="24" Lg="16">
+                <Card Title="List requests" Subtitle="per hour, last 24 hours">
+                    <BarChart Items="_requestsByHour"
+                              Label="p => p.Label"
+                              Value="p => p.Value"
+                              ValueFormat="FormatCount"
+                              ValueTitle="Requests"
+                              CategoryFormat="HourOnly"
+                              SingleColor
+                              BarRadius="2"
+                              Height="300"
+                              EmptyText="No list requests yet" />
+                </Card>
+            </Column>
+            <Column Xs="24" Lg="8">
+                <Card Title="Clients by protocol" Subtitle="last 24 hours">
+                    <PieChart Items="_clientsByProtocol"
+                              Label="p => p.Label"
+                              Value="p => p.Value"
+                              ValueFormat="FormatCount"
+                              ValueTitle="Clients"
+                              Donut
+                              Height="300"
+                              EmptyText="No clients yet" />
                 </Card>
             </Column>
         </Row>
@@ -133,7 +187,19 @@
 
     const int TopGames = 10;
 
+    static readonly ClientActivitySummary NoActivity = new(0, 0, 0, new Dictionary<string, int>());
+
+    ClientActivitySummary _recent = NoActivity;
+    ClientActivitySummary _hour = NoActivity;
+    ClientActivitySummary _day = NoActivity;
+    List<Point> _requestsByHour = [];
+    List<Point> _clientsByProtocol = [];
+
     sealed record GameCount(string Label, double Servers);
+
+    sealed record Point(string Label, double Value);
+
+    string DroppedDelta => _hour.Dropped > 0 ? "Rate-limited or refused" : "Every request answered";
 
     int CountOf(ServerSource source) => _servers.Count(s => s.Source == source);
 
@@ -144,6 +210,9 @@
         : _failingUpstreams > 0 ? $"{_failingUpstreams} failing" : $"{_upstreams.Count(u => u.Enabled)} enabled";
 
     static string FormatCount(double value) => value.ToString("N0");
+
+    // "14:00" → "14": 24 full times don't fit under the bars.
+    static string HourOnly(string label) => label.Length > 2 ? label[..2] : label;
 
     static string Abbreviate(string label) => label.Length > 28 ? label[..27] + "…" : label;
 
@@ -175,5 +244,32 @@
 
         if (!sources.SequenceEqual(_sources))
             _sources = sources;
+
+        LoadClients();
+    }
+
+    void LoadClients()
+    {
+        _recent = Activity.Summarize(TimeSpan.FromMinutes(15));
+        _hour = Activity.Summarize(TimeSpan.FromHours(1));
+        _day = Activity.Summarize(ClientActivity.Window);
+
+        // Empty rather than 24 zero bars, so the chart says there's nothing yet.
+        var byHour = _day.Requests == 0
+            ? []
+            : Activity.History(ClientActivity.Window, TimeSpan.FromHours(1))
+                .Select(s => new Point(TimeZoneInfo.ConvertTime(s.Start, Time.LocalTimeZone).ToString("HH:mm"), s.Requests))
+                .ToList();
+
+        var byProtocol = _day.ClientsByProtocol
+            .Select(p => new Point(Format.ProtocolLabel(p.Key), p.Value))
+            .OrderByDescending(p => p.Value).ThenBy(p => p.Label)
+            .ToList();
+
+        if (!byHour.SequenceEqual(_requestsByHour))
+            _requestsByHour = byHour;
+
+        if (!byProtocol.SequenceEqual(_clientsByProtocol))
+            _clientsByProtocol = byProtocol;
     }
 }

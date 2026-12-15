@@ -12,6 +12,13 @@ public sealed class RadarUIOptions
     /// <c>/Plugins/Radar</c> inside LANCommander server.
     /// </summary>
     public string BasePath { get; set; } = "";
+
+    /// <summary>
+    /// Where the host maps the public endpoints (federation, the listing API): empty for the
+    /// standalone app, <c>/api/Plugins/Radar</c> inside LANCommander. The host's address plus this is
+    /// the node's federation URL.
+    /// </summary>
+    public string PublicEndpointsPath { get; set; } = "";
 }
 
 /// <summary>
@@ -35,7 +42,7 @@ public sealed class RadarLinks(IOptions<RadarUIOptions> options)
     public string Federation => $"{Base}/{FederationPath}";
     public string Settings => $"{Base}/{SettingsPath}";
 
-    public string ServersFor(string? protocol = null, string? game = null, ServerSourceFilter? source = null)
+    public string ServersFor(string? protocol = null, string? game = null, ServerSourceFilter? source = null, string? origin = null)
     {
         var query = new List<string>();
 
@@ -47,6 +54,9 @@ public sealed class RadarLinks(IOptions<RadarUIOptions> options)
 
         if (source is { } s && s != ServerSourceFilter.All)
             query.Add($"source={s}");
+
+        if (!string.IsNullOrEmpty(origin))
+            query.Add($"origin={Uri.EscapeDataString(origin)}");
 
         return query.Count == 0 ? Servers : $"{Servers}?{string.Join('&', query)}";
     }

@@ -49,6 +49,7 @@
         Properties = Options.Record.Properties
             .Where(p => !Format.IsPlayerKey(p.Key) && !Format.IsHiddenKey(p.Key))
             .OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(p => new KeyValuePair<string, string>(p.Key, Format.RepairUtf8(p.Value)))
             .ToList();
 
         Players = Format.PlayerList(Options.Record.Properties);

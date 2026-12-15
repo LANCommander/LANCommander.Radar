@@ -224,7 +224,8 @@ public sealed class DarkstarMasterServer(
     HeartbeatVerifier verifier,
     IOptions<TribesOptions> options,
     ILogger<DarkstarMasterServer> logger,
-    ListRequestLimiter? limiter = null) : BackgroundService
+    ListRequestLimiter? limiter = null,
+    ClientActivity? activity = null) : BackgroundService
 {
     private readonly TribesOptions _options = options.Value;
     private readonly List<Listener> _listeners = [];
@@ -306,7 +307,7 @@ public sealed class DarkstarMasterServer(
                 _ = verifier.HeartbeatAsync(DarkstarProtocol.Protocol, listener.Game, remote,
                     (server, ct) => TribesQuery.DarkstarQueryAsync(listener.Game, server, _options.QueryTimeout, ct), stoppingToken);
             }
-            else if (DarkstarProtocol.TryParseListRequest(packet, out var request) && limiter.Allows(remote.Address))
+            else if (DarkstarProtocol.TryParseListRequest(packet, out var request) && limiter.AllowsList(remote.Address, activity, DarkstarProtocol.Protocol))
             {
                 await SendListAsync(listener, remote, request, stoppingToken);
             }
@@ -358,7 +359,8 @@ public sealed class TorqueMasterServer(
     HeartbeatVerifier verifier,
     IOptions<TribesOptions> options,
     ILogger<TorqueMasterServer> logger,
-    ListRequestLimiter? limiter = null) : BackgroundService
+    ListRequestLimiter? limiter = null,
+    ClientActivity? activity = null) : BackgroundService
 {
     private readonly TribesOptions _options = options.Value;
     private readonly List<(Socket Socket, TorqueListener Listener)> _sockets = [];
@@ -440,7 +442,7 @@ public sealed class TorqueMasterServer(
 
                     case TorqueProtocol.PacketType.ListRequest:
                     case TorqueProtocol.PacketType.ExtendedListRequest:
-                        if (limiter.Allows(remote.Address))
+                        if (limiter.AllowsList(remote.Address, activity, TorqueProtocol.Protocol))
                             await SendListAsync(socket, remote, listener, TorqueProtocol.ParseListRequest(packet), stoppingToken);
                         break;
 

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Everything a host needs to run a Radar node: the services, the database stores, the built-in
+    settings, the startup work and the public HTTP endpoints. The standalone app and the LANCommander
+    plugin both build on it, so the two can't drift apart; what differs between them (auth, caching,
+    the UI shell, which database) stays in each host.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="radar-defaults.json" LogicalName="LANCommander.Radar.Hosting.radar-defaults.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LANCommander.Radar.Core\LANCommander.Radar.Core.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Data\LANCommander.Radar.Data.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Federation\LANCommander.Radar.Federation.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.GameSpy\LANCommander.Radar.Protocols.GameSpy.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.Quake\LANCommander.Radar.Protocols.Quake.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.Unreal\LANCommander.Radar.Protocols.Unreal.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.HalfLife\LANCommander.Radar.Protocols.HalfLife.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.IdTech4\LANCommander.Radar.Protocols.IdTech4.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.Cube\LANCommander.Radar.Protocols.Cube.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.Doom\LANCommander.Radar.Protocols.Doom.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.Tribes\LANCommander.Radar.Protocols.Tribes.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.Quake3\LANCommander.Radar.Protocols.Quake3.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LANCommander.Radar.Tests" />
+  </ItemGroup>
+</Project>

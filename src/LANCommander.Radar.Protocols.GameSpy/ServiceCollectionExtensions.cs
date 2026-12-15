@@ -7,6 +7,7 @@ using LANCommander.Radar.Protocols.GameSpy.ServerBrowsing;
 using LANCommander.Radar.Protocols.GameSpy.Stats;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -20,6 +21,7 @@ public static class ServiceCollectionExtensions
         services.Configure<GameSpyOptions>(section);
         services.AddSingleton<IUpstreamClient, GameSpyUpstreamClient>();
         services.AddSingleton<IUpstreamClient, ServerBrowserUpstreamClient>();
+        services.AddSingleton<IUpstreamClient>(_ => new NetworksJsonUpstreamClient(CreateJsonHttpClient()));
         services.AddSingleton<IServerQueryClient, GameSpyQueryClient>();
 
         var presence = configuration.GetSection(PresenceOptions.SectionName);
@@ -46,6 +48,7 @@ public static class ServiceCollectionExtensions
             services.AddHostedService<NatNegServer>();
 
         // Accounts back GP logins, Peerchat LOGIN and Arcade's web calls.
+        services.TryAddSingleton<IGpAccountStorage, InMemoryGpAccountStorage>();
         services.AddSingleton<GpAccountStore>();
 
         if (presence.GetValue(nameof(PresenceOptions.Enabled), true))
@@ -58,6 +61,7 @@ public static class ServiceCollectionExtensions
 
         if (arcade.GetValue(nameof(ArcadeOptions.Enabled), false))
         {
+            services.TryAddSingleton<IArcadeStorage, InMemoryArcadeStorage>();
             services.AddSingleton<ArcadeCatalog>();
             services.AddSingleton<ArcadeImages>();
             services.AddSingleton<ArcadeUserRooms>();
@@ -78,11 +82,22 @@ public static class ServiceCollectionExtensions
         if (section.GetValue(nameof(GameSpyOptions.GameStatsEnabled), true))
         {
             services.AddSingleton(sp => new PersistentStore(
-                sp.GetRequiredService<IOptions<GameSpyOptions>>().Value.StatsPath,
+                sp.GetService<IStatsStorage>(),
                 sp.GetRequiredService<ILoggerFactory>().CreateLogger<PersistentStore>()));
             services.AddHostedService<GameStatsServer>();
         }
 
         return services;
+    }
+
+    private static HttpClient CreateJsonHttpClient()
+    {
+        var http = new HttpClient(new SocketsHttpHandler { AutomaticDecompression = System.Net.DecompressionMethods.All })
+        {
+            Timeout = TimeSpan.FromSeconds(30),
+        };
+
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"LANCommander.Radar/{typeof(ServiceCollectionExtensions).Assembly.GetName().Version}");
+        return http;
     }
 }

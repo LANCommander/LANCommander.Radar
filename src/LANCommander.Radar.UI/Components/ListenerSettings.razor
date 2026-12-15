@@ -1,0 +1,273 @@
+@using LANCommander.Radar.Protocols.GameSpy
+@using LANCommander.Radar.Protocols.GameSpy.Presence
+@using LANCommander.Radar.Protocols.Quake
+@using LANCommander.Radar.Protocols.Quake3
+@using LANCommander.Radar.Protocols.Unreal
+@using LANCommander.Radar.Protocols.Tribes
+@using LANCommander.Radar.Protocols.HalfLife
+@using LANCommander.Radar.Protocols.IdTech4
+@using LANCommander.Radar.Protocols.Cube
+@using LANCommander.Radar.Protocols.Doom
+@inject RadarConfiguration Radar
+@inject NotificationService Notifications
+@inject AlertService Alerts
+
+@*
+    Turns each master on or off and moves its ports. Spans every protocol's options section, so it
+    saves each one, and only the properties shown here. Listeners bind at startup: a restart applies it.
+*@
+<Card Panel Title="Listeners" Subtitle="Open these ports to the internet for game servers and browsers to reach the node">
+    <Extra>
+        @if (_customized)
+        {
+            <Tooltip Title="Differs from the built-in default">
+                <Tag Small Info>Customized</Tag>
+            </Tooltip>
+        }
+        <Tooltip Title="Listeners open their ports at startup">
+            <Tag Small>Restart to apply</Tag>
+        </Tooltip>
+    </Extra>
+    <ChildContent>
+        <Table TItem="Service" Items="_services" NoPaging Small Frameless Key="s => s.Name">
+                <Columns>
+                    <TemplateColumn TItem="Service" Title="Service">
+                        <Flex Vertical Align="Align.Start">
+                            <span>@context.Name</span>
+                            <Typography Secondary Small>@context.Used</Typography>
+                        </Flex>
+                    </TemplateColumn>
+                    <TemplateColumn TItem="Service" Title="On" Width="80px">
+                        @if (context.Parent is { } parent && !parent())
+                        {
+                            <Tooltip Title="@context.ParentOff">
+                                <Switch Value="false" Disabled />
+                            </Tooltip>
+                        }
+                        else
+                        {
+                            <Switch Value="context.Enabled()" ValueChanged="(bool on) => context.SetEnabled(on)" aria-label="@($"{context.Name} on")" />
+                        }
+                    </TemplateColumn>
+                    <TemplateColumn TItem="Service" Title="Ports" Width="340px">
+                        @if (context.Ports.Count == 0)
+                        {
+                            <Typography Secondary Small>The web interface's own port (HTTP)</Typography>
+                        }
+                        <Flex Wrap Gap="Gap.Small">
+                            @foreach (var port in context.Ports)
+                            {
+                                <Flex @key="port.Label" Gap="Gap.Small" Align="Align.Center">
+                                    <NumberInput TValue="int" Value="port.Get()" ValueChanged="(int value) => port.Set(value)" Min="1" Max="65535" NoButtons Style="width: 90px" aria-label="@($"{context.Name} {port.Label} port")" />
+                                    <Typography Secondary Small>@port.Label</Typography>
+                                </Flex>
+                            }
+                        </Flex>
+                    </TemplateColumn>
+                </Columns>
+            </Table>
+    </ChildContent>
+    <Footer>
+        <Flex Gap="Gap.Small" Justify="Justify.SpaceBetween" Align="Align.Center">
+            <Typography Secondary Small>
+                Extra single-game ports (Quake 3 engine listeners, Call of Duty authorize, Torque listeners) have no editor here yet.
+            </Typography>
+            <Flex Gap="Gap.Small">
+                @if (_customized)
+                {
+                    <Button Text OnClick="ResetAsync">Reset to defaults</Button>
+                }
+                <Button Primary OnClick="SaveAsync" Loading="_saving">Save</Button>
+            </Flex>
+        </Flex>
+    </Footer>
+</Card>
+
+@code {
+    sealed record Port(string Label, Func<int> Get, Action<int> Set);
+
+    sealed record Service(string Name, string Used, Func<bool> Enabled, Action<bool> SetEnabled, IReadOnlyList<Port> Ports, Func<bool>? Parent = null, string? ParentOff = null);
+
+    GameSpyOptions _gameSpy = new();
+    PresenceOptions _presence = new();
+    Quake3Options _quake3 = new();
+    QuakeOptions _quake = new();
+    UnrealOptions _unreal = new();
+    TribesOptions _tribes = new();
+    HalfLifeOptions _halfLife = new();
+    IdTech4Options _idTech4 = new();
+    CubeOptions _cube = new();
+    DoomOptions _doom = new();
+
+    List<Service> _services = [];
+    bool _customized;
+    bool _saving;
+
+    static readonly string[] GameSpyProperties =
+    [
+        nameof(GameSpyOptions.Enabled), nameof(GameSpyOptions.HeartbeatPort), nameof(GameSpyOptions.ListPort), nameof(GameSpyOptions.ServerBrowserPort),
+        nameof(GameSpyOptions.NatNegEnabled), nameof(GameSpyOptions.NatNegPort), nameof(GameSpyOptions.PeerchatEnabled), nameof(GameSpyOptions.PeerchatPort),
+        nameof(GameSpyOptions.GameStatsEnabled), nameof(GameSpyOptions.GameStatsPort),
+    ];
+
+    static readonly string[] PresenceProperties = [nameof(PresenceOptions.Enabled), nameof(PresenceOptions.ConnectionManagerPort), nameof(PresenceOptions.SearchManagerPort)];
+    static readonly string[] EnabledAndPort = ["Enabled", "Port"];
+    static readonly string[] QuakeProperties = [nameof(QuakeOptions.QuakeWorld), nameof(QuakeOptions.Quake2)];
+    static readonly string[] TribesProperties = [nameof(TribesOptions.Tribes1), nameof(TribesOptions.Starsiege), nameof(TribesOptions.Torque), nameof(TribesOptions.TribesNext)];
+    static readonly string[] CubeProperties = [nameof(CubeOptions.Sauerbraten), nameof(CubeOptions.Tesseract)];
+    static readonly string[] DoomProperties = [nameof(DoomOptions.Zandronum), nameof(DoomOptions.Odamex)];
+
+    protected override void OnInitialized() => Load();
+
+    void Load()
+    {
+        _gameSpy = Radar.Get<GameSpyOptions>(GameSpyOptions.SectionName);
+        _presence = Radar.Get<PresenceOptions>(PresenceOptions.SectionName);
+        _quake3 = Radar.Get<Quake3Options>(Quake3Options.SectionName);
+        _quake = Radar.Get<QuakeOptions>(QuakeOptions.SectionName);
+        _unreal = Radar.Get<UnrealOptions>(UnrealOptions.SectionName);
+        _tribes = Radar.Get<TribesOptions>(TribesOptions.SectionName);
+        _halfLife = Radar.Get<HalfLifeOptions>(HalfLifeOptions.SectionName);
+        _idTech4 = Radar.Get<IdTech4Options>(IdTech4Options.SectionName);
+        _cube = Radar.Get<CubeOptions>(CubeOptions.SectionName);
+        _doom = Radar.Get<DoomOptions>(DoomOptions.SectionName);
+
+        _customized =
+            Radar.IsCustomized<GameSpyOptions>(GameSpyOptions.SectionName, GameSpyProperties) ||
+            Radar.IsCustomized<PresenceOptions>(PresenceOptions.SectionName, PresenceProperties) ||
+            Radar.IsCustomized<Quake3Options>(Quake3Options.SectionName, EnabledAndPort) ||
+            Radar.IsCustomized<QuakeOptions>(QuakeOptions.SectionName, QuakeProperties) ||
+            Radar.IsCustomized<UnrealOptions>(UnrealOptions.SectionName, EnabledAndPort) ||
+            Radar.IsCustomized<TribesOptions>(TribesOptions.SectionName, TribesProperties) ||
+            Radar.IsCustomized<HalfLifeOptions>(HalfLifeOptions.SectionName, EnabledAndPort) ||
+            Radar.IsCustomized<IdTech4Options>(IdTech4Options.SectionName, EnabledAndPort) ||
+            Radar.IsCustomized<CubeOptions>(CubeOptions.SectionName, CubeProperties) ||
+            Radar.IsCustomized<DoomOptions>(DoomOptions.SectionName, DoomProperties);
+
+        var gs = _gameSpy;
+        var gp = _presence;
+        Func<bool> gameSpyOn = () => gs.Enabled;
+        const string gameSpyOff = "Turn on the GameSpy master first";
+
+        _services =
+        [
+            new("GameSpy master", "Heartbeats (QR1/QR2), the legacy list, Server Browsing v2 and group rooms", () => gs.Enabled, v => gs.Enabled = v,
+            [
+                new("udp heartbeats", () => gs.HeartbeatPort, v => gs.HeartbeatPort = v),
+                new("tcp list", () => gs.ListPort, v => gs.ListPort = v),
+                new("tcp browser", () => gs.ServerBrowserPort, v => gs.ServerBrowserPort = v),
+            ]),
+            new("GameSpy NAT negotiation", "Players joining hosts behind NAT", () => gs.NatNegEnabled, v => gs.NatNegEnabled = v,
+                [new("udp", () => gs.NatNegPort, v => gs.NatNegPort = v)], gameSpyOn, gameSpyOff),
+            new("GameSpy Peerchat", "Lobbies and staging rooms of peer-to-peer games", () => gs.PeerchatEnabled, v => gs.PeerchatEnabled = v,
+                [new("tcp", () => gs.PeerchatPort, v => gs.PeerchatPort = v)], gameSpyOn, gameSpyOff),
+            new("GameSpy Presence", "Accounts, buddies and status (gpcm, gpsp)", () => gp.Enabled, v => gp.Enabled = v,
+            [
+                new("tcp gpcm", () => gp.ConnectionManagerPort, v => gp.ConnectionManagerPort = v),
+                new("tcp gpsp", () => gp.SearchManagerPort, v => gp.SearchManagerPort = v),
+            ], gameSpyOn, gameSpyOff),
+            new("GameSpy stats", "Persistent player data (gamestats)", () => gs.GameStatsEnabled, v => gs.GameStatsEnabled = v,
+                [new("tcp", () => gs.GameStatsPort, v => gs.GameStatsPort = v)], gameSpyOn, gameSpyOff),
+            new("Quake 3 / dpmaster", "Servers and browsers", () => _quake3.Enabled, v => _quake3.Enabled = v,
+                [new("udp", () => _quake3.Port, v => _quake3.Port = v)]),
+            Master("QuakeWorld master", "Servers and browsers", () => _quake.QuakeWorld.Enabled, v => _quake.QuakeWorld.Enabled = v, () => _quake.QuakeWorld.Port, v => _quake.QuakeWorld.Port = v, "udp"),
+            Master("Quake II master", "Servers and browsers; may share the GameSpy heartbeat port", () => _quake.Quake2.Enabled, v => _quake.Quake2.Enabled = v, () => _quake.Quake2.Port, v => _quake.Quake2.Port = v, "udp"),
+            Master("Unreal Engine 2 master", "Servers and browsers (UT2004), plus port detection", () => _unreal.Enabled, v => _unreal.Enabled = v, () => _unreal.Port, v => _unreal.Port = v, "tcp+udp"),
+            Master("Starsiege: Tribes master", "Servers and browsers", () => _tribes.Tribes1.Enabled, v => _tribes.Tribes1.Enabled = v, () => _tribes.Tribes1.Port, v => _tribes.Tribes1.Port = v, "udp"),
+            Master("Starsiege master", "Servers and browsers", () => _tribes.Starsiege.Enabled, v => _tribes.Starsiege.Enabled = v, () => _tribes.Starsiege.Port, v => _tribes.Starsiege.Port = v, "udp"),
+            Master("Tribes 2 / Torque master", "Servers and browsers", () => _tribes.Torque.Enabled, v => _tribes.Torque.Enabled = v, () => _tribes.Torque.Port, v => _tribes.Torque.Port = v, "udp"),
+            new("TribesNext master", "Tribes 2 servers and browsers over HTTP", () => _tribes.TribesNext.Enabled, v => _tribes.TribesNext.Enabled = v, []),
+            Master("Half-Life master", "Servers and browsers (GoldSrc, Xash3D)", () => _halfLife.Enabled, v => _halfLife.Enabled = v, () => _halfLife.Port, v => _halfLife.Port = v, "udp"),
+            Master("id Tech 4 master", "Servers and browsers (Doom 3, Quake 4, Prey)", () => _idTech4.Enabled, v => _idTech4.Enabled = v, () => _idTech4.Port, v => _idTech4.Port = v, "udp"),
+            Master("Sauerbraten master", "Servers and browsers (Cube 2)", () => _cube.Sauerbraten.Enabled, v => _cube.Sauerbraten.Enabled = v, () => _cube.Sauerbraten.Port, v => _cube.Sauerbraten.Port = v, "tcp",
+                () => _cube.Enabled, "Cube masters are turned off (Radar:Cube:Enabled)"),
+            Master("Tesseract master", "Servers and browsers", () => _cube.Tesseract.Enabled, v => _cube.Tesseract.Enabled = v, () => _cube.Tesseract.Port, v => _cube.Tesseract.Port = v, "tcp",
+                () => _cube.Enabled, "Cube masters are turned off (Radar:Cube:Enabled)"),
+            Master("Zandronum master", "Servers and launchers (Doomseeker)", () => _doom.Zandronum.Enabled, v => _doom.Zandronum.Enabled = v, () => _doom.Zandronum.Port, v => _doom.Zandronum.Port = v, "udp"),
+            Master("Odamex master", "Servers and launchers (Odalaunch, Doomseeker)", () => _doom.Odamex.Enabled, v => _doom.Odamex.Enabled = v, () => _doom.Odamex.Port, v => _doom.Odamex.Port = v, "udp"),
+        ];
+    }
+
+    /// <summary>A master with one switch and one port.</summary>
+    static Service Master(string name, string used, Func<bool> enabled, Action<bool> setEnabled, Func<int> port, Action<int> setPort, string transport, Func<bool>? parent = null, string? parentOff = null) =>
+        new(name, used, enabled, setEnabled, [new(transport, port, setPort)], parent, parentOff);
+
+    string? Invalid()
+    {
+        foreach (var service in _services)
+            foreach (var port in service.Ports)
+                if (port.Get() is < 1 or > 65535)
+                    return $"{service.Name}: {port.Label} must be between 1 and 65535.";
+
+        return null;
+    }
+
+    async Task SaveAsync()
+    {
+        if (Invalid() is { } error)
+        {
+            Notifications.Error("Not saved", error);
+            return;
+        }
+
+        _saving = true;
+
+        try
+        {
+            // Every listener binds at startup, so any change here waits for a restart.
+            var changed =
+                Radar.Save(GameSpyOptions.SectionName, _gameSpy, true, GameSpyProperties) |
+                Radar.Save(PresenceOptions.SectionName, _presence, true, PresenceProperties) |
+                Radar.Save(Quake3Options.SectionName, _quake3, true, EnabledAndPort) |
+                Radar.Save(QuakeOptions.SectionName, _quake, true, QuakeProperties) |
+                Radar.Save(UnrealOptions.SectionName, _unreal, true, EnabledAndPort) |
+                Radar.Save(TribesOptions.SectionName, _tribes, true, TribesProperties) |
+                Radar.Save(HalfLifeOptions.SectionName, _halfLife, true, EnabledAndPort) |
+                Radar.Save(IdTech4Options.SectionName, _idTech4, true, EnabledAndPort) |
+                Radar.Save(CubeOptions.SectionName, _cube, true, CubeProperties) |
+                Radar.Save(DoomOptions.SectionName, _doom, true, DoomProperties);
+
+            Load();
+
+            if (changed)
+                Notifications.Success("Listeners saved", "Restart Radar for the changes to take effect.");
+            else
+                Notifications.Info("Nothing changed");
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "Could not save the listeners");
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    async Task ResetAsync()
+    {
+        if (!await Alerts.ConfirmAsync("Go back to the built-in listeners and ports?", "Reset listeners", "Reset", danger: true))
+            return;
+
+        try
+        {
+            Radar.Reset<GameSpyOptions>(GameSpyOptions.SectionName, GameSpyProperties, true);
+            Radar.Reset<PresenceOptions>(PresenceOptions.SectionName, PresenceProperties, true);
+            Radar.Reset<Quake3Options>(Quake3Options.SectionName, EnabledAndPort, true);
+            Radar.Reset<QuakeOptions>(QuakeOptions.SectionName, QuakeProperties, true);
+            Radar.Reset<UnrealOptions>(UnrealOptions.SectionName, EnabledAndPort, true);
+            Radar.Reset<TribesOptions>(TribesOptions.SectionName, TribesProperties, true);
+            Radar.Reset<HalfLifeOptions>(HalfLifeOptions.SectionName, EnabledAndPort, true);
+            Radar.Reset<IdTech4Options>(IdTech4Options.SectionName, EnabledAndPort, true);
+            Radar.Reset<CubeOptions>(CubeOptions.SectionName, CubeProperties, true);
+            Radar.Reset<DoomOptions>(DoomOptions.SectionName, DoomProperties, true);
+
+            Load();
+            Notifications.Success("Listeners reset", "Restart Radar for the changes to take effect.");
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "Could not reset the listeners");
+        }
+    }
+}

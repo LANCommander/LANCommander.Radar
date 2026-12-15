@@ -134,7 +134,7 @@
                     </BoundColumn>
                     <BoundColumn Property="o => o.Games" Title="Games" AlignEnd Sortable Width="90px" />
                     <BoundColumn Property="o => o.Servers" Title="Servers" AlignEnd Sortable DefaultSort="ColumnSort.Descending" Width="90px">
-                        <a href="@Links.ServersFor(source: ServerSourceFilter.Peer)">@Format.Count(context.Servers)</a>
+                        <a href="@Links.ServersFor(source: ServerSourceFilter.Peer, origin: context.NodeId)">@Format.Count(context.Servers)</a>
                     </BoundColumn>
                 </Columns>
             </Table>

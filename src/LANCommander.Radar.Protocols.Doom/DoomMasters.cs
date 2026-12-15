@@ -110,7 +110,8 @@ public abstract class DoomMasterBase(
     IOptionsMonitor<RadarOptions> masterOptions,
     TimeProvider timeProvider,
     ILogger logger,
-    ListRequestLimiter? limiter = null) : BackgroundService
+    ListRequestLimiter? limiter = null,
+    ClientActivity? activity = null) : BackgroundService
 {
     /// <summary>How often a listed server's details are fetched again when it heartbeats.</summary>
     protected static readonly TimeSpan DetailsInterval = TimeSpan.FromMinutes(2);
@@ -122,6 +123,7 @@ public abstract class DoomMasterBase(
     protected TimeProvider Time => timeProvider;
     protected ILogger Logger => logger;
     protected ListRequestLimiter? Limiter => limiter;
+    protected ClientActivity? Activity => activity;
 
     public IPEndPoint? LocalEndPoint => _socket?.LocalEndPoint as IPEndPoint;
 
@@ -265,7 +267,8 @@ public sealed class ZandronumMasterServer(
     IOptionsMonitor<RadarOptions> masterOptions,
     TimeProvider timeProvider,
     ILogger<ZandronumMasterServer> logger,
-    ListRequestLimiter? limiter = null) : DoomMasterBase(registry, masterOptions, timeProvider, logger, limiter)
+    ListRequestLimiter? limiter = null,
+    ClientActivity? activity = null) : DoomMasterBase(registry, masterOptions, timeProvider, logger, limiter, activity)
 {
     private static readonly TimeSpan VerificationLifetime = TimeSpan.FromSeconds(10);
 
@@ -299,7 +302,7 @@ public sealed class ZandronumMasterServer(
                     break;
                 }
 
-                if (!Limiter.Allows(remote.Address))
+                if (!Limiter.AllowsList(remote.Address, Activity, Protocol))
                     break;
 
                 foreach (var part in ZandronumProtocol.BuildList(ListServers()))
@@ -307,7 +310,7 @@ public sealed class ZandronumMasterServer(
 
                 break;
 
-            case ZandronumProtocol.LauncherServerChallenge when Limiter.Allows(remote.Address):
+            case ZandronumProtocol.LauncherServerChallenge when Limiter.AllowsList(remote.Address, Activity, Protocol):
                 await SendAsync(ZandronumProtocol.BuildOldList(ListServers()), remote, cancellationToken);
                 break;
         }
@@ -373,7 +376,8 @@ public sealed class OdamexMasterServer(
     IOptionsMonitor<RadarOptions> masterOptions,
     TimeProvider timeProvider,
     ILogger<OdamexMasterServer> logger,
-    ListRequestLimiter? limiter = null) : DoomMasterBase(registry, masterOptions, timeProvider, logger, limiter)
+    ListRequestLimiter? limiter = null,
+    ClientActivity? activity = null) : DoomMasterBase(registry, masterOptions, timeProvider, logger, limiter, activity)
 {
     private readonly DoomOptions _options = options.Value;
     private readonly ConcurrentDictionary<IPEndPoint, byte> _checking = new();
@@ -387,7 +391,7 @@ public sealed class OdamexMasterServer(
     {
         if (OdamexProtocol.IsListRequest(packet))
         {
-            if (Limiter.Allows(remote.Address))
+            if (Limiter.AllowsList(remote.Address, Activity, Protocol))
                 await SendAsync(OdamexProtocol.BuildList(ListServers()), remote, cancellationToken);
             return;
         }

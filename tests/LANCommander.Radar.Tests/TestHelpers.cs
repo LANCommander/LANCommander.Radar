@@ -26,5 +26,45 @@ internal static class Opts
     public static IOptionsMonitor<T> Monitor<T>(T value) => new StaticOptionsMonitor<T>(value);
 
     public static IGameCatalog Catalog(params GameDefinition[] games) =>
-        new GameCatalog(Monitor(new RadarOptions { Games = [.. games] }));
+        new GameCatalog(Monitor(new RadarOptions { Games = [.. games] }), new InMemoryGameListStore());
+}
+
+/// <summary>
+/// A migrated Radar database in a SQLite file of its own, as the standalone app opens it. Unpooled,
+/// so the file can be deleted afterwards.
+/// </summary>
+internal sealed class TestDatabase : IDisposable
+{
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "radar-db-tests-" + Guid.NewGuid().ToString("N"));
+
+    private TestDatabase()
+    {
+        Directory.CreateDirectory(_directory);
+        ConnectionString = $"Data Source={Path.Combine(_directory, "radar.db")};Pooling=False";
+    }
+
+    public string ConnectionString { get; }
+
+    public LANCommander.Radar.Data.RadarDbContextFactory Contexts { get; private set; } = null!;
+
+    public static async Task<TestDatabase> CreateAsync()
+    {
+        var database = new TestDatabase();
+        database.Contexts = await LANCommander.Radar.Data.Migrations.Sqlite.RadarSqlite.OpenAsync(database.ConnectionString);
+        return database;
+    }
+
+    public static TestDatabase Create() => CreateAsync().GetAwaiter().GetResult();
+
+    public void Dispose()
+    {
+        try
+        {
+            Directory.Delete(_directory, recursive: true);
+        }
+        catch (IOException)
+        {
+            // A context still open somewhere; it's only a temp folder.
+        }
+    }
 }

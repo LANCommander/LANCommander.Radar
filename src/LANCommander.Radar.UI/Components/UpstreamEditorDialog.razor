@@ -1,0 +1,155 @@
+@inherits Dialog<UpstreamEditorOptions, UpstreamDefinition>
+@inject IEnumerable<IUpstreamClient> Clients
+@inject IGameCatalog Catalog
+
+@* Adds or edits one upstream master. Works on a copy; the caller saves the result *@
+<Form Model="_model" OnSubmit="ConfirmAsync">
+    <Row Gap="Gap.Medium">
+        <Column Xs="24" Md="12">
+            <FormItem Label="Name" Help="Identifies the upstream in listings and logs" Required>
+                <TextInput @bind-Value="_model.Name" Placeholder="e.g. dpmaster" AutoFocus />
+            </FormItem>
+        </Column>
+        <Column Xs="24" Md="12">
+            <FormItem Label="Protocol" Required>
+                <Select TValue="string" @bind-Value="_model.Protocol" Items="Protocols" Searchable />
+            </FormItem>
+        </Column>
+    </Row>
+
+    <Row Gap="Gap.Medium">
+        <Column Xs="24" Md="16">
+            <FormItem Label="Host" Required>
+                <TextInput @bind-Value="_model.Host" Placeholder="master.example.com" />
+            </FormItem>
+        </Column>
+        <Column Xs="24" Md="8">
+            <FormItem Label="Port" Required>
+                <NumberInput TValue="int" @bind-Value="_model.Port" Min="1" Max="65535" />
+            </FormItem>
+        </Column>
+    </Row>
+
+    <FormItem Label="Games" Help="@GamesHelp" Required>
+        <TagsInput TItem="string"
+                   Items="GameSuggestions"
+                   Values="_model.Games"
+                   ValuesChanged="games => _model.Games = games.ToList()"
+                   Text="g => g"
+                   OnCreate="game => Task.FromResult(game.Trim())"
+                   Placeholder="Type a game and press Enter" />
+    </FormItem>
+
+    <Row Gap="Gap.Medium">
+        <Column Xs="24" Md="12">
+            <FormItem Label="Poll every (seconds)" Help="@IntervalHelp">
+                <NumberInput TValue="int" @bind-Value="_model.IntervalSeconds" Min="10" />
+            </FormItem>
+        </Column>
+        <Column Xs="24" Md="12">
+            <FormItem Label="Enabled">
+                <Switch @bind-Value="_model.Enabled" />
+            </FormItem>
+        </Column>
+    </Row>
+
+    <FormItem Label="Attribution" Help="Credit shown with this upstream's listings, for masters whose terms ask for it">
+        <TextInput @bind-Value="_model.Attribution" Placeholder="Server information from ..." />
+    </FormItem>
+
+    @if (Is("gamespy"))
+    {
+        <FormItem Label="Log in as game" Help="The gamename (and its secret key from the catalog) to identify as. Defaults to each game requested.">
+            <TextInput @bind-Value="_model.LoginGame" Placeholder="e.g. gmtest" />
+        </FormItem>
+    }
+
+    @if (Is("quake3"))
+    {
+        <FormItem Help="Single-game masters (Call of Duty, Jedi Outcast, ...) expect getservers without a game name">
+            <Checkbox @bind-Value="_model.OmitGameName">Leave the game name out of requests</Checkbox>
+        </FormItem>
+    }
+</Form>
+
+@code {
+    UpstreamDefinition _model = new();
+
+    protected override void OnInitialized()
+    {
+        var u = Options.Upstream;
+
+        _model = new UpstreamDefinition
+        {
+            Name = u.Name,
+            Protocol = u.Protocol,
+            Host = u.Host,
+            Port = u.Port,
+            Enabled = u.Enabled,
+            Games = [.. u.Games],
+            IntervalSeconds = u.IntervalSeconds,
+            Attribution = u.Attribution,
+            LoginGame = u.LoginGame,
+            OmitGameName = u.OmitGameName,
+        };
+    }
+
+    bool Is(string protocol) => string.Equals(_model.Protocol, protocol, StringComparison.OrdinalIgnoreCase);
+
+    IUpstreamClient? Client => Clients.FirstOrDefault(c => string.Equals(c.Protocol, _model.Protocol, StringComparison.OrdinalIgnoreCase));
+
+    IEnumerable<SelectItem<string>> Protocols =>
+        Clients.Select(c => c.Protocol)
+            .Append(_model.Protocol)
+            .Where(p => !string.IsNullOrWhiteSpace(p))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
+            .Select(p => new SelectItem<string>(p, Clients.Any(c => string.Equals(c.Protocol, p, StringComparison.OrdinalIgnoreCase)) ? p : $"{p} (not supported)"));
+
+    IEnumerable<string> GameSuggestions =>
+        Client is { } client
+            ? Catalog.All.Where(g => string.Equals(g.Protocol, client.RegistryProtocol, StringComparison.OrdinalIgnoreCase)).Select(g => g.Name)
+            : [];
+
+    string GamesHelp => Is("quake3")
+        ? "Game name and protocol number, e.g. Quake3Arena:68"
+        : "The upstream's name for each game, e.g. ut";
+
+    string IntervalHelp => Client is { MinimumInterval: var minimum } && minimum > TimeSpan.Zero
+        ? $"This upstream is polled at most every {Format.Span(minimum)}"
+        : "How often the list is pulled";
+
+    protected override Task<bool> OnOkAsync()
+    {
+        _model.Name = _model.Name.Trim();
+        _model.Host = _model.Host.Trim();
+        _model.Attribution = string.IsNullOrWhiteSpace(_model.Attribution) ? null : _model.Attribution.Trim();
+        _model.LoginGame = string.IsNullOrWhiteSpace(_model.LoginGame) || !Is("gamespy") ? null : _model.LoginGame.Trim();
+        _model.OmitGameName = _model.OmitGameName && Is("quake3");
+        _model.Games = _model.Games.Where(g => !string.IsNullOrWhiteSpace(g)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+        if (_model.Name.Length == 0)
+            throw new InvalidOperationException("Give the upstream a name.");
+
+        if (Options.OtherNames.Contains(_model.Name, StringComparer.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"There is already an upstream named {_model.Name}.");
+
+        if (string.IsNullOrWhiteSpace(_model.Protocol))
+            throw new InvalidOperationException("Pick a protocol.");
+
+        if (_model.Host.Length == 0)
+            throw new InvalidOperationException("Enter the upstream's host name or address.");
+
+        if (_model.Port is < 1 or > 65535)
+            throw new InvalidOperationException("The port must be between 1 and 65535.");
+
+        if (_model.Games.Count == 0)
+            throw new InvalidOperationException("Add at least one game to pull.");
+
+        if (_model.IntervalSeconds < 10)
+            throw new InvalidOperationException("Poll at most every 10 seconds.");
+
+        Result = _model;
+        return Task.FromResult(true);
+    }
+}

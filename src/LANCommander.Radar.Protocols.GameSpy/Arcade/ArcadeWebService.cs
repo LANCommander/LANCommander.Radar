@@ -128,17 +128,9 @@ public sealed class ArcadeWebService(
         // <service>/<fsvid>/<file>
         var parts = rest.Split('/', StringSplitOptions.RemoveEmptyEntries);
 
-        if (parts.Length != 3 || catalog.FilePath(parts[0], parts[2]) is not { } file)
-            return ArcadeHttpResponse.NotFound();
-
-        try
-        {
-            return new ArcadeHttpResponse(200, "application/octet-stream", File.ReadAllBytes(file));
-        }
-        catch (IOException)
-        {
-            return ArcadeHttpResponse.NotFound();
-        }
+        return parts.Length == 3 && catalog.FileContent(parts[0], parts[2]) is { } content
+            ? new ArcadeHttpResponse(200, "application/octet-stream", content)
+            : ArcadeHttpResponse.NotFound();
     }
 
     /// <summary>

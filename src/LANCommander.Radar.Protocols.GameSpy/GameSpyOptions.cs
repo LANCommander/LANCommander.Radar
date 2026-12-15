@@ -55,9 +55,6 @@ public sealed class GameSpyOptions
 
     public int GameStatsPort { get; set; } = 29920;
 
-    /// <summary>Where the stats server's persistent player data is saved.</summary>
-    public string StatsPath { get; set; } = "data/gamespy-stats.json";
-
     /// <summary>Group rooms per game. See <see cref="GroupRoom"/>.</summary>
     public List<GroupRoom> GroupRooms { get; set; } = [];
 

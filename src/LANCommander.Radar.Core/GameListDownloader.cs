@@ -5,12 +5,11 @@ using Microsoft.Extensions.Options;
 namespace LANCommander.Radar.Core;
 
 /// <summary>
-/// Downloads the game lists in <see cref="RadarOptions.GameLists"/> that have a URL but no file
-/// yet. Runs once at startup, before the catalog is loaded. Existing files are left alone, so
-/// delete one to fetch a fresh copy. A failed download is logged and the node starts without
-/// that list.
+/// Downloads the game lists in <see cref="RadarOptions.GameLists"/> that have a URL but aren't in
+/// the <see cref="IGameListStore"/> yet. Runs once at startup, before the catalog is loaded. Lists
+/// already kept are left alone. A failed download is logged and the node starts without that list.
 /// </summary>
-public sealed class GameListDownloader(IOptions<RadarOptions> options, HttpClient http, ILogger<GameListDownloader>? logger = null)
+public sealed class GameListDownloader(IOptions<RadarOptions> options, IGameListStore store, HttpClient http, ILogger<GameListDownloader>? logger = null)
 {
     private readonly ILogger _logger = logger ?? NullLogger<GameListDownloader>.Instance;
 
@@ -18,23 +17,18 @@ public sealed class GameListDownloader(IOptions<RadarOptions> options, HttpClien
     {
         foreach (var source in options.Value.GameLists)
         {
-            if (string.IsNullOrWhiteSpace(source.Url))
+            if (string.IsNullOrWhiteSpace(source.Url) || source.ResolveName() is not { } name || store.Load(name) is not null)
                 continue;
 
-            var path = source.ResolvePath();
-
-            if (path is null || File.Exists(path))
-                continue;
-
-            await DownloadAsync(source.Url, path, cancellationToken);
+            await DownloadAsync(source.Url, name, cancellationToken);
         }
     }
 
-    private async Task DownloadAsync(string url, string path, CancellationToken cancellationToken)
+    private async Task DownloadAsync(string url, string name, CancellationToken cancellationToken)
     {
         try
         {
-            _logger.LogInformation("Downloading game list {Url} to {Path}", url, path);
+            _logger.LogInformation("Downloading game list {Name} from {Url}", name, url);
 
             // Some hosts (aluigi.altervista.org among them) redirect requests without a User-Agent
             // to an error page, and HttpClient doesn't send one by default.
@@ -46,21 +40,17 @@ public sealed class GameListDownloader(IOptions<RadarOptions> options, HttpClien
 
             var content = await response.Content.ReadAsByteArrayAsync(cancellationToken);
 
-            // Don't save an error page or truncated download as a list; it would never be retried.
-            if (GameListLoader.Parse(content, path).Count == 0)
+            // Don't keep an error page or truncated download as a list; it would never be retried.
+            if (GameListLoader.Parse(content, name).Count == 0)
             {
                 _logger.LogWarning("Game list {Url} has no games in it, not saved", url);
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-
-            var temporary = path + ".download";
-            await File.WriteAllBytesAsync(temporary, content, cancellationToken);
-            File.Move(temporary, path, overwrite: true);
+            store.Save(new StoredGameList(name, content, url, DateTimeOffset.UtcNow));
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException
-                                       or UnauthorizedAccessException or System.Text.Json.JsonException)
+                                       or System.Text.Json.JsonException)
         {
             if (cancellationToken.IsCancellationRequested)
                 throw;

@@ -18,7 +18,7 @@ namespace LANCommander.Radar.Protocols.GameSpy.Arcade;
 /// <item><c>mode=detect</c>: <c>dmt=</c> and how to find the game installed</item>
 /// <item><c>mode=files</c>: <c>fmt=</c>, <c>fsvid=</c> and <c>file=mandatory\time\md5</c> for its images and sounds</item>
 /// </list>
-/// Modification times persist in <c>catalog-state.json</c> so clients only refetch what changed.
+/// Modification times persist in <see cref="IArcadeStorage"/> so clients only refetch what changed.
 /// </summary>
 public sealed class ArcadeCatalog
 {
@@ -32,18 +32,18 @@ public sealed class ArcadeCatalog
     private readonly TimeProvider _time;
     private readonly ILogger _logger;
     private readonly Lock _lock = new();
-    private readonly string? _statePath;
-    private Dictionary<string, ServiceState> _state = new(StringComparer.OrdinalIgnoreCase);
+    private readonly IArcadeStorage _storage;
+    private readonly Dictionary<string, ArcadeServiceState> _state;
     private Snapshot? _snapshot;
 
-    public ArcadeCatalog(IGameCatalog catalog, IOptions<ArcadeOptions> options, TimeProvider time, ILogger<ArcadeCatalog>? logger = null)
+    public ArcadeCatalog(IGameCatalog catalog, IOptions<ArcadeOptions> options, IArcadeStorage storage, TimeProvider time, ILogger<ArcadeCatalog>? logger = null)
     {
         _catalog = catalog;
         _options = options.Value;
         _time = time;
         _logger = logger ?? (ILogger)NullLogger.Instance;
-        _statePath = string.IsNullOrEmpty(_options.DataPath) ? null : Path.Combine(_options.DataPath, "catalog-state.json");
-        LoadState();
+        _storage = storage;
+        _state = new Dictionary<string, ArcadeServiceState>(storage.LoadCatalogState(), StringComparer.OrdinalIgnoreCase);
     }
 
     internal sealed record Service(
@@ -53,15 +53,9 @@ public sealed class ArcadeCatalog
         IReadOnlyList<ServiceFile> Files,
         long Modified);
 
-    internal sealed record ServiceFile(string Name, string Path, string Md5, long Modified);
+    internal sealed record ServiceFile(string Name, string Md5, long Modified);
 
     private sealed record Snapshot(IReadOnlyList<GameDefinition> Source, DateTimeOffset Built, Dictionary<string, Service> Services);
-
-    private sealed class ServiceState
-    {
-        public string Hash { get; set; } = "";
-        public long Modified { get; set; }
-    }
 
     internal IReadOnlyCollection<Service> Services => Current.Services.Values;
 
@@ -92,9 +86,11 @@ public sealed class ArcadeCatalog
             .. s.Files.Select(f => new KeyValuePair<string, string>(f.Name, $"1\\{f.Modified}\\{f.Md5}")),
         ]);
 
-    /// <summary>The path of a service's file, if it has one by that name.</summary>
-    public string? FilePath(string service, string file) =>
-        Find(service)?.Files.FirstOrDefault(f => string.Equals(f.Name, file, StringComparison.OrdinalIgnoreCase))?.Path;
+    /// <summary>The contents of a service's file, if it has one by that name.</summary>
+    public byte[]? FileContent(string service, string file) =>
+        Find(service)?.Files.FirstOrDefault(f => string.Equals(f.Name, file, StringComparison.OrdinalIgnoreCase)) is { } found
+            ? _storage.LoadServiceFile(service, found.Name)
+            : null;
 
     /// <summary>
     /// The <c>handoff</c> key carries the game's secret key. Arcade drops the first two
@@ -180,6 +176,7 @@ public sealed class ArcadeCatalog
             games.TryAdd(name, _catalog.Find(GameSpyOptions.Protocol, name));
 
         var now = _time.GetUtcNow().ToUnixTimeSeconds();
+        var allFiles = _storage.ServiceFiles().ToLookup(f => f.Service, StringComparer.OrdinalIgnoreCase);
         var services = new Dictionary<string, Service>(StringComparer.OrdinalIgnoreCase);
         var changed = false;
 
@@ -192,7 +189,11 @@ public sealed class ArcadeCatalog
 
             var full = Merge(Generated(name, game), custom?.Full);
             var detect = Merge([], custom?.Detect);
-            var files = ServiceFiles(name);
+            var files = allFiles[name]
+                .Where(f => !f.Name.Contains('=') && !f.Name.Contains('\\'))
+                .OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(f => new ServiceFile(f.Name, f.Md5, f.Modified))
+                .ToList();
 
             var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n',
                 full.Select(p => $"{p.Key}={p.Value}").Append("--").Concat(detect.Select(p => $"{p.Key}={p.Value}")).Append("--").Concat(files.Select(f => $"{f.Name}={f.Md5}"))))));
@@ -200,7 +201,7 @@ public sealed class ArcadeCatalog
             if (!_state.TryGetValue(name, out var state) || state.Hash != hash)
             {
                 // Strictly increasing, so a client that synced this second still sees the change.
-                _state[name] = state = new ServiceState { Hash = hash, Modified = Math.Max(now, (state?.Modified ?? 0) + 1) };
+                _state[name] = state = new ArcadeServiceState(hash, Math.Max(now, (state?.Modified ?? 0) + 1));
                 changed = true;
             }
 
@@ -253,77 +254,19 @@ public sealed class ArcadeCatalog
 
     private static string Clean(string value) => value.Replace('\r', ' ').Replace('\n', ' ');
 
-    /// <summary>Files an operator put in <c>services/&lt;name&gt;/</c>: tab images, sounds, plugins.</summary>
-    private List<ServiceFile> ServiceFiles(string name)
-    {
-        if (string.IsNullOrEmpty(_options.DataPath))
-            return [];
-
-        var directory = Path.Combine(_options.DataPath, "services", name);
-
-        if (!Directory.Exists(directory))
-            return [];
-
-        var files = new List<ServiceFile>();
-
-        foreach (var path in Directory.EnumerateFiles(directory).Order(StringComparer.OrdinalIgnoreCase))
-        {
-            var file = Path.GetFileName(path);
-
-            if (file.Contains('=') || file.Contains('\\'))
-                continue;
-
-            try
-            {
-                using var stream = File.OpenRead(path);
-                var md5 = Convert.ToHexStringLower(MD5.HashData(stream));
-                files.Add(new ServiceFile(file, path, md5, new DateTimeOffset(File.GetLastWriteTimeUtc(path)).ToUnixTimeSeconds()));
-            }
-            catch (IOException ex)
-            {
-                _logger.LogWarning(ex, "Can't read Arcade service file {Path}", path);
-            }
-        }
-
-        return files;
-    }
-
     internal static bool ValidName(string name) =>
         name.Length is > 0 and <= 30 && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.');
 
-    private void LoadState()
-    {
-        if (_statePath is null || !File.Exists(_statePath))
-            return;
-
-        try
-        {
-            _state = JsonSerializer.Deserialize<Dictionary<string, ServiceState>>(File.ReadAllText(_statePath)) is { } state
-                ? new Dictionary<string, ServiceState>(state, StringComparer.OrdinalIgnoreCase)
-                : _state;
-        }
-        catch (Exception ex) when (ex is JsonException or IOException)
-        {
-            // Losing it only makes clients refetch the catalog once.
-            _logger.LogWarning(ex, "Arcade catalog state {Path} is unreadable; starting over", _statePath);
-        }
-    }
-
     private void SaveState()
     {
-        if (_statePath is null)
-            return;
-
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_statePath))!);
-            var temp = _statePath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(_state));
-            File.Move(temp, _statePath, overwrite: true);
+            _storage.SaveCatalogState(_state);
         }
-        catch (IOException ex)
+        catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Can't save Arcade catalog state to {Path}", _statePath);
+            // Losing it only makes clients refetch the catalog once.
+            _logger.LogWarning(ex, "Can't save the Arcade catalog state");
         }
     }
 }

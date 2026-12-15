@@ -17,29 +17,11 @@ internal sealed class FakeGpSessions(params int[] online) : IGpSessions
     public bool IsOnline(int profileId, IPAddress address) => online.Contains(profileId);
 }
 
-internal sealed class TempDirectory : IDisposable
+
+public class ArcadeCatalogTests
 {
-    public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "mp-test-" + Guid.NewGuid().ToString("N"));
-
-    public TempDirectory() => Directory.CreateDirectory(Path);
-
-    public void Dispose()
-    {
-        try
-        {
-            Directory.Delete(Path, recursive: true);
-        }
-        catch (IOException)
-        {
-        }
-    }
-}
-
-public class ArcadeCatalogTests : IDisposable
-{
-    private readonly TempDirectory _temp = new();
-
-    public void Dispose() => _temp.Dispose();
+    /// <summary>Shared by every catalog a test creates, as the database is across restarts.</summary>
+    private readonly InMemoryArcadeStorage _storage = new();
 
     private static readonly GameDefinition[] Games =
     [
@@ -50,7 +32,7 @@ public class ArcadeCatalogTests : IDisposable
     ];
 
     private ArcadeCatalog Catalog(params ArcadeService[] services) =>
-        new(Opts.Catalog(Games), Options.Create(new ArcadeOptions { DataPath = _temp.Path, Services = [.. services] }), TimeProvider.System);
+        new(Opts.Catalog(Games), Options.Create(new ArcadeOptions { Services = [.. services] }), _storage, TimeProvider.System);
 
     /// <summary>What Arcade does with <c>handoff</c>: CString::Delete(0, 2), then delete every second character from the end.</summary>
     private static string DecodeLikeArcade(string handoff)
@@ -137,9 +119,7 @@ public class ArcadeCatalogTests : IDisposable
     [Fact]
     public void ServiceFiles_AreListedWithMd5_AndServed()
     {
-        var directory = Path.Combine(_temp.Path, "services", "nwn");
-        Directory.CreateDirectory(directory);
-        File.WriteAllBytes(Path.Combine(directory, "service_tab.png"), [1, 2, 3]);
+        _storage.SaveServiceFile("nwn", "service_tab.png", [1, 2, 3], 1_700_000_000);
 
         var catalog = Catalog();
         var files = catalog.Files(["nwn"]);
@@ -147,7 +127,7 @@ public class ArcadeCatalogTests : IDisposable
         Assert.Contains($"service_tab.png=1\\", files);
         Assert.Contains("\\5289df737df57326fcdd22597afb1fac\r\n", files);
 
-        var web = ArcadeWebTests.Web(_temp.Path, new GpAccountStore((string?)null), catalog);
+        var web = ArcadeWebTests.Web(_storage, new GpAccountStore(), catalog);
         var response = web.Handle(ArcadeWebTests.Get($"/software/services/nwn/{fsvid}/service_tab.png"));
         Assert.Equal(200, response.Status);
         Assert.Equal([1, 2, 3], response.Body);
@@ -155,12 +135,12 @@ public class ArcadeCatalogTests : IDisposable
     }
 }
 
-public class ArcadeWebTests : IDisposable
+public class ArcadeWebTests
 {
     private const string Password = "hunter2";
 
-    private readonly TempDirectory _temp = new();
-    private readonly GpAccountStore _accounts = new((string?)null);
+    private readonly InMemoryArcadeStorage _storage = new();
+    private readonly GpAccountStore _accounts = new();
     private readonly GpProfile _profile;
     private readonly ArcadeWebService _web;
 
@@ -168,18 +148,16 @@ public class ArcadeWebTests : IDisposable
     {
         _accounts.Create("player@example.com", "Player", "Player", GpCrypto.Md5Hex(Password), 1, out var profile);
         _profile = profile!;
-        _web = Web(_temp.Path, _accounts);
+        _web = Web(_storage, _accounts);
     }
 
-    public void Dispose() => _temp.Dispose();
-
-    internal static ArcadeWebService Web(string dataPath, GpAccountStore accounts, ArcadeCatalog? catalog = null)
+    internal static ArcadeWebService Web(IArcadeStorage storage, GpAccountStore accounts, ArcadeCatalog? catalog = null)
     {
-        var options = Options.Create(new ArcadeOptions { DataPath = dataPath, MaxUserRoomsPerProfile = 2 });
+        var options = Options.Create(new ArcadeOptions { MaxUserRoomsPerProfile = 2 });
         return new ArcadeWebService(
-            catalog ?? new ArcadeCatalog(Opts.Catalog(), options, TimeProvider.System),
-            new ArcadeImages(options),
-            new ArcadeUserRooms(options, TimeProvider.System),
+            catalog ?? new ArcadeCatalog(Opts.Catalog(), options, storage, TimeProvider.System),
+            new ArcadeImages(options, storage),
+            new ArcadeUserRooms(options, storage, TimeProvider.System),
             accounts,
             options,
             NullLogger<ArcadeWebService>.Instance);
@@ -293,10 +271,9 @@ public class ArcadeWebTests : IDisposable
     }
 }
 
-public class LegacyListModesTests : IAsyncLifetime, IDisposable
+public class LegacyListModesTests : IAsyncLifetime
 {
     private readonly InMemoryServerRegistry _registry = new(TimeProvider.System);
-    private readonly TempDirectory _temp = new();
     private GameSpyListServer _list = null!;
 
     public async Task InitializeAsync()
@@ -304,8 +281,8 @@ public class LegacyListModesTests : IAsyncLifetime, IDisposable
         var catalog = Opts.Catalog(new GameDefinition { Protocol = "gamespy", Name = "gslive", SecretKey = "Xn221z" },
             new GameDefinition { Protocol = "gamespy", Name = "ut", SecretKey = "Z5Nfb0" });
         var options = Options.Create(new GameSpyOptions { ListPort = 0 });
-        var arcadeOptions = Options.Create(new ArcadeOptions { DataPath = _temp.Path, HttpSniffMilliseconds = 300 });
-        var web = ArcadeWebTests.Web(_temp.Path, new GpAccountStore((string?)null));
+        var arcadeOptions = Options.Create(new ArcadeOptions { HttpSniffMilliseconds = 300 });
+        var web = ArcadeWebTests.Web(new InMemoryArcadeStorage(), new GpAccountStore());
 
         _list = new GameSpyListServer(_registry, catalog, options, NullLogger<GameSpyListServer>.Instance, null, web, arcadeOptions);
         await _list.StartAsync(CancellationToken.None);
@@ -318,8 +295,6 @@ public class LegacyListModesTests : IAsyncLifetime, IDisposable
     }
 
     public Task DisposeAsync() => _list.StopAsync(CancellationToken.None);
-
-    public void Dispose() => _temp.Dispose();
 
     private async Task<string> ListAsync(string request)
     {
@@ -399,7 +374,7 @@ public class GameStatsTests : IAsyncLifetime
     private const int Pid = 20000000;
     private const int Other = 20000001;
 
-    private readonly GpAccountStore _accounts = new((string?)null);
+    private readonly GpAccountStore _accounts = new();
     private GameStatsServer _server = null!;
 
     public async Task InitializeAsync()
@@ -477,27 +452,24 @@ public class GameStatsTests : IAsyncLifetime
     }
 }
 
-public class PeerchatOwnedRoomTests : IAsyncLifetime, IDisposable
+public class PeerchatOwnedRoomTests : IAsyncLifetime
 {
     private const string Game = "gslive";
     private const string SecretKey = "Xn221z";
     private const int OwnerId = 20000000;
 
-    private readonly TempDirectory _temp = new();
     private ArcadeUserRooms _rooms = null!;
     private PeerchatServer _server = null!;
 
     public async Task InitializeAsync()
     {
-        _rooms = new ArcadeUserRooms(Options.Create(new ArcadeOptions { DataPath = _temp.Path }), TimeProvider.System);
+        _rooms = new ArcadeUserRooms(Options.Create(new ArcadeOptions()), new InMemoryArcadeStorage(), TimeProvider.System);
         _server = new PeerchatServer(Opts.Catalog(new GameDefinition { Protocol = "gamespy", Name = Game, SecretKey = SecretKey }),
             Options.Create(new GameSpyOptions { PeerchatPort = 0 }), NullLogger<PeerchatServer>.Instance, null, _rooms, new FakeGpSessions(OwnerId));
         await _server.StartAsync(CancellationToken.None);
     }
 
     public Task DisposeAsync() => _server.StopAsync(CancellationToken.None);
-
-    public void Dispose() => _temp.Dispose();
 
     [Fact]
     public async Task UserRoom_KeepsItsKey_AndOnlyItsOwnerIsOp()

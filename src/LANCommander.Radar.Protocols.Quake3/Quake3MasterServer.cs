@@ -80,7 +80,8 @@ public sealed class Quake3MasterServer(
     IOptionsMonitor<RadarOptions> masterOptions,
     TimeProvider timeProvider,
     ILogger<Quake3MasterServer> logger,
-    ListRequestLimiter? limiter = null) : BackgroundService
+    ListRequestLimiter? limiter = null,
+    ClientActivity? activity = null) : BackgroundService
 {
     private static readonly TimeSpan ChallengeLifetime = TimeSpan.FromSeconds(10);
 
@@ -194,7 +195,7 @@ public sealed class Quake3MasterServer(
         {
             HandleInfoResponse(listener, text, remote);
         }
-        else if (text.StartsWith("getservers ", StringComparison.Ordinal) && limiter.Allows(remote.Address))
+        else if (text.StartsWith("getservers ", StringComparison.Ordinal) && limiter.AllowsList(remote.Address, activity, Quake3Protocol.Protocol))
         {
             await HandleGetServersAsync(listener, text, remote, cancellationToken);
         }

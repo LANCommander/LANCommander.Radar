@@ -4,9 +4,21 @@
 @inject IServerRegistry Registry
 @inject RadarLinks Links
 @inject TimeProvider Time
+@inject RadarConfiguration Radar
+@inject DialogService Dialogs
+@inject AlertService Alerts
+@inject NotificationService Notifications
 
 @* External master servers this node pulls lists from. Pull only: heartbeats are never forwarded *@
-<PageHeader Title="Upstreams" Subtitle="Other master servers this node pulls server lists from" />
+<PageHeader Title="Upstreams" Subtitle="Other master servers this node pulls server lists from">
+    <Extra>
+        @if (_customized)
+        {
+            <Button Text OnClick="ResetAsync">Reset to defaults</Button>
+        }
+        <Button Primary Icon="IconType.Plus" OnClick="AddAsync">Add upstream</Button>
+    </Extra>
+</PageHeader>
 
 <PageContent>
     <Flex Vertical Gap="Gap.Large">
@@ -14,10 +26,18 @@
                Items="_upstreams"
                Key="u => u.Name"
                NoPaging
-               EmptyText="No upstreams configured. Add them under Radar:Upstreams."
+               EmptyText="No upstreams configured."
                SettingsKey="radar-upstreams">
             <Columns>
-                <BoundColumn Property="u => u.Name" Title="Name" Sortable />
+                <BoundColumn Property="u => u.Name" Title="Name" Sortable>
+                    <Flex Vertical Align="Align.Start">
+                        <span>@context.Name</span>
+                        @if (!string.IsNullOrWhiteSpace(context.Attribution))
+                        {
+                            <Typography Secondary Small>@context.Attribution</Typography>
+                        }
+                    </Flex>
+                </BoundColumn>
                 <BoundColumn Property="u => u.Protocol" Title="Protocol" Sortable Width="120px" />
                 <BoundColumn Property="u => u.Host" Title="Address">
                     <Typography Code>@context.Host:@context.Port</Typography>
@@ -47,7 +67,7 @@
                     @{ var listed = Registry.Query(source: ServerSource.Upstream).Count(r => r.Origin == context.Name); }
                     @if (listed > 0)
                     {
-                        <a href="@Links.ServersFor(source: ServerSourceFilter.Upstream)">@Format.Count(listed)</a>
+                        <a href="@Links.ServersFor(source: ServerSourceFilter.Upstream, origin: context.Name)">@Format.Count(listed)</a>
                     }
                     else
                     {
@@ -57,6 +77,13 @@
                 <TemplateColumn TItem="UpstreamDefinition" Title="Status" Width="120px">
                     <UpstreamHealthTag Upstream="context" Results="Status.ForUpstream(context.Name)" />
                 </TemplateColumn>
+                <ActionsColumn TItem="UpstreamDefinition" Width="150px">
+                    <Tooltip Title="@(context.Enabled ? "Stop polling" : "Start polling")">
+                        <Switch Value="context.Enabled" ValueChanged="(bool enabled) => SetEnabled(context, enabled)" aria-label="@($"Poll {context.Name}")" />
+                    </Tooltip>
+                    <Button Text Icon="IconType.PencilSimple" aria-label="@($"Edit {context.Name}")" OnClick="() => EditAsync(context)" />
+                    <Button Text Danger Icon="IconType.Trash" aria-label="@($"Remove {context.Name}")" OnClick="() => RemoveAsync(context)" />
+                </ActionsColumn>
             </Columns>
         </Table>
 
@@ -97,16 +124,136 @@
 </PageContent>
 
 @code {
+    static readonly string[] UpstreamsProperty = [nameof(RadarOptions.Upstreams)];
+
     IReadOnlyList<UpstreamDefinition> _upstreams = [];
     List<UpstreamPollResult> _polls = [];
+    bool _customized;
 
     protected override void Load()
     {
         _upstreams = Options.CurrentValue.Upstreams;
+        _customized = Radar.IsCustomized<RadarOptions>(RadarOptions.SectionName, UpstreamsProperty);
 
         var polls = Status.All.OrderBy(p => p.Upstream).ThenBy(p => p.Game).ToList();
 
         if (!polls.SequenceEqual(_polls))
             _polls = polls;
+    }
+
+    // Each change starts from the saved list as it is now, not the copy on screen, so two open
+    // tabs don't undo each other's changes. Upstream changes apply without a restart.
+    void Change(Action<List<UpstreamDefinition>> change)
+    {
+        var options = Radar.Get<RadarOptions>(RadarOptions.SectionName);
+        change(options.Upstreams);
+        Radar.Save(RadarOptions.SectionName, options, properties: UpstreamsProperty);
+        Reload();
+    }
+
+    static int IndexOf(List<UpstreamDefinition> upstreams, string name) =>
+        upstreams.FindIndex(u => string.Equals(u.Name, name, StringComparison.OrdinalIgnoreCase));
+
+    async Task AddAsync()
+    {
+        var blank = new UpstreamDefinition { Protocol = "gamespy", Port = 28900 };
+        var added = await Dialogs.OpenAsync<UpstreamEditorDialog, UpstreamEditorOptions, UpstreamDefinition>(
+            "Add upstream", new UpstreamEditorOptions(blank, _upstreams.Select(u => u.Name).ToList()), new DialogSettings { OkText = "Add" });
+
+        if (added is null)
+            return;
+
+        try
+        {
+            Change(list => list.Add(added));
+            Notifications.Success($"Added {added.Name}", added.Enabled ? "It's polled within a few seconds." : null);
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, $"Could not add {added.Name}");
+        }
+    }
+
+    async Task EditAsync(UpstreamDefinition upstream)
+    {
+        var others = _upstreams.Where(u => !ReferenceEquals(u, upstream)).Select(u => u.Name).ToList();
+        var edited = await Dialogs.OpenAsync<UpstreamEditorDialog, UpstreamEditorOptions, UpstreamDefinition>(
+            $"Edit {upstream.Name}", new UpstreamEditorOptions(upstream, others), new DialogSettings { OkText = "Save" });
+
+        if (edited is null)
+            return;
+
+        try
+        {
+            Change(list =>
+            {
+                var index = IndexOf(list, upstream.Name);
+
+                if (index < 0)
+                    throw new InvalidOperationException($"{upstream.Name} was removed meanwhile.");
+
+                list[index] = edited;
+            });
+
+            Notifications.Success($"Saved {edited.Name}");
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, $"Could not save {upstream.Name}");
+        }
+    }
+
+    void SetEnabled(UpstreamDefinition upstream, bool enabled)
+    {
+        try
+        {
+            Change(list =>
+            {
+                if (IndexOf(list, upstream.Name) is var index and >= 0)
+                    list[index].Enabled = enabled;
+            });
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, $"Could not change {upstream.Name}");
+        }
+    }
+
+    async Task RemoveAsync(UpstreamDefinition upstream)
+    {
+        if (!await Alerts.ConfirmAsync($"Stop pulling from {upstream.Name} and remove it? Servers already pulled from it stay listed until they expire.", "Remove upstream", "Remove", danger: true))
+            return;
+
+        try
+        {
+            Change(list =>
+            {
+                if (IndexOf(list, upstream.Name) is var index and >= 0)
+                    list.RemoveAt(index);
+            });
+
+            Notifications.Success($"Removed {upstream.Name}");
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, $"Could not remove {upstream.Name}");
+        }
+    }
+
+    async Task ResetAsync()
+    {
+        if (!await Alerts.ConfirmAsync("Go back to the built-in upstreams? Upstreams added, changed or removed here are forgotten.", "Reset upstreams", "Reset", danger: true))
+            return;
+
+        try
+        {
+            Radar.Reset<RadarOptions>(RadarOptions.SectionName, UpstreamsProperty);
+            Reload();
+            Notifications.Success("Upstreams reset");
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "Could not reset the upstreams");
+        }
     }
 }

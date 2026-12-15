@@ -20,16 +20,10 @@ public enum ArcadeImageKind
 /// The picture number in the file name is only there to bust caches, so we serve the latest
 /// upload no matter which one it asks for.
 /// </summary>
-public sealed class ArcadeImages(IOptions<ArcadeOptions> options, ILogger<ArcadeImages>? logger = null)
+public sealed class ArcadeImages(IOptions<ArcadeOptions> options, IArcadeStorage storage, ILogger<ArcadeImages>? logger = null)
 {
     private readonly ArcadeOptions _options = options.Value;
     private readonly ILogger _logger = logger ?? (ILogger)NullLogger.Instance;
-
-    private string Directory(ArcadeImageKind kind) =>
-        Path.Combine(_options.DataPath, "images", kind == ArcadeImageKind.Portrait ? "portraits" : "icons");
-
-    private string FilePath(ArcadeImageKind kind, int profileId) =>
-        Path.Combine(Directory(kind), profileId.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>The image's content type from its first bytes. <c>null</c> if it isn't an image.</summary>
     public static string? ContentType(ReadOnlySpan<byte> data) => data switch
@@ -43,41 +37,22 @@ public sealed class ArcadeImages(IOptions<ArcadeOptions> options, ILogger<Arcade
 
     public bool Save(ArcadeImageKind kind, int profileId, byte[] data)
     {
-        if (string.IsNullOrEmpty(_options.DataPath) || data.Length == 0 || data.Length > _options.MaxImageBytes || ContentType(data) is null)
+        if (data.Length == 0 || data.Length > _options.MaxImageBytes || ContentType(data) is null)
             return false;
 
         try
         {
-            System.IO.Directory.CreateDirectory(Directory(kind));
-            var path = FilePath(kind, profileId);
-            var temp = path + ".tmp";
-            File.WriteAllBytes(temp, data);
-            File.Move(temp, path, overwrite: true);
+            storage.SaveImage(kind, profileId, data);
             return true;
         }
-        catch (IOException ex)
+        catch (Exception ex)
         {
             _logger.LogWarning(ex, "Can't save {Kind} for profile {Profile}", kind, profileId);
             return false;
         }
     }
 
-    public byte[]? Load(ArcadeImageKind kind, int profileId)
-    {
-        if (string.IsNullOrEmpty(_options.DataPath))
-            return null;
-
-        var path = FilePath(kind, profileId);
-
-        try
-        {
-            return File.Exists(path) ? File.ReadAllBytes(path) : null;
-        }
-        catch (IOException)
-        {
-            return null;
-        }
-    }
+    public byte[]? Load(ArcadeImageKind kind, int profileId) => storage.LoadImage(kind, profileId);
 
     /// <summary>
     /// Parses <c>{portraits|icons}/user/a/b/c/file</c> (the part of the path after

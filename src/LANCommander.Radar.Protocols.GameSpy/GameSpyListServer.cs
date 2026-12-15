@@ -29,7 +29,8 @@ public sealed class GameSpyListServer(
     ILogger<GameSpyListServer> logger,
     IPeerchatRooms? peerchat = null,
     ArcadeWebService? arcade = null,
-    IOptions<ArcadeOptions>? arcadeOptions = null) : BackgroundService
+    IOptions<ArcadeOptions>? arcadeOptions = null,
+    ClientActivity? activity = null) : BackgroundService
 {
     private readonly GameSpyOptions _options = gameSpyOptions.Value;
     private TcpListener? _listener;
@@ -129,7 +130,11 @@ public sealed class GameSpyListServer(
                 validation switch { true => "matches", false => "does NOT match", null => "unchecked (no key or unsupported enctype)" },
                 GameSpyText.Format(request.Select(p => (p.Key, p.Value)).ToArray()));
 
-            if (validation == false && _options.RequireClientValidation)
+            var rejected = validation == false && _options.RequireClientValidation;
+            if (remote is IPEndPoint from)
+                activity?.RecordList(GameSpyOptions.Protocol, from.Address, served: !rejected);
+
+            if (rejected)
             {
                 await stream.WriteAsync(GameSpyText.Encoding.GetBytes("\\error\\Validation failed\\final\\"), session.Token);
                 return;

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LANCommander.Radar.Core;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -16,7 +17,8 @@ public static class FederationExtensions
         var section = configuration.GetSection(FederationOptions.SectionName);
         services.Configure<FederationOptions>(section);
 
-        services.AddSingleton(sp => NodeIdentity.LoadOrCreate(sp.GetRequiredService<IOptions<FederationOptions>>().Value.KeyPath));
+        services.TryAddSingleton<INodeKeyStore, InMemoryNodeKeyStore>();
+        services.AddSingleton(sp => NodeIdentity.LoadOrCreate(sp.GetRequiredService<INodeKeyStore>()));
         services.AddSingleton<PeerDirectory>();
         services.AddSingleton<AnnouncementStore>();
         services.TryAddSingleton<LearnedGameKeys>();
@@ -38,21 +40,27 @@ public static class FederationExtensions
     /// Public, unauthenticated, read-only. Everything served here is either signed by its origin
     /// or is this node's own public metadata.
     /// </summary>
-    public static IEndpointRouteBuilder MapFederationEndpoints(this IEndpointRouteBuilder endpoints, IReadOnlyList<string> protocols)
+    /// <param name="json">
+    /// How to write the responses. Given explicitly rather than taken from the host's JSON options,
+    /// so peers get the same shape whichever app hosts the node. Defaults to the web defaults.
+    /// </param>
+    public static IEndpointRouteBuilder MapFederationEndpoints(this IEndpointRouteBuilder endpoints, IReadOnlyList<string> protocols, JsonSerializerOptions? json = null)
     {
+        json ??= new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
         var group = endpoints.MapGroup("/federation/v1");
 
         group.MapGet("/node", (NodeIdentity identity, IOptionsMonitor<FederationOptions> options) =>
-            new NodeInfo(
+            Results.Json(new NodeInfo(
                 identity.NodeId,
                 identity.PublicKey,
                 options.CurrentValue.PublicUrl,
                 typeof(FederationExtensions).Assembly.GetName().Version?.ToString() ?? "0.0.0",
-                protocols));
+                protocols), json));
 
-        group.MapGet("/announcements", (AnnouncementStore store) => store.BuildBundle());
+        group.MapGet("/announcements", (AnnouncementStore store) => Results.Json(store.BuildBundle(), json));
 
-        group.MapGet("/game-keys", (GameKeyStore store) => store.BuildBundle());
+        group.MapGet("/game-keys", (GameKeyStore store) => Results.Json(store.BuildBundle(), json));
 
         group.MapGet("/peers", (PeerDirectory peers, IOptionsMonitor<FederationOptions> options) =>
         {
@@ -61,7 +69,7 @@ public static class FederationExtensions
             if (!string.IsNullOrWhiteSpace(options.CurrentValue.PublicUrl))
                 list.Add(PeerDirectory.Normalize(options.CurrentValue.PublicUrl));
 
-            return new PeerList(list);
+            return Results.Json(new PeerList(list), json);
         });
 
         return endpoints;

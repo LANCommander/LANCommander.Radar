@@ -144,8 +144,9 @@ public sealed class ServerQueryService(
             return properties is not null;
 
         // Re-read: the listing may have been refreshed, replaced by a better source or expired meanwhile.
+        // The answer wins, but keys only the upstream supplied (333networks' country, say) stay.
         if (registry.TryGet(record.Key, out var current) && current.Source == ServerSource.Upstream)
-            registry.Upsert(current with { Properties = properties });
+            registry.Upsert(current with { Properties = ServerProperties.WithQueryAnswer(current.Properties, properties) });
 
         return true;
     }

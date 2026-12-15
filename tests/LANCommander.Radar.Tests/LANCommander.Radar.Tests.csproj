@@ -7,11 +7,15 @@
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="coverlet.collector" />
+    <!-- The plugin compiles against these without shipping them; the tests stand in for the host that provides them. -->
+    <PackageReference Include="LANCommander.SDK" />
+    <PackageReference Include="LANCommander.Server.Plugins" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LANCommander.Radar\LANCommander.Radar.csproj" />
+    <ProjectReference Include="..\..\src\LANCommander.Plugins.Radar\LANCommander.Plugins.Radar.csproj" />
   </ItemGroup>
 </Project>

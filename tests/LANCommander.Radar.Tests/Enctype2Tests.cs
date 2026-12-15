@@ -78,4 +78,24 @@ public class Enctype2Tests
         CEngineCipher.FromHeader(response, "XXXXXX").Apply(wrong);
         Assert.False(wrong.AsSpan().EndsWith("\\final\\"u8));
     }
+    [Fact]
+    public void UpstreamClient_DecryptsUnrequestedEnctype2List_AndPassesPlainListsThrough()
+    {
+        // master.bf1942.org encrypts its list reply even when the request has no \enctype\2.
+        IPEndPoint[] servers = [IPEndPoint.Parse("51.81.48.224:23000"), IPEndPoint.Parse("10.0.1.192:23000")];
+        var plain = GameSpyListServer.BuildListResponse(servers, compressed: true);
+        var encrypted = GameSpyListServer.EncryptEnctype2(plain, "HpWx9z");
+
+        Assert.Equal(servers, GameSpyUpstreamClient.ParseListResponse(GameSpyUpstreamClient.Decrypt(encrypted, "HpWx9z")));
+        Assert.Equal(plain, GameSpyUpstreamClient.Decrypt(plain, "HpWx9z"));
+
+        // The live master also sends 12-byte keys.
+        byte[] header = [12 ^ 0xEC, .. "HpWx9z"u8, 1, 2, 3, 4, 5, 6];
+        var body = plain.ToArray();
+        CEngineCipher.FromHeader(header, "HpWx9z").Apply(body);
+        Assert.Equal(servers, GameSpyUpstreamClient.ParseListResponse(GameSpyUpstreamClient.Decrypt([.. header, .. body], "HpWx9z")));
+
+        var text = GameSpyListServer.BuildListResponse(servers, compressed: false);
+        Assert.Equal(text, GameSpyUpstreamClient.Decrypt(text, "HpWx9z"));
+    }
 }

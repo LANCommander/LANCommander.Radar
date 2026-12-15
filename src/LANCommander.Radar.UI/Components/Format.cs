@@ -38,6 +38,30 @@ internal static partial class Format
         _ => source.ToString(),
     };
 
+    public static string Count(long value) => value.ToString("N0");
+
+    /// <summary>The protocol families' usual names, for protocol ids such as <c>quake3</c>.</summary>
+    public static string ProtocolLabel(string protocol) => protocol switch
+    {
+        "gamespy" => "GameSpy",
+        "quake3" => "Quake III",
+        "quake2" => "Quake II",
+        "quakeworld" => "QuakeWorld",
+        "unreal2" => "Unreal Engine 2",
+        "halflife" => "Half-Life",
+        "idtech4" => "id Tech 4",
+        "cube" => "Cube 2",
+        "zandronum" => "Zandronum",
+        "odamex" => "Odamex",
+        "darkstar" => "Darkstar (Tribes)",
+        "torque" => "Torque (Tribes 2)",
+        _ => protocol,
+    };
+
+    /// <summary>The number of players on the server, for sorting; null when the protocol didn't report one.</summary>
+    public static int? PlayerCount(IReadOnlyDictionary<string, string> properties) =>
+        int.TryParse(First(properties, "numplayers", "clients"), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var count) ? count : null;
+
     /// <summary>Players as "n/max" from whichever keys the protocol reported.</summary>
     public static string? Players(IReadOnlyDictionary<string, string> properties)
     {
@@ -53,10 +77,38 @@ internal static partial class Format
     }
 
     public static string? Hostname(IReadOnlyDictionary<string, string> properties) =>
-        StripColors(First(properties, "hostname", "sv_hostname"));
+        Text(First(properties, "hostname", "sv_hostname"));
 
     public static string? Map(IReadOnlyDictionary<string, string> properties) =>
-        StripColors(First(properties, "mapname", "map"));
+        Text(First(properties, "mapname", "map"));
+
+    /// <summary>A name or other text from a server, made readable: colour codes removed, UTF-8 decoded.</summary>
+    [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(text))]
+    public static string? Text(string? text) => RepairUtf8(StripColors(text));
+
+    private static readonly System.Text.Encoding StrictUtf8 = new System.Text.UTF8Encoding(false, throwOnInvalidBytes: true);
+
+    /// <summary>
+    /// Protocols read text one byte per character (Latin-1), which keeps the bytes as the server
+    /// sent them, for game browsers. Many servers send UTF-8, though, which then reads as "GroÃŸ".
+    /// Text whose bytes are valid UTF-8 is shown decoded. Real Latin-1 text almost never is
+    /// (an accented letter would have to be followed by a byte in 0x80-0xBF), so it stays as it is.
+    /// </summary>
+    [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(text))]
+    public static string? RepairUtf8(string? text)
+    {
+        if (text is null || !text.Any(c => c >= 0x80) || text.Any(c => c > 0xFF))
+            return text;
+
+        try
+        {
+            return StrictUtf8.GetString(System.Text.Encoding.Latin1.GetBytes(text));
+        }
+        catch (System.Text.DecoderFallbackException)
+        {
+            return text;
+        }
+    }
 
     /// <summary>Removes Quake 3 colour codes (<c>^1Red</c>) and Unreal Engine 2 ones (ESC + red, green, blue) from names.</summary>
     [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(text))]
@@ -88,7 +140,7 @@ internal static partial class Format
 
             players.Add(new Player(
                 slot,
-                StripColors(name),
+                Text(name),
                 properties.GetValueOrDefault($"frags_{index}") ?? properties.GetValueOrDefault($"score_{index}"),
                 properties.GetValueOrDefault($"ping_{index}"),
                 properties.GetValueOrDefault($"team_{index}")));
@@ -106,7 +158,7 @@ internal static partial class Format
         var teams = new List<string>();
 
         for (var i = 0; properties.TryGetValue($"teamname_{i}", out var name); i++)
-            teams.Add(properties.TryGetValue($"teamscore_{i}", out var score) ? $"{StripColors(name)} {score}" : StripColors(name));
+            teams.Add(properties.TryGetValue($"teamscore_{i}", out var score) ? $"{Text(name)} {score}" : Text(name));
 
         return teams.Count == 0 ? null : string.Join(" · ", teams);
     }
@@ -115,11 +167,7 @@ internal static partial class Format
     public static bool IsHiddenKey(string key) => key.EndsWith("_raw", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Per-player keys (<c>frags_3</c>), shown in the player list rather than with the server's properties.</summary>
-    public static bool IsPlayerKey(string key)
-    {
-        var underscore = key.LastIndexOf('_');
-        return underscore > 0 && underscore < key.Length - 1 && key.AsSpan(underscore + 1).IndexOfAnyExceptInRange('0', '9') < 0;
-    }
+    public static bool IsPlayerKey(string key) => ServerProperties.IsIndexedKey(key);
 
     private static string? First(IReadOnlyDictionary<string, string> properties, params string[] keys)
     {

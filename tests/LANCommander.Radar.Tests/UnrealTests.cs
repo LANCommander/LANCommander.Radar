@@ -381,7 +381,7 @@ public class UnrealMasterIntegrationTests : IAsyncLifetime
     public async Task UnknownGame_IsDenied_WhenUnknownGamesAreNotAllowed()
     {
         await _master.StopAsync(CancellationToken.None);
-        _master = Create(new GameCatalog(Opts.Monitor(new RadarOptions { AllowUnknownGames = false })));
+        _master = Create(new GameCatalog(Opts.Monitor(new RadarOptions { AllowUnknownGames = false }), new InMemoryGameListStore()));
         await _master.StartAsync(CancellationToken.None);
         _port = _master.TcpEndPoint!.Port;
 

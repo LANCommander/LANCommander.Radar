@@ -124,7 +124,8 @@ public sealed class IdTech4MasterServer(
     IOptionsMonitor<RadarOptions> masterOptions,
     TimeProvider timeProvider,
     ILogger<IdTech4MasterServer> logger,
-    ListRequestLimiter? limiter = null) : BackgroundService
+    ListRequestLimiter? limiter = null,
+    ClientActivity? activity = null) : BackgroundService
 {
     private static readonly TimeSpan ChallengeLifetime = TimeSpan.FromSeconds(10);
 
@@ -199,7 +200,7 @@ public sealed class IdTech4MasterServer(
                 HandleInfoResponse(IdTech4Protocol.ParseInfoResponse(packet), remote);
                 break;
 
-            case IdTech4Protocol.Command.GetServers when IdTech4Protocol.TryParseListRequest(packet, out var request) && limiter.Allows(remote.Address):
+            case IdTech4Protocol.Command.GetServers when IdTech4Protocol.TryParseListRequest(packet, out var request) && limiter.AllowsList(remote.Address, activity, IdTech4Protocol.Protocol):
                 foreach (var list in BuildList(request))
                     await SendAsync(list, remote, cancellationToken);
                 break;

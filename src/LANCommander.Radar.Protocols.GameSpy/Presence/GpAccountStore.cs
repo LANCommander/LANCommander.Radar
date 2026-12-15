@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace LANCommander.Radar.Protocols.GameSpy.Presence;
 
@@ -54,18 +53,16 @@ public enum GpCreateResult
 }
 
 /// <summary>
-/// GameSpy accounts (one per email) and their profiles, kept in memory and saved as JSON after
-/// each change. Every method is safe to call from any thread.
+/// GameSpy accounts (one per email) and their profiles, kept in memory and saved to an
+/// <see cref="IGpAccountStorage"/> after each change. Every method is safe to call from any thread.
 /// </summary>
 public sealed class GpAccountStore
 {
     private const int FirstUserId = 10_000_000;
     private const int FirstProfileId = 20_000_000;
 
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
-
     private readonly Lock _lock = new();
-    private readonly string? _path;
+    private readonly IGpAccountStorage _storage;
     private readonly ILogger? _logger;
     private readonly List<GpUser> _users = [];
     private readonly Dictionary<string, GpUser> _byEmail = new(StringComparer.OrdinalIgnoreCase);
@@ -73,19 +70,17 @@ public sealed class GpAccountStore
     private int _nextUserId = FirstUserId;
     private int _nextProfileId = FirstProfileId;
 
-    public GpAccountStore(IOptions<PresenceOptions> options, ILogger<GpAccountStore>? logger = null)
-        : this(options.Value.AccountsPath, logger)
+    /// <summary>Accounts kept in memory only. For tests.</summary>
+    public GpAccountStore()
+        : this(new InMemoryGpAccountStorage())
     {
     }
 
-    /// <param name="path">JSON file to load and save. Null keeps everything in memory (for tests).</param>
-    public GpAccountStore(string? path, ILogger? logger = null)
+    public GpAccountStore(IGpAccountStorage storage, ILogger<GpAccountStore>? logger = null)
     {
-        _path = string.IsNullOrWhiteSpace(path) ? null : Path.GetFullPath(path);
+        _storage = storage;
         _logger = logger;
-
-        if (_path is not null && File.Exists(_path))
-            Load(_path);
+        Load();
     }
 
     public int UserCount
@@ -274,56 +269,65 @@ public sealed class GpAccountStore
             string.Equals(p.UniqueNick, uniqueNick, StringComparison.OrdinalIgnoreCase) &&
             (p.NamespaceId == namespaceId || p.NamespaceId == 0 || namespaceId == 0));
 
-    private sealed class FileModel
+    private void Load()
     {
-        public int NextUserId { get; set; }
-        public int NextProfileId { get; set; }
-        public List<GpUser> Users { get; set; } = [];
-    }
-
-    private void Load(string path)
-    {
-        try
-        {
-            var model = JsonSerializer.Deserialize<FileModel>(File.ReadAllText(path), JsonOptions) ?? new FileModel();
-
-            foreach (var user in model.Users)
-            {
-                _users.Add(user);
-                _byEmail[user.Email] = user;
-
-                foreach (var profile in user.Profiles)
-                    _profiles[profile.Id] = profile;
-            }
-
-            _nextUserId = Math.Max(model.NextUserId, _users.Select(u => u.Id + 1).DefaultIfEmpty(FirstUserId).Max());
-            _nextProfileId = Math.Max(model.NextProfileId, _profiles.Keys.Select(id => id + 1).DefaultIfEmpty(FirstProfileId).Max());
-            _logger?.LogInformation("Loaded {Users} GameSpy accounts with {Profiles} profiles from {Path}", _users.Count, _profiles.Count, path);
-        }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
-        {
-            // Starting empty would wipe the file on the next change, so refuse instead.
-            throw new InvalidOperationException($"Could not read GameSpy accounts from {path}", ex);
-        }
-    }
-
-    /// <summary>Writes to a temporary file and swaps it in, so a crash never leaves half a file.</summary>
-    private void Save()
-    {
-        if (_path is null)
+        // A storage that can't be read throws: starting empty would wipe it on the next change.
+        if (_storage.Load() is not { } data)
             return;
 
+        foreach (var user in data.Users)
+        {
+            _users.Add(user);
+            _byEmail[user.Email] = user;
+
+            foreach (var profile in user.Profiles)
+                _profiles[profile.Id] = profile;
+        }
+
+        _nextUserId = Math.Max(data.NextUserId, _users.Select(u => u.Id + 1).DefaultIfEmpty(FirstUserId).Max());
+        _nextProfileId = Math.Max(data.NextProfileId, _profiles.Keys.Select(id => id + 1).DefaultIfEmpty(FirstProfileId).Max());
+        _logger?.LogInformation("Loaded {Users} GameSpy accounts with {Profiles} profiles", _users.Count, _profiles.Count);
+    }
+
+    /// <summary>Hands the storage everything, under the lock; it works out what changed.</summary>
+    private void Save()
+    {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            var model = new FileModel { NextUserId = _nextUserId, NextProfileId = _nextProfileId, Users = _users };
-            var temp = _path + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(model, JsonOptions));
-            File.Move(temp, _path, overwrite: true);
+            _storage.Save(new GpAccountData(_nextUserId, _nextProfileId, _users));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex)
         {
-            _logger?.LogError(ex, "Could not save GameSpy accounts to {Path}", _path);
+            _logger?.LogError(ex, "Could not save GameSpy accounts");
         }
     }
+}
+
+/// <summary>Every account and the ids the next ones get.</summary>
+public sealed record GpAccountData(int NextUserId, int NextProfileId, IReadOnlyList<GpUser> Users);
+
+/// <summary>
+/// Where GameSpy accounts are kept: Radar's database, in hosts. Holds each password's MD5, which is
+/// what the protocol checks against, so protect it like a password file.
+/// </summary>
+public interface IGpAccountStorage
+{
+    /// <summary>Everything saved, or null if nothing has been.</summary>
+    GpAccountData? Load();
+
+    /// <summary>
+    /// Saves <paramref name="data"/> in full. Called under <see cref="GpAccountStore"/>'s lock with its
+    /// live objects, so it must not keep them.
+    /// </summary>
+    void Save(GpAccountData data);
+}
+
+/// <summary>Keeps accounts in memory only. For tests.</summary>
+public sealed class InMemoryGpAccountStorage : IGpAccountStorage
+{
+    private string? _json;
+
+    public GpAccountData? Load() => _json is null ? null : JsonSerializer.Deserialize<GpAccountData>(_json);
+
+    public void Save(GpAccountData data) => _json = JsonSerializer.Serialize(data);
 }

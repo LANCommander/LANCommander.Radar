@@ -18,9 +18,6 @@ public sealed class FederationOptions
     /// <summary>Base URL other nodes can reach this node's HTTP API at. Advertised through peer exchange.</summary>
     public string? PublicUrl { get; set; }
 
-    /// <summary>PEM file holding this node's private key. Created on first run. Losing it means a new node id.</summary>
-    public string KeyPath { get; set; } = "data/node-key.pem";
-
     public List<PeerDefinition> Peers { get; set; } = [];
 
     public int SyncIntervalSeconds { get; set; } = 30;

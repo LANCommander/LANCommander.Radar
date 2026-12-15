@@ -22,7 +22,7 @@ internal static class NodeHost
         Seed(registry, servers, perGame);
 
         var masterOptions = new StaticMonitor<RadarOptions>(new RadarOptions());
-        var catalog = new GameCatalog(masterOptions);
+        var catalog = new GameCatalog(masterOptions, new InMemoryGameListStore());
         var limiter = limit is null ? null : new ListRequestLimiter(limit);
 
         var quake3 = new Quake3MasterServer(registry, catalog, Options.Create(new Quake3Options { Port = 0, AuthorizePorts = [] }), masterOptions,

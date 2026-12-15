@@ -22,7 +22,7 @@ public class UpstreamStatusTests
         var tracker = new UpstreamStatusTracker();
         var registry = new InMemoryServerRegistry(TimeProvider.System);
         var service = new UpstreamPollingService(
-            [client], registry, tracker, Opts.Monitor(new RadarOptions { Upstreams = [upstream] }),
+            [client], registry, tracker, TestUpstreams.NoCache(), new ServerQueryTracker(), Opts.Monitor(new RadarOptions { Upstreams = [upstream] }),
             TimeProvider.System, NullLogger<UpstreamPollingService>.Instance);
 
         await service.StartAsync(CancellationToken.None);
@@ -81,7 +81,7 @@ public class UpstreamStatusTests
 
         var client = new FakeClient(game => [new UpstreamServer(game, endPoint)]);
         var service = new UpstreamPollingService(
-            [client], registry, new UpstreamStatusTracker(),
+            [client], registry, new UpstreamStatusTracker(), TestUpstreams.NoCache(), new ServerQueryTracker(),
             Opts.Monitor(new RadarOptions { Upstreams = [new UpstreamDefinition { Name = "up", Protocol = "fake", Games = ["ut"] }] }),
             TimeProvider.System, NullLogger<UpstreamPollingService>.Instance);
 
@@ -185,5 +185,108 @@ public class UIFormatTests
         Assert.Equal("–", Format.ShortNodeId(null));
         Assert.Equal("abc", Format.ShortNodeId("abc"));
         Assert.Equal("0123456789ab…", Format.ShortNodeId("0123456789abcdef0123456789abcdef"));
+    }
+
+    [Theory]
+    // UTF-8 bytes read one byte per character, as the query clients store them.
+    [InlineData("Haus der Gotischen Gro\u00C3\u009Fbr\u00C3\u00BCder", "Haus der Gotischen Großbrüder")]
+    [InlineData("\u00E2\u0098\u0085 Clan", "★ Clan")]
+    // Real Latin-1 text isn't valid UTF-8 and is left alone, as is ASCII and already-decoded text.
+    [InlineData("Größe", "Größe")]
+    [InlineData("omaha beach", "omaha beach")]
+    [InlineData("★ Clan", "★ Clan")]
+    public void RepairUtf8_DecodesUtf8ReadAsLatin1Only(string stored, string shown)
+    {
+        Assert.Equal(shown, Format.RepairUtf8(stored));
+    }
+
+    [Fact]
+    public void Hostname_StripsColorsAndDecodesUtf8()
+    {
+        Assert.Equal("Café", Format.Hostname(new Dictionary<string, string> { ["hostname"] = "^1Caf\u00C3\u00A9" }));
+    }
+}
+
+public class ServerMirrorsTests
+{
+    private static readonly DateTimeOffset Now = DateTimeOffset.UnixEpoch;
+
+    private static GameServerRecord Listing(string address, int port, string? hostname, params string[] players)
+    {
+        var properties = new Dictionary<string, string> { ["mapname"] = "pro-q3tourney4", ["sv_maxclients"] = "64" };
+
+        if (hostname is not null)
+            properties["sv_hostname"] = hostname;
+
+        for (var i = 0; i < players.Length; i++)
+        {
+            properties[$"player_{i}"] = players[i];
+            properties[$"score_{i}"] = (10 * i + port % 7).ToString();
+        }
+
+        return GameServerRecord.Create("quake3", "quake3arena", new IPEndPoint(IPAddress.Parse(address), port), ServerSource.Upstream, "dpmaster", Now, TimeSpan.FromMinutes(5), properties);
+    }
+
+    [Fact]
+    public void Relays_of_one_server_collapse_into_one_row()
+    {
+        var group = Assert.Single(ServerMirrors.Collapse(
+        [
+            Listing("216.128.140.233", 20017, "^3*^1A51^3* ^2FFA", "Vyhuhol", "Santa Chose"),
+            Listing("172.104.253.108", 20020, "^3*^1A51^3* ^2FFA", "Santa Chose", "Vyhuhol"),
+            Listing("216.128.140.233", 20016, "^3*^1A51^3* ^2FFA", "Vyhuhol", "Santa Chose"),
+        ]));
+
+        Assert.Equal(new IPEndPoint(IPAddress.Parse("172.104.253.108"), 20020), group.Primary.EndPoint);
+        Assert.Equal(2, group.Mirrors.Count);
+    }
+
+    [Fact]
+    public void A_player_joining_between_queries_does_not_split_the_group()
+    {
+        var group = Assert.Single(ServerMirrors.Collapse(
+        [
+            Listing("216.128.140.233", 20016, "A51 FFA", "Vyhuhol", "Santa Chose", "challisto"),
+            Listing("172.104.253.108", 20016, "A51 FFA", "Vyhuhol", "Santa Chose", "challisto", "Zweihander"),
+            Listing("50.116.39.92", 20016, "A51 FFA", "Santa Chose", "challisto", "Zweihander"),
+        ]));
+
+        Assert.Equal(2, group.Mirrors.Count);
+    }
+
+    [Fact]
+    public void Different_players_maps_or_names_stay_apart()
+    {
+        var groups = ServerMirrors.Collapse(
+        [
+            Listing("203.0.113.1", 27960, "FFA", "Alice"),
+            Listing("203.0.113.1", 27961, "FFA", "Bob"),
+            Listing("203.0.113.1", 27962, "Duel", "Alice"),
+        ]);
+
+        Assert.Equal(3, groups.Count);
+        Assert.All(groups, g => Assert.Empty(g.Mirrors));
+    }
+
+    [Fact]
+    public void Empty_servers_only_collapse_on_the_same_host()
+    {
+        var groups = ServerMirrors.Collapse(
+        [
+            Listing("203.0.113.1", 27960, "FFA"),
+            Listing("203.0.113.1", 27961, "FFA"),
+            Listing("198.51.100.7", 27960, "FFA"),
+        ]);
+
+        Assert.Equal(2, groups.Count);
+        Assert.Single(groups, g => g.Mirrors.Count == 1);
+    }
+
+    [Fact]
+    public void Listings_no_query_has_answered_are_never_grouped()
+    {
+        var groups = ServerMirrors.Collapse([Listing("203.0.113.1", 27960, null), Listing("203.0.113.1", 27961, null)]);
+
+        Assert.Equal(2, groups.Count);
     }
 }
