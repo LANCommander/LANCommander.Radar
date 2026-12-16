@@ -1,0 +1,21 @@
+@page "/guides/tes3mp"
+@inherits GuideBase
+
+<GuideArticle Slug="tes3mp">
+    <p>@((MarkupString)SiteStrings.Guide_Tes3mp_Intro)</p>
+
+    <h2>@SiteStrings.Guide_Tes3mp_ServersHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_Tes3mp_ServersConfig)</p>
+    <pre><code>[MasterServer]
+enabled = true
+address = @Master
+port = 25561</code></pre>
+    <p>@((MarkupString)SiteStrings.Guide_Tes3mp_ServersNote)</p>
+
+    <h2>@SiteStrings.Guide_Tes3mp_PlayersHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_Tes3mp_PlayersConfig)</p>
+    <pre><code>[Master]
+address = @Master
+port = 25561</code></pre>
+    <p>@SiteStrings.Guide_Tes3mp_PlayersNote</p>
+</GuideArticle>

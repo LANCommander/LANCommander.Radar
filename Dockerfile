@@ -38,6 +38,8 @@ EXPOSE 27650/udp
 EXPOSE 28787/tcp 41999/tcp
 # Doom source ports: Zandronum, then Odamex
 EXPOSE 15300/udp 15000/udp
+# TES3MP master (RakNet). OpenRCT2's master is HTTP, on 8080 at /openrct2
+EXPOSE 25561/udp
 
 # Holds radar.db (settings, node identity key, game lists, cached upstream lists, GameSpy accounts and stats, GameSpy Arcade data) and the web interface password. Mount a volume so they survive upgrades.
 VOLUME /app/data

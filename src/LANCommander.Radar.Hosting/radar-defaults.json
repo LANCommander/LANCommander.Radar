@@ -129,6 +129,17 @@
       "MaxConnections": 256
     },
 
+    "OpenRCT2": {
+      "Enabled": true,
+      "QueryTimeoutMilliseconds": 3000
+    },
+
+    "Tes3mp": {
+      "Enabled": true,
+      "Port": 25561,
+      "MaxConnections": 2000
+    },
+
     "Doom": {
       "Zandronum": { "Enabled": true, "Port": 15300 },
       "Odamex": { "Enabled": true, "Port": 15000 },
@@ -174,7 +185,23 @@
       { "Protocol": "cube", "Name": "sauerbraten", "DisplayName": "Cube 2: Sauerbraten" },
       { "Protocol": "cube", "Name": "tesseract", "DisplayName": "Tesseract" },
       { "Protocol": "zandronum", "Name": "zandronum", "DisplayName": "Zandronum" },
-      { "Protocol": "odamex", "Name": "odamex", "DisplayName": "Odamex" }
+      { "Protocol": "odamex", "Name": "odamex", "DisplayName": "Odamex" },
+      { "Protocol": "openrct2", "Name": "openrct2", "DisplayName": "OpenRCT2" },
+      { "Protocol": "tes3mp", "Name": "tes3mp", "DisplayName": "TES3MP (Morrowind)" }
+    ],
+
+    "QueryLayouts": [
+      {
+        "Protocol": "gamespy",
+        "Game": "bfield1942",
+        "PlayerName": "playername",
+        "PlayerScore": "score",
+        "TeamNumberBase": 1,
+        "PlayerColumns": [
+          { "Title": "Kills", "Key": "kills" },
+          { "Title": "Deaths", "Key": "deaths" }
+        ]
+      }
     ],
 
     "Upstreams": [
@@ -430,6 +457,24 @@
         "Port": 15000,
         "Enabled": true,
         "Games": [ "odamex" ],
+        "IntervalSeconds": 300
+      },
+      {
+        "Name": "openrct2",
+        "Protocol": "openrct2",
+        "Host": "servers.openrct2.io",
+        "Port": 443,
+        "Enabled": true,
+        "Games": [ "openrct2" ],
+        "IntervalSeconds": 300
+      },
+      {
+        "Name": "tes3mp",
+        "Protocol": "tes3mp",
+        "Host": "master.tes3mp.com",
+        "Port": 25561,
+        "Enabled": true,
+        "Games": [ "tes3mp" ],
         "IntervalSeconds": 300
       }
     ]

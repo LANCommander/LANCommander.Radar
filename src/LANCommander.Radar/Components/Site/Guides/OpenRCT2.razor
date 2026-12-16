@@ -1,0 +1,22 @@
+@page "/guides/openrct2"
+@inherits GuideBase
+@using System.Net
+@using LANCommander.Radar.Protocols.OpenRCT2
+
+<GuideArticle Slug="openrct2">
+    <p>@((MarkupString)string.Format(SiteStrings.Guide_OpenRCT2_Intro, WebUtility.HtmlEncode(Url)))</p>
+
+    <h2>@SiteStrings.Guide_OpenRCT2_ServersHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_OpenRCT2_ServersConfig)</p>
+    <pre><code>[network]
+advertise = true
+master_server_url = "@Url"</code></pre>
+    <p>@((MarkupString)SiteStrings.Guide_OpenRCT2_ServersNote)</p>
+
+    <h2>@SiteStrings.Guide_OpenRCT2_PlayersHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_OpenRCT2_Players)</p>
+</GuideArticle>
+
+@code {
+    string Url => Navigation.BaseUri.TrimEnd('/') + OpenRCT2Endpoints.Route;
+}

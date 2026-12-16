@@ -9,8 +9,10 @@ using LANCommander.Radar.Protocols.Doom;
 using LANCommander.Radar.Protocols.GameSpy;
 using LANCommander.Radar.Protocols.HalfLife;
 using LANCommander.Radar.Protocols.IdTech4;
+using LANCommander.Radar.Protocols.OpenRCT2;
 using LANCommander.Radar.Protocols.Quake;
 using LANCommander.Radar.Protocols.Quake3;
+using LANCommander.Radar.Protocols.Tes3mp;
 using LANCommander.Radar.Protocols.Tribes;
 using LANCommander.Radar.Protocols.Unreal;
 using Microsoft.AspNetCore.Builder;
@@ -48,6 +50,7 @@ public static class RadarHosting
         GameSpyOptions.Protocol, Quake3Protocol.Protocol, QuakeWorldProtocol.Protocol, Quake2Protocol.Protocol,
         UnrealMasterProtocol.Protocol, DarkstarProtocol.Protocol, TorqueProtocol.Protocol, HalfLifeProtocol.Protocol,
         IdTech4Protocol.Protocol, CubeProtocol.Protocol, ZandronumProtocol.Protocol, OdamexProtocol.Protocol,
+        OpenRCT2Protocol.Protocol, Tes3mpProtocol.Protocol,
     ];
 
     /// <summary>
@@ -97,6 +100,8 @@ public static class RadarHosting
         services.AddIdTech4Protocol(config);
         services.AddCubeProtocol(config);
         services.AddDoomProtocols(config);
+        services.AddOpenRCT2Protocol(config);
+        services.AddTes3mpProtocol(config);
         services.AddFederation(config);
 
         return services;
@@ -123,6 +128,9 @@ public static class RadarHosting
         var group = endpoints.MapGroup("");
 
         group.MapFederationEndpoints(Protocols, Json);
+
+        // OpenRCT2 servers and browsers use the node itself as their master_server_url.
+        group.MapOpenRCT2Endpoints();
 
         var api = group.MapGroup(apiPath);
 

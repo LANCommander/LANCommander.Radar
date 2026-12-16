@@ -12,6 +12,8 @@
     <Project Path="src/LANCommander.Radar.Protocols.Doom/LANCommander.Radar.Protocols.Doom.csproj" />
     <Project Path="src/LANCommander.Radar.Protocols.Tribes/LANCommander.Radar.Protocols.Tribes.csproj" />
     <Project Path="src/LANCommander.Radar.Protocols.Quake3/LANCommander.Radar.Protocols.Quake3.csproj" />
+    <Project Path="src/LANCommander.Radar.Protocols.OpenRCT2/LANCommander.Radar.Protocols.OpenRCT2.csproj" />
+    <Project Path="src/LANCommander.Radar.Protocols.Tes3mp/LANCommander.Radar.Protocols.Tes3mp.csproj" />
     <Project Path="src/LANCommander.Radar.UI/LANCommander.Radar.UI.csproj" />
     <Project Path="src/LANCommander.Radar.Data/LANCommander.Radar.Data.csproj" />
     <Project Path="src/LANCommander.Radar.Data.Migrations.Sqlite/LANCommander.Radar.Data.Migrations.Sqlite.csproj" />
