@@ -23,6 +23,7 @@ export const DEFAULT_RULES = [
     { id: 'idsoftware', find: 'idsoftware.com', label: 'id Software', note: 'Quake III and Quake 4 masters', enabled: true },
     { id: 'quake3arena', find: 'quake3arena.com', label: 'Quake III Arena', note: "Quake III Arena's built-in master and CD-key authorize hosts", enabled: true },
     { id: 'uacorp', find: 'ua-corp.com', label: 'Doom 3', note: "Doom 3's master, idnet.ua-corp.com", enabled: true },
+    { id: 'mta', find: 'master.multitheftauto.com', label: 'Multi Theft Auto', note: "MTA:SA's master, in the server's deathmatch module. The whole host becomes the domain", enabled: true },
     { id: 'epicgames', find: 'epicgames.com', label: 'Epic Games', note: 'Unreal masters in UnrealTournament.ini / UT2004.ini', enabled: false },
 ];
 

@@ -3,6 +3,7 @@ using LANCommander.Radar.Core.Settings;
 using LANCommander.Radar.Data;
 using LANCommander.Radar.Federation;
 using LANCommander.Radar.Hosting;
+using LANCommander.Radar.Protocols.Mta;
 using LANCommander.Radar.Protocols.OpenRCT2;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -174,6 +175,8 @@ public sealed class RadarRuntime(IServiceProvider host) : IHostedService, IAsync
         typeof(GameKeyStore),
         typeof(OpenRCT2Master),
         typeof(IOptionsMonitor<OpenRCT2Options>),
+        typeof(MtaMaster),
+        typeof(IOptionsMonitor<MtaOptions>),
     ];
 }
 

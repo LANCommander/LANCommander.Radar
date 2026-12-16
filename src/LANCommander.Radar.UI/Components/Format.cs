@@ -70,6 +70,7 @@ internal static partial class Format
         "openrct2" => "OpenRCT2",
         "tes3mp" => "TES3MP",
         "redfaction" => "Red Faction",
+        "mta" => "Multi Theft Auto",
         _ => protocol,
     };
 

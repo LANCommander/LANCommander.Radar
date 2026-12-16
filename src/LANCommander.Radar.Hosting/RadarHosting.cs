@@ -9,6 +9,7 @@ using LANCommander.Radar.Protocols.Doom;
 using LANCommander.Radar.Protocols.GameSpy;
 using LANCommander.Radar.Protocols.HalfLife;
 using LANCommander.Radar.Protocols.IdTech4;
+using LANCommander.Radar.Protocols.Mta;
 using LANCommander.Radar.Protocols.OpenRCT2;
 using LANCommander.Radar.Protocols.Quake;
 using LANCommander.Radar.Protocols.Quake3;
@@ -51,7 +52,7 @@ public static class RadarHosting
         GameSpyOptions.Protocol, Quake3Protocol.Protocol, QuakeWorldProtocol.Protocol, Quake2Protocol.Protocol,
         UnrealMasterProtocol.Protocol, DarkstarProtocol.Protocol, TorqueProtocol.Protocol, HalfLifeProtocol.Protocol,
         IdTech4Protocol.Protocol, CubeProtocol.Protocol, ZandronumProtocol.Protocol, OdamexProtocol.Protocol,
-        OpenRCT2Protocol.Protocol, Tes3mpProtocol.Protocol, RedFactionProtocol.Protocol,
+        OpenRCT2Protocol.Protocol, Tes3mpProtocol.Protocol, RedFactionProtocol.Protocol, MtaProtocol.Protocol,
     ];
 
     /// <summary>
@@ -104,6 +105,7 @@ public static class RadarHosting
         services.AddOpenRCT2Protocol(config);
         services.AddTes3mpProtocol(config);
         services.AddRedFactionProtocol(config);
+        services.AddMtaProtocol(config);
         services.AddFederation(config);
 
         return services;
@@ -133,6 +135,9 @@ public static class RadarHosting
 
         // OpenRCT2 servers and browsers use the node itself as their master_server_url.
         group.MapOpenRCT2Endpoints();
+
+        // MTA servers and browsers have master.multitheftauto.com built in: only its host can be pointed at a node.
+        group.MapMtaEndpoints();
 
         var api = group.MapGroup(apiPath).WithTags("Listings");
 

@@ -1,0 +1,28 @@
+@page "/guides/mta"
+@inherits GuideBase
+@using System.Net
+@using LANCommander.Radar.Protocols.Mta
+
+<GuideArticle Slug="mta">
+    <p>@((MarkupString)string.Format(SiteStrings.Guide_Mta_Intro, WebUtility.HtmlEncode(BaseUrl)))</p>
+
+    <h2>@SiteStrings.Guide_Mta_ServersHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_Mta_ServersConfig)</p>
+    <pre><code>&lt;ase&gt;1&lt;/ase&gt;</code></pre>
+    <p>@((MarkupString)SiteStrings.Guide_Mta_ServersNote)</p>
+
+    <h2>@SiteStrings.Guide_Mta_PlayersHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_Mta_PlayersConfig)</p>
+    <pre><code>&lt;ase&gt;
+    &lt;serverlist&gt;
+        &lt;server&gt;@ListUrl&lt;/server&gt;
+    &lt;/serverlist&gt;
+&lt;/ase&gt;</code></pre>
+    <p>@((MarkupString)SiteStrings.Guide_Mta_PlayersNote)</p>
+</GuideArticle>
+
+@code {
+    string BaseUrl => Navigation.BaseUri.TrimEnd('/');
+
+    string ListUrl => BaseUrl + MtaEndpoints.ListRoute;
+}

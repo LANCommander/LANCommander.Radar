@@ -27,6 +27,7 @@
     <ProjectReference Include="..\LANCommander.Radar.Protocols.OpenRCT2\LANCommander.Radar.Protocols.OpenRCT2.csproj" />
     <ProjectReference Include="..\LANCommander.Radar.Protocols.Tes3mp\LANCommander.Radar.Protocols.Tes3mp.csproj" />
     <ProjectReference Include="..\LANCommander.Radar.Protocols.RedFaction\LANCommander.Radar.Protocols.RedFaction.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.Mta\LANCommander.Radar.Protocols.Mta.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="LANCommander.Radar.Tests" />

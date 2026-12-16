@@ -24,6 +24,7 @@ public static class PatchRules
         new("idsoftware", "idsoftware.com", "id Software", SiteStrings.Patcher_Rule_IdSoftware, true),
         new("quake3arena", "quake3arena.com", "Quake III Arena", SiteStrings.Patcher_Rule_Quake3Arena, true),
         new("uacorp", "ua-corp.com", "Doom 3", SiteStrings.Patcher_Rule_UaCorp, true),
+        new("mta", "master.multitheftauto.com", "Multi Theft Auto", SiteStrings.Patcher_Rule_Mta, true),
         new("epicgames", "epicgames.com", "Epic Games", SiteStrings.Patcher_Rule_EpicGames, false),
     ];
 

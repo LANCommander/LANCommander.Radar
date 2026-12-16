@@ -506,6 +506,12 @@
   <data name="Guide.RedFaction.Summary" xml:space="preserve">
     <value>The tracker setting in Alpine Faction or Dash Faction, and -trackerip for servers.</value>
   </data>
+  <data name="Guide.Mta.Title" xml:space="preserve">
+    <value>Multi Theft Auto: San Andreas</value>
+  </data>
+  <data name="Guide.Mta.Summary" xml:space="preserve">
+    <value>Patch the master's host into the server, and change the list address in the player's coreconfig.xml.</value>
+  </data>
   <data name="Guide.Tribes.Title" xml:space="preserve">
     <value>Starsiege, Tribes and Tribes 2</value>
   </data>
@@ -580,6 +586,10 @@
   <data name="Patcher.Rule.EpicGames" xml:space="preserve">
     <value>Unreal masters in UnrealTournament.ini / UT2004.ini</value>
     <comment>What the patcher's epicgames.com rule covers.</comment>
+  </data>
+  <data name="Patcher.Rule.Mta" xml:space="preserve">
+    <value>MTA:SA's master, in the server's deathmatch module. The whole host becomes the domain</value>
+    <comment>What the patcher's master.multitheftauto.com rule covers.</comment>
   </data>
   <data name="Layout.NavLabel" xml:space="preserve">
     <value>Site</value>
@@ -1101,6 +1111,32 @@
   </data>
   <data name="Guide.RedFaction.ServersNote" xml:space="preserve">
     <value>The server heartbeats from its game port (udp/7755 unless &lt;code&gt;-port&lt;/code&gt; says otherwise) about every 100 seconds. It's listed once it answers the node's query on that port, so that port has to be reachable from the node. Leave out &lt;code&gt;-lanonly&lt;/code&gt;, which turns the tracker off.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.Mta.Intro" xml:space="preserve">
+    <value>MTA:SA has its master built in as &lt;code&gt;https://master.multitheftauto.com&lt;/code&gt;, with no setting for another. Servers announce at &lt;code&gt;/ase/add.php&lt;/code&gt; and the in-game browser reads &lt;code&gt;/ase/mta/&lt;/code&gt;. A node answers both at the root of its web address, &lt;code&gt;{0}&lt;/code&gt;. MTA only reaches the master over HTTPS, so the node needs a certificate the game trusts, under a public host name (a reverse proxy such as Caddy can get one). A hosts file entry doesn't work, because the node can't show a certificate for master.multitheftauto.com.</value>
+    <comment>HTML. {0} = the node's web address (HTML-encoded).</comment>
+  </data>
+  <data name="Guide.Mta.ServersHeading" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Guide.Mta.ServersConfig" xml:space="preserve">
+    <value>Servers announce to an address in their deathmatch module: &lt;code&gt;mods/deathmatch/deathmatch.dll&lt;/code&gt; on Windows, &lt;code&gt;deathmatch.so&lt;/code&gt; on Linux. Replace &lt;code&gt;master.multitheftauto.com&lt;/code&gt; in it with the node's host name using the &lt;a href="/patcher"&gt;patcher&lt;/a&gt;. The new name can be at most 25 characters, and it has to serve the node itself rather than redirect to it. Leave &lt;code&gt;ase&lt;/code&gt; in &lt;code&gt;mtaserver.conf&lt;/code&gt; at 1, the default:</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.Mta.ServersNote" xml:space="preserve">
+    <value>A server announces when it starts and then once a day, so the node keeps it listed by querying it. The server's ASE port, udp/22126 (the game port plus 123), has to be reachable from the node. A server that stops answering for an hour is dropped until it announces again, which it does whenever it restarts.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.Mta.PlayersHeading" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="Guide.Mta.PlayersConfig" xml:space="preserve">
+    <value>The in-game browser takes its list address from update settings that MTA downloads and keeps in &lt;code&gt;MTA/config/coreconfig.xml&lt;/code&gt; in the MTA folder. Patching the client doesn't change it. Close MTA, then in that file's &lt;code&gt;updater&lt;/code&gt; → &lt;code&gt;mastercache&lt;/code&gt; section, replace the addresses under &lt;code&gt;ase&lt;/code&gt; with the node's:</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.Mta.PlayersNote" xml:space="preserve">
+    <value>MTA rewrites that section when it next downloads its update settings. If the browser shows the official list again, change the address again. The node's list also has the servers it pulls from mtasa.com, the official list.</value>
     <comment>HTML.</comment>
   </data>
   <data name="Guide.Tribes.Intro" xml:space="preserve">

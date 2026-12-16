@@ -146,6 +146,11 @@
       "QueryTimeoutMilliseconds": 2000
     },
 
+    "Mta": {
+      "Enabled": true,
+      "QueryTimeoutMilliseconds": 2000
+    },
+
     "Doom": {
       "Zandronum": { "Enabled": true, "Port": 15300 },
       "Odamex": { "Enabled": true, "Port": 15000 },
@@ -194,7 +199,8 @@
       { "Protocol": "odamex", "Name": "odamex", "DisplayName": "Odamex" },
       { "Protocol": "openrct2", "Name": "openrct2", "DisplayName": "OpenRCT2" },
       { "Protocol": "tes3mp", "Name": "tes3mp", "DisplayName": "TES3MP (Morrowind)" },
-      { "Protocol": "redfaction", "Name": "redfaction", "DisplayName": "Red Faction" }
+      { "Protocol": "redfaction", "Name": "redfaction", "DisplayName": "Red Faction" },
+      { "Protocol": "mta", "Name": "mta", "DisplayName": "Multi Theft Auto: San Andreas" }
     ],
 
     "QueryLayouts": [
@@ -221,6 +227,14 @@
           { "Title": "Game type", "Key": "gametype" },
           { "Title": "Mod", "Key": "mod" },
           { "Title": "Alpine Faction", "Key": "alpine" }
+        ]
+      },
+      {
+        "Protocol": "mta",
+        "Game": "mta",
+        "ServerFields": [
+          { "Title": "Game mode", "Key": "gametype" },
+          { "Title": "Version", "Key": "version" }
         ]
       }
     ],
@@ -505,6 +519,15 @@
         "Port": 18444,
         "Enabled": true,
         "Games": [ "redfaction" ],
+        "IntervalSeconds": 300
+      },
+      {
+        "Name": "mtasa",
+        "Protocol": "mta",
+        "Host": "mtasa.com/api/",
+        "Port": 443,
+        "Enabled": true,
+        "Games": [ "mta" ],
         "IntervalSeconds": 300
       }
     ]

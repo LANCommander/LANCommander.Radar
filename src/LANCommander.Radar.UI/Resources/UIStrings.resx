@@ -1407,6 +1407,10 @@
     <value>Servers and browsers over HTTP, at {0} on the node's web address</value>
     <comment>{0}: the HTTP path the OpenRCT2 master answers on</comment>
   </data>
+  <data name="Listener.Mta.Used" xml:space="preserve">
+    <value>Servers and browsers over HTTPS, at {0} and {1} on the node's web address. MTA has master.multitheftauto.com built in, so only its host can be changed: these paths have to be at the root of the address.</value>
+    <comment>{0}, {1}: the HTTP paths servers announce to and the browser reads the list from</comment>
+  </data>
   <data name="Listener.MasterName" xml:space="preserve">
     <value>{0} master</value>
     <comment>{0}: a protocol or game family, e.g. QuakeWorld</comment>
