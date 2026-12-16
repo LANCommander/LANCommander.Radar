@@ -97,6 +97,9 @@ builder.Services.AddRateLimiter(o =>
 // Admin interface. It needs the admin password, which gets generated into data/admin-password.txt
 // if none is configured. /api/v1, /federation/v1, /health and the game endpoints stay public.
 builder.Services.AddAdminAuth(builder.Configuration);
+// An OpenAPI document of the public HTTP API (/openapi/v1.json), and Scalar's reference page for
+// it (/api/docs). Both public, like the endpoints they describe.
+builder.Services.AddRadarOpenApi();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 // The admin views live under /admin, leaving the root to the public site.
 builder.Services.AddRadarUI(o => o.BasePath = "/admin");
@@ -137,6 +140,7 @@ if (httpCacheSeconds > 0)
 // can serve them.
 app.MapTribesNextEndpoints();
 app.MapRadarHealth();
+app.MapRadarOpenApi();
 
 app.UseAuthentication();
 app.UseAuthorization();

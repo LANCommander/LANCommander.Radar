@@ -11,6 +11,10 @@
     <ProjectReference Include="..\LANCommander.Radar.UI\LANCommander.Radar.UI.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="LANCommander.Radar.Tests" />
   </ItemGroup>
 </Project>

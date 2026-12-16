@@ -132,44 +132,83 @@ public static class RadarHosting
         // OpenRCT2 servers and browsers use the node itself as their master_server_url.
         group.MapOpenRCT2Endpoints();
 
-        var api = group.MapGroup(apiPath);
+        var api = group.MapGroup(apiPath).WithTags("Listings");
 
         api.MapGet("/servers", (IServerRegistry registry, string? protocol, string? game, ServerSource? source) =>
             Results.Json(
                 registry.Query(protocol, game, source)
                     .OrderBy(r => r.Protocol).ThenBy(r => r.Game).ThenBy(r => r.EndPoint.ToString())
-                    .Select(r => new
-                    {
+                    .Select(r => new ServerListing(
                         r.Protocol,
                         r.Game,
-                        Address = r.EndPoint.Address.ToString(),
+                        r.EndPoint.Address.ToString(),
                         r.EndPoint.Port,
                         r.Source,
                         r.Origin,
                         r.LastSeen,
                         r.ExpiresAt,
-                        r.Properties,
-                    }),
-                Json));
+                        r.Properties)),
+                Json))
+            .WithName("GetServers")
+            .WithSummary("Every listing this node knows, with where it came from")
+            .WithDescription("All filters are optional: `protocol` is the protocol family (e.g. `gamespy`, `quake3`), " +
+                "`game` the game id within it, `source` one of `Local`, `Peer` or `Upstream`.")
+            .Produces<IEnumerable<ServerListing>>();
 
         api.MapGet("/games", (IServerRegistry registry, IGameCatalog catalog) =>
             Results.Json(
                 registry.Query()
                     .GroupBy(r => (r.Protocol, r.Game))
-                    .Select(g => new
-                    {
+                    .Select(g => new GameSummary(
                         g.Key.Protocol,
                         g.Key.Game,
-                        DisplayName = catalog.Find(g.Key.Protocol, g.Key.Game)?.DisplayName,
-                        Servers = g.Count(),
-                    })
+                        catalog.Find(g.Key.Protocol, g.Key.Game)?.DisplayName,
+                        g.Count()))
                     .OrderBy(g => g.Protocol).ThenBy(g => g.Game),
-                Json));
+                Json))
+            .WithName("GetGames")
+            .WithSummary("Server counts per game")
+            .Produces<IEnumerable<GameSummary>>();
 
         return group;
     }
 
     /// <summary>A liveness check: <c>{ "status": "ok", "servers": n }</c>.</summary>
     public static RouteHandlerBuilder MapRadarHealth(this IEndpointRouteBuilder endpoints, string path = "/health") =>
-        endpoints.MapGet(path, (IServerRegistry registry) => Results.Json(new { status = "ok", servers = registry.Count }, Json));
+        endpoints.MapGet(path, (IServerRegistry registry) => Results.Json(new HealthStatus("ok", registry.Count), Json))
+            .WithTags("Health")
+            .WithName("GetHealth")
+            .WithSummary("Liveness check, with the number of listings held")
+            .Produces<HealthStatus>();
 }
+
+/// <summary>One listing in <c>GET /api/v1/servers</c>.</summary>
+/// <param name="Protocol">Protocol family, e.g. <c>gamespy</c> or <c>quake3</c>. Always lower case.</param>
+/// <param name="Game">Game id within the protocol. Always lower case.</param>
+/// <param name="Address">The address clients query and connect to.</param>
+/// <param name="Port">The port clients query (the query port for GameSpy).</param>
+/// <param name="Source">Where the listing came from.</param>
+/// <param name="Origin">Node id for local and peer listings, the upstream's name for upstream ones.</param>
+/// <param name="LastSeen">When the server last heartbeated or was last seen in a list.</param>
+/// <param name="ExpiresAt">When the listing drops unless refreshed.</param>
+/// <param name="Properties">Protocol-specific details (hostname, map, player counts, version...).</param>
+public sealed record ServerListing(
+    string Protocol,
+    string Game,
+    string Address,
+    int Port,
+    ServerSource Source,
+    string? Origin,
+    DateTimeOffset LastSeen,
+    DateTimeOffset ExpiresAt,
+    IReadOnlyDictionary<string, string> Properties);
+
+/// <summary>One game in <c>GET /api/v1/games</c>.</summary>
+/// <param name="Protocol">Protocol family. Always lower case.</param>
+/// <param name="Game">Game id within the protocol. Always lower case.</param>
+/// <param name="DisplayName">The game's name, if the catalog knows it.</param>
+/// <param name="Servers">Listings held for it.</param>
+public sealed record GameSummary(string Protocol, string Game, string? DisplayName, int Servers);
+
+/// <summary>Body of <c>GET /health</c>.</summary>
+public sealed record HealthStatus(string Status, int Servers);

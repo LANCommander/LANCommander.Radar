@@ -48,7 +48,9 @@ public static class FederationExtensions
     {
         json ??= new JsonSerializerOptions(JsonSerializerDefaults.Web);
 
-        var group = endpoints.MapGroup("/federation/v1");
+        // Names, summaries and response types describe the endpoints to hosts that publish an
+        // OpenAPI document; they don't change what's served.
+        var group = endpoints.MapGroup("/federation/v1").WithTags("Federation");
 
         group.MapGet("/node", (NodeIdentity identity, IOptionsMonitor<FederationOptions> options) =>
             Results.Json(new NodeInfo(
@@ -56,11 +58,20 @@ public static class FederationExtensions
                 identity.PublicKey,
                 options.CurrentValue.PublicUrl,
                 typeof(FederationExtensions).Assembly.GetName().Version?.ToString() ?? "0.0.0",
-                protocols), json));
+                protocols), json))
+            .WithName("GetFederationNode")
+            .WithSummary("This node's id, public key, public URL, version and supported protocols")
+            .Produces<NodeInfo>();
 
-        group.MapGet("/announcements", (AnnouncementStore store) => Results.Json(store.BuildBundle(), json));
+        group.MapGet("/announcements", (AnnouncementStore store) => Results.Json(store.BuildBundle(), json))
+            .WithName("GetFederationAnnouncements")
+            .WithSummary("Signed server announcements: this node's own, plus the ones it relays")
+            .Produces<AnnouncementBundle>();
 
-        group.MapGet("/game-keys", (GameKeyStore store) => Results.Json(store.BuildBundle(), json));
+        group.MapGet("/game-keys", (GameKeyStore store) => Results.Json(store.BuildBundle(), json))
+            .WithName("GetFederationGameKeys")
+            .WithSummary("Signed secret key lists: this node's own, plus the ones it relays")
+            .Produces<GameKeyBundle>();
 
         group.MapGet("/peers", (PeerDirectory peers, IOptionsMonitor<FederationOptions> options) =>
         {
@@ -70,7 +81,10 @@ public static class FederationExtensions
                 list.Add(PeerDirectory.Normalize(options.CurrentValue.PublicUrl));
 
             return Results.Json(new PeerList(list), json);
-        });
+        })
+            .WithName("GetFederationPeers")
+            .WithSummary("Peers this node has synced with recently, plus its own public URL")
+            .Produces<PeerList>();
 
         return endpoints;
     }
