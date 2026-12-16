@@ -69,6 +69,7 @@ internal static partial class Format
         "torque" => "Torque (Tribes 2)",
         "openrct2" => "OpenRCT2",
         "tes3mp" => "TES3MP",
+        "redfaction" => "Red Faction",
         _ => protocol,
     };
 

@@ -41,6 +41,7 @@ public static class GuideCatalog
         new("doom-ports", SiteStrings.Guide_DoomPorts_Title, SiteStrings.Guide_DoomPorts_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Untested),
         new("openrct2", SiteStrings.Guide_OpenRCT2_Title, SiteStrings.Guide_OpenRCT2_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Tested),
         new("tes3mp", SiteStrings.Guide_Tes3mp_Title, SiteStrings.Guide_Tes3mp_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Tested),
+        new("red-faction", SiteStrings.Guide_RedFaction_Title, SiteStrings.Guide_RedFaction_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Partly),
         new("tribes", SiteStrings.Guide_Tribes_Title, SiteStrings.Guide_Tribes_Summary, SiteStrings.Guide_Method_SettingsOrHostsFile, GuideStatus.Partly),
     ];
 

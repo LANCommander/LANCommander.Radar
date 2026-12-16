@@ -12,6 +12,7 @@ using LANCommander.Radar.Protocols.IdTech4;
 using LANCommander.Radar.Protocols.OpenRCT2;
 using LANCommander.Radar.Protocols.Quake;
 using LANCommander.Radar.Protocols.Quake3;
+using LANCommander.Radar.Protocols.RedFaction;
 using LANCommander.Radar.Protocols.Tes3mp;
 using LANCommander.Radar.Protocols.Tribes;
 using LANCommander.Radar.Protocols.Unreal;
@@ -50,7 +51,7 @@ public static class RadarHosting
         GameSpyOptions.Protocol, Quake3Protocol.Protocol, QuakeWorldProtocol.Protocol, Quake2Protocol.Protocol,
         UnrealMasterProtocol.Protocol, DarkstarProtocol.Protocol, TorqueProtocol.Protocol, HalfLifeProtocol.Protocol,
         IdTech4Protocol.Protocol, CubeProtocol.Protocol, ZandronumProtocol.Protocol, OdamexProtocol.Protocol,
-        OpenRCT2Protocol.Protocol, Tes3mpProtocol.Protocol,
+        OpenRCT2Protocol.Protocol, Tes3mpProtocol.Protocol, RedFactionProtocol.Protocol,
     ];
 
     /// <summary>
@@ -102,6 +103,7 @@ public static class RadarHosting
         services.AddDoomProtocols(config);
         services.AddOpenRCT2Protocol(config);
         services.AddTes3mpProtocol(config);
+        services.AddRedFactionProtocol(config);
         services.AddFederation(config);
 
         return services;

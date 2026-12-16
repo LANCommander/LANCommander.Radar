@@ -500,6 +500,12 @@
   <data name="Guide.Tes3mp.Summary" xml:space="preserve">
     <value>The master address in the server and client config files.</value>
   </data>
+  <data name="Guide.RedFaction.Title" xml:space="preserve">
+    <value>Red Faction</value>
+  </data>
+  <data name="Guide.RedFaction.Summary" xml:space="preserve">
+    <value>The tracker setting in Alpine Faction or Dash Faction, and -trackerip for servers.</value>
+  </data>
   <data name="Guide.Tribes.Title" xml:space="preserve">
     <value>Starsiege, Tribes and Tribes 2</value>
   </data>
@@ -1070,6 +1076,32 @@
   </data>
   <data name="Guide.Tes3mp.PlayersNote" xml:space="preserve">
     <value>The node's list also has the servers it pulls from master.tes3mp.com.</value>
+  </data>
+  <data name="Guide.RedFaction.Intro" xml:space="preserve">
+    <value>Red Faction finds servers through a game tracker on udp/18444. Radar runs one on that port, and the game has no setting for another, so a node used by Red Faction has to keep it there. The tracker only lists addresses: the game asks each server for its name, level and players itself.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.RedFaction.PlayersHeading" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="Guide.RedFaction.PlayersConfig" xml:space="preserve">
+    <value>Alpine Faction reads the tracker from &lt;code&gt;MultiplayerTracker&lt;/code&gt; in &lt;code&gt;alpine_settings.ini&lt;/code&gt; in the game folder; its menus don't show the setting. Edit the file with the game closed, since the game rewrites it. Dash Faction has a tracker field in its launcher options instead.</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.RedFaction.PlayersNote" xml:space="preserve">
+    <value>The node's list also has the servers it pulls from rfgt.factionfiles.com, the community tracker. The unpatched game can be pointed at a node with &lt;code&gt;-trackerip&lt;/code&gt; on its command line.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.RedFaction.ServersHeading" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Guide.RedFaction.ServersConfig" xml:space="preserve">
+    <value>An Alpine Faction dedicated server doesn't read &lt;code&gt;alpine_settings.ini&lt;/code&gt;, so give it the tracker on the command line with &lt;code&gt;-trackerip&lt;/code&gt;:</value>
+    <comment>HTML. Followed by a command line.</comment>
+  </data>
+  <data name="Guide.RedFaction.ServersNote" xml:space="preserve">
+    <value>The server heartbeats from its game port (udp/7755 unless &lt;code&gt;-port&lt;/code&gt; says otherwise) about every 100 seconds. It's listed once it answers the node's query on that port, so that port has to be reachable from the node. Leave out &lt;code&gt;-lanonly&lt;/code&gt;, which turns the tracker off.</value>
+    <comment>HTML.</comment>
   </data>
   <data name="Guide.Tribes.Intro" xml:space="preserve">
     <value>Radar runs the masters of the Dynamix games: Starsiege: Tribes on udp/28000, Starsiege on udp/29000, and Tribes 2 on udp/28002, plus the HTTP master the TribesNext patch uses. The masters have been checked against the live community masters and servers; pointing a real game at a node hasn't been tried yet.</value>

@@ -10,6 +10,7 @@
 @using LANCommander.Radar.Protocols.Doom
 @using LANCommander.Radar.Protocols.OpenRCT2
 @using LANCommander.Radar.Protocols.Tes3mp
+@using LANCommander.Radar.Protocols.RedFaction
 @inject RadarConfiguration Radar
 @inject NotificationService Notifications
 @inject AlertService Alerts
@@ -102,6 +103,7 @@
     DoomOptions _doom = new();
     OpenRCT2Options _openRct2 = new();
     Tes3mpOptions _tes3mp = new();
+    RedFactionOptions _redFaction = new();
 
     List<Service> _services = [];
     bool _customized;
@@ -138,6 +140,7 @@
         _doom = Radar.Get<DoomOptions>(DoomOptions.SectionName);
         _openRct2 = Radar.Get<OpenRCT2Options>(OpenRCT2Options.SectionName);
         _tes3mp = Radar.Get<Tes3mpOptions>(Tes3mpOptions.SectionName);
+        _redFaction = Radar.Get<RedFactionOptions>(RedFactionOptions.SectionName);
 
         _customized =
             Radar.IsCustomized<GameSpyOptions>(GameSpyOptions.SectionName, GameSpyProperties) ||
@@ -151,7 +154,8 @@
             Radar.IsCustomized<CubeOptions>(CubeOptions.SectionName, CubeProperties) ||
             Radar.IsCustomized<DoomOptions>(DoomOptions.SectionName, DoomProperties) ||
             Radar.IsCustomized<OpenRCT2Options>(OpenRCT2Options.SectionName, EnabledOnly) ||
-            Radar.IsCustomized<Tes3mpOptions>(Tes3mpOptions.SectionName, EnabledAndPort);
+            Radar.IsCustomized<Tes3mpOptions>(Tes3mpOptions.SectionName, EnabledAndPort) ||
+            Radar.IsCustomized<RedFactionOptions>(RedFactionOptions.SectionName, EnabledAndPort);
 
         var gs = _gameSpy;
         var gp = _presence;
@@ -198,6 +202,7 @@
             Master(MasterName("Odamex"), ServersAndLaunchersFor("Odalaunch, Doomseeker"), () => _doom.Odamex.Enabled, v => _doom.Odamex.Enabled = v, () => _doom.Odamex.Port, v => _doom.Odamex.Port = v, "udp"),
             new(MasterName("OpenRCT2"), string.Format(UIStrings.Listener_OpenRCT2_Used, OpenRCT2Endpoints.Route), () => _openRct2.Enabled, v => _openRct2.Enabled = v, []),
             Master(MasterName("TES3MP"), ServersAndBrowsersFor("RakNet"), () => _tes3mp.Enabled, v => _tes3mp.Enabled = v, () => _tes3mp.Port, v => _tes3mp.Port = v, "udp"),
+            Master(MasterName("Red Faction"), ServersAndBrowsersFor("Alpine Faction, Dash Faction, Pure Faction"), () => _redFaction.Enabled, v => _redFaction.Enabled = v, () => _redFaction.Port, v => _redFaction.Port = v, "udp"),
         ];
     }
 
@@ -246,7 +251,8 @@
                 Radar.Save(CubeOptions.SectionName, _cube, true, CubeProperties) |
                 Radar.Save(DoomOptions.SectionName, _doom, true, DoomProperties) |
                 Radar.Save(OpenRCT2Options.SectionName, _openRct2, true, EnabledOnly) |
-                Radar.Save(Tes3mpOptions.SectionName, _tes3mp, true, EnabledAndPort);
+                Radar.Save(Tes3mpOptions.SectionName, _tes3mp, true, EnabledAndPort) |
+                Radar.Save(RedFactionOptions.SectionName, _redFaction, true, EnabledAndPort);
 
             Load();
 
@@ -284,6 +290,7 @@
             Radar.Reset<DoomOptions>(DoomOptions.SectionName, DoomProperties, true);
             Radar.Reset<OpenRCT2Options>(OpenRCT2Options.SectionName, EnabledOnly, true);
             Radar.Reset<Tes3mpOptions>(Tes3mpOptions.SectionName, EnabledAndPort, true);
+            Radar.Reset<RedFactionOptions>(RedFactionOptions.SectionName, EnabledAndPort, true);
 
             Load();
             Notifications.Success(UIStrings.Listener_ResetDone, UIStrings.Listener_RestartNeeded);

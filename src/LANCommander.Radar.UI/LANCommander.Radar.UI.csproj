@@ -24,6 +24,7 @@
     <ProjectReference Include="..\LANCommander.Radar.Protocols.Quake3\LANCommander.Radar.Protocols.Quake3.csproj" />
     <ProjectReference Include="..\LANCommander.Radar.Protocols.OpenRCT2\LANCommander.Radar.Protocols.OpenRCT2.csproj" />
     <ProjectReference Include="..\LANCommander.Radar.Protocols.Tes3mp\LANCommander.Radar.Protocols.Tes3mp.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.RedFaction\LANCommander.Radar.Protocols.RedFaction.csproj" />
   </ItemGroup>
   <PropertyGroup>
     <!-- The admin views' text: Resources/UIStrings.resx (see Directory.Build.targets) -->

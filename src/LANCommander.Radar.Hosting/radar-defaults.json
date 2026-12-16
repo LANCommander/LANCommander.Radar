@@ -140,6 +140,12 @@
       "MaxConnections": 2000
     },
 
+    "RedFaction": {
+      "Enabled": true,
+      "Port": 18444,
+      "QueryTimeoutMilliseconds": 2000
+    },
+
     "Doom": {
       "Zandronum": { "Enabled": true, "Port": 15300 },
       "Odamex": { "Enabled": true, "Port": 15000 },
@@ -187,7 +193,8 @@
       { "Protocol": "zandronum", "Name": "zandronum", "DisplayName": "Zandronum" },
       { "Protocol": "odamex", "Name": "odamex", "DisplayName": "Odamex" },
       { "Protocol": "openrct2", "Name": "openrct2", "DisplayName": "OpenRCT2" },
-      { "Protocol": "tes3mp", "Name": "tes3mp", "DisplayName": "TES3MP (Morrowind)" }
+      { "Protocol": "tes3mp", "Name": "tes3mp", "DisplayName": "TES3MP (Morrowind)" },
+      { "Protocol": "redfaction", "Name": "redfaction", "DisplayName": "Red Faction" }
     ],
 
     "QueryLayouts": [
@@ -200,6 +207,20 @@
         "PlayerColumns": [
           { "Title": "Kills", "Key": "kills" },
           { "Title": "Deaths", "Key": "deaths" }
+        ]
+      },
+      {
+        "Protocol": "redfaction",
+        "Game": "redfaction",
+        "PlayerColumns": [
+          { "Title": "Kills", "Key": "kills" },
+          { "Title": "Deaths", "Key": "deaths" },
+          { "Title": "Caps", "Key": "caps" }
+        ],
+        "ServerFields": [
+          { "Title": "Game type", "Key": "gametype" },
+          { "Title": "Mod", "Key": "mod" },
+          { "Title": "Alpine Faction", "Key": "alpine" }
         ]
       }
     ],
@@ -475,6 +496,15 @@
         "Port": 25561,
         "Enabled": true,
         "Games": [ "tes3mp" ],
+        "IntervalSeconds": 300
+      },
+      {
+        "Name": "factionfiles",
+        "Protocol": "redfaction",
+        "Host": "rfgt.factionfiles.com",
+        "Port": 18444,
+        "Enabled": true,
+        "Games": [ "redfaction" ],
         "IntervalSeconds": 300
       }
     ]

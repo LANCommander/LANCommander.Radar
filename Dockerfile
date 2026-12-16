@@ -40,6 +40,8 @@ EXPOSE 28787/tcp 41999/tcp
 EXPOSE 15300/udp 15000/udp
 # TES3MP master (RakNet). OpenRCT2's master is HTTP, on 8080 at /openrct2
 EXPOSE 25561/udp
+# Red Faction game tracker
+EXPOSE 18444/udp
 
 # Holds radar.db (settings, node identity key, game lists, cached upstream lists, GameSpy accounts and stats, GameSpy Arcade data) and the web interface password. Mount a volume so they survive upgrades.
 VOLUME /app/data

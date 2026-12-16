@@ -1,0 +1,17 @@
+@page "/guides/red-faction"
+@inherits GuideBase
+
+<GuideArticle Slug="red-faction">
+    <p>@((MarkupString)SiteStrings.Guide_RedFaction_Intro)</p>
+
+    <h2>@SiteStrings.Guide_RedFaction_PlayersHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_RedFaction_PlayersConfig)</p>
+    <pre><code>[MultiplayerSettings]
+MultiplayerTracker=@Master</code></pre>
+    <p>@((MarkupString)SiteStrings.Guide_RedFaction_PlayersNote)</p>
+
+    <h2>@SiteStrings.Guide_RedFaction_ServersHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_RedFaction_ServersConfig)</p>
+    <pre><code>AlpineFactionLauncher.exe -ads myserver.toml -trackerip @Master</code></pre>
+    <p>@((MarkupString)SiteStrings.Guide_RedFaction_ServersNote)</p>
+</GuideArticle>
