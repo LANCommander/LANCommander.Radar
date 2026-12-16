@@ -1,0 +1,302 @@
+/* The <radar-patcher> tool (js/patcher.js). Only the --lc-* theme tokens, so it follows the theme. */
+
+radar-patcher {
+    display: block;
+    color: var(--lc-text-color, #e6e6e6);
+}
+
+.patcher {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.patcher code,
+.patcher pre {
+    font-family: var(--lc-font-mono, ui-monospace, monospace);
+    font-size: 12px;
+}
+
+.patcher-privacy {
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--lc-border-color, #303030);
+    border-inline-start: 3px solid var(--lc-accent-text-color, #4096ff);
+    border-radius: 6px;
+    background: var(--lc-canvas, #1f1f1f);
+}
+
+.patcher-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--lc-border-color, #303030);
+    border-radius: 8px;
+    background: var(--lc-canvas, #1f1f1f);
+}
+
+.patcher-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.patcher-label {
+    font-weight: 600;
+}
+
+.patcher-domain {
+    min-width: 240px;
+    padding: 6px 10px;
+    border: 1px solid var(--lc-border-color, #424242);
+    border-radius: 6px;
+    background: var(--lc-body-background, #141414);
+    color: inherit;
+    font-family: var(--lc-font-mono, ui-monospace, monospace);
+}
+
+.patcher-domain:focus-visible,
+.patcher-drop:focus-visible,
+.patcher-button:focus-visible {
+    outline: 2px solid var(--lc-accent-text-color, #4096ff);
+    outline-offset: 1px;
+}
+
+.patcher-rules {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.patcher-rule {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.patcher-rule-name {
+    min-width: 90px;
+}
+
+.patcher-arrow,
+.patcher-note,
+.patcher-muted,
+.patcher-drop-hint {
+    color: var(--lc-text-disabled-color, #8c8c8c);
+}
+
+.patcher-note {
+    font-size: 12px;
+}
+
+.patcher-tag {
+    padding: 0 6px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-size: 11px;
+}
+
+.patcher-ok {
+    color: #73d13d;
+}
+
+.patcher-bad {
+    color: #ff7875;
+}
+
+.patcher-drop {
+    padding: 36px 16px;
+    border: 2px dashed var(--lc-border-color, #424242);
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.patcher-drop:hover,
+.patcher-drop-active {
+    border-color: var(--lc-accent-text-color, #4096ff);
+    background: var(--lc-canvas, #1f1f1f);
+}
+
+.patcher-drop-title {
+    margin-bottom: 4px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.patcher-picker {
+    display: none;
+}
+
+.patcher-files {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.patcher-file {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--lc-border-color, #303030);
+    border-radius: 8px;
+    background: var(--lc-canvas, #1f1f1f);
+}
+
+.patcher-file-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.patcher-file-name {
+    font-size: 15px;
+    font-weight: 600;
+    word-break: break-all;
+}
+
+.patcher-warnings {
+    margin: 0;
+    padding: 8px 12px 8px 28px;
+    border: 1px solid #d48806;
+    border-radius: 6px;
+    color: #ffc53d;
+}
+
+.patcher-empty {
+    margin: 0;
+}
+
+.patcher-empty a,
+.patcher a {
+    color: var(--lc-accent-text-color, #4096ff);
+}
+
+.patcher-hashes {
+    border-collapse: collapse;
+}
+
+.patcher-hashes caption {
+    text-align: start;
+    font-weight: 600;
+    padding-bottom: 4px;
+}
+
+.patcher-hashes th {
+    padding: 2px 16px 2px 0;
+    text-align: start;
+    font-weight: normal;
+    color: var(--lc-text-disabled-color, #8c8c8c);
+}
+
+.patcher-hashes code {
+    word-break: break-all;
+}
+
+.patcher-table-wrap {
+    overflow-x: auto;
+}
+
+.patcher-matches {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.patcher-matches th,
+.patcher-matches td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--lc-border-subtle-color, #262626);
+    text-align: start;
+    vertical-align: top;
+}
+
+.patcher-matches th {
+    color: var(--lc-text-disabled-color, #8c8c8c);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.patcher-strings code {
+    word-break: break-all;
+}
+
+.patcher-old {
+    color: var(--lc-text-disabled-color, #8c8c8c);
+    text-decoration: line-through;
+}
+
+.patcher-new {
+    color: #73d13d;
+}
+
+.patcher-row-refused .patcher-new {
+    color: var(--lc-text-disabled-color, #8c8c8c);
+}
+
+.patcher-status {
+    font-size: 12px;
+    color: var(--lc-text-disabled-color, #8c8c8c);
+}
+
+.patcher-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.patcher-button {
+    padding: 6px 14px;
+    border: 1px solid var(--lc-border-color, #424242);
+    border-radius: 6px;
+    background: var(--lc-body-background, #141414);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.patcher-button:hover:not(:disabled) {
+    border-color: var(--lc-accent-text-color, #4096ff);
+}
+
+.patcher-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.patcher-button-primary {
+    border-color: var(--lc-accent-text-color, #4096ff);
+    background: var(--lc-accent-text-color, #4096ff);
+    color: #fff;
+}
+
+.patcher-button-text {
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.patcher-log summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.patcher-log pre {
+    max-height: 360px;
+    overflow: auto;
+    margin: 8px 0;
+    padding: 10px;
+    border: 1px solid var(--lc-border-subtle-color, #262626);
+    border-radius: 6px;
+    background: var(--lc-body-background, #141414);
+    white-space: pre-wrap;
+    word-break: break-all;
+}

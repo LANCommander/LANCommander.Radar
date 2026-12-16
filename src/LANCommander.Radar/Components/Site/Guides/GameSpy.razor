@@ -1,0 +1,51 @@
+@page "/guides/gamespy"
+@inherits GuideBase
+@using System.Net
+
+<GuideArticle Slug="gamespy">
+    <p>@((MarkupString)SiteStrings.Guide_GameSpy_Intro)</p>
+
+    <h2>@SiteStrings.Guide_GameSpy_PatchHeading</h2>
+    <ol>
+        <li>@((MarkupString)SiteStrings.Guide_GameSpy_PatchStep1)</li>
+        <li>@((MarkupString)SiteStrings.Guide_GameSpy_PatchStep2)</li>
+        <li>@SiteStrings.Guide_GameSpy_PatchStep3</li>
+    </ol>
+    <p>
+        @((MarkupString)string.Format(SiteStrings.Guide_GameSpy_Replaced, WebUtility.HtmlEncode(Domain)))
+        @if (HasDomain)
+        {
+            <span>@((MarkupString)string.Format(SiteStrings.Guide_GameSpy_DomainPointsHere, WebUtility.HtmlEncode(Domain)))</span>
+        }
+        else
+        {
+            <span>@((MarkupString)string.Format(SiteStrings.Guide_GameSpy_DomainNeedsWildcard, WebUtility.HtmlEncode(Domain)))</span>
+        }
+    </p>
+    <p>@((MarkupString)SiteStrings.Guide_GameSpy_OpenSpy)</p>
+
+    <h2>@SiteStrings.Guide_GameSpy_LookupsHeading</h2>
+    <table>
+        <thead><tr><th>@SiteStrings.Guide_GameSpy_TableHostname</th><th>@SiteStrings.Guide_GameSpy_TablePort</th><th>@SiteStrings.Guide_GameSpy_TableFor</th></tr></thead>
+        <tbody>
+            <tr><td><code>&lt;game&gt;.master.gamespy.com</code>, <code>master.gamespy.com</code></td><td>udp 27900, tcp 28900</td><td>@SiteStrings.Guide_GameSpy_RowMaster</td></tr>
+            <tr><td><code>&lt;game&gt;.ms&lt;N&gt;.gamespy.com</code></td><td>tcp 28910</td><td>@SiteStrings.Guide_GameSpy_RowServerBrowsing</td></tr>
+            <tr><td><code>&lt;game&gt;.available.gamespy.com</code></td><td>udp 27900</td><td>@SiteStrings.Guide_GameSpy_RowAvailable</td></tr>
+            <tr><td>@((MarkupString)SiteStrings.Guide_GameSpy_RowNatNegHosts)</td><td>udp 27901</td><td>@SiteStrings.Guide_GameSpy_RowNatNeg</td></tr>
+            <tr><td><code>peerchat.gamespy.com</code></td><td>tcp 6667</td><td>@SiteStrings.Guide_GameSpy_RowPeerchat</td></tr>
+            <tr><td><code>gpcm.gamespy.com</code>, <code>gpsp.gamespy.com</code></td><td>tcp 29900, 29901</td><td>@SiteStrings.Guide_GameSpy_RowAccounts</td></tr>
+            <tr><td><code>&lt;game&gt;.gamestats.gamespy.com</code></td><td>tcp 29920</td><td>@SiteStrings.Guide_GameSpy_RowGamestats</td></tr>
+        </tbody>
+    </table>
+    <p>@SiteStrings.Guide_GameSpy_LookupsNote</p>
+
+    <h2>@SiteStrings.Guide_GameSpy_NotWorkingHeading</h2>
+    <ul>
+        <li>@((MarkupString)SiteStrings.Guide_GameSpy_CopyProtection)</li>
+        <li>@((MarkupString)SiteStrings.Guide_GameSpy_NothingFound)</li>
+        <li>@((MarkupString)SiteStrings.Guide_GameSpy_Logins)</li>
+    </ul>
+
+    <h2>@SiteStrings.Guide_GameSpy_TriedHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_GameSpy_Tried)</p>
+</GuideArticle>

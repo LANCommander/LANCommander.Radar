@@ -25,11 +25,14 @@ internal static class ServerMirrors
     /// One group per server, in no particular order. The primary is picked the same way every time
     /// (closest source first, then the lowest address), so a row keeps its key between refreshes.
     /// </summary>
-    public static IReadOnlyList<Group> Collapse(IEnumerable<GameServerRecord> records)
+    /// <param name="layoutFor">How to read each listing's details; the default layout when null.</param>
+    public static IReadOnlyList<Group> Collapse(IEnumerable<GameServerRecord> records, Func<GameServerRecord, QueryLayout>? layoutFor = null)
     {
+        layoutFor ??= _ => QueryLayout.Default;
+
         var groups = new List<Group>();
 
-        foreach (var bucket in records.GroupBy(Identity))
+        foreach (var bucket in records.GroupBy(r => Identity(r, layoutFor(r))))
         {
             if (bucket.Key is null)
             {
@@ -38,7 +41,7 @@ internal static class ServerMirrors
             }
 
             var candidates = bucket
-                .Select(r => new Candidate(r, r.EndPoint.Address.ToString(), Format.PlayerList(r.Properties).Select(p => p.Name).ToHashSet(StringComparer.Ordinal)))
+                .Select(r => new Candidate(r, r.EndPoint.Address.ToString(), Format.PlayerList(r.Properties, layoutFor(r)).Select(p => p.Name).ToHashSet(StringComparer.Ordinal)))
                 .ToList();
 
             groups.AddRange(Cluster(candidates).Select(ToGroup));
@@ -100,15 +103,15 @@ internal static class ServerMirrors
         a.Players.SetEquals(b.Players) && (a.Players.Count > 0 || a.Host == b.Host);
 
     /// <summary>What every address of one server reports alike, or null when the listing hasn't said enough to compare.</summary>
-    internal static string? Identity(GameServerRecord record)
+    internal static string? Identity(GameServerRecord record, QueryLayout? layout = null)
     {
         var properties = record.Properties;
 
-        if (Format.Hostname(properties) is not { Length: > 0 } hostname)
+        if (Format.Hostname(properties, layout) is not { Length: > 0 } hostname)
             return null;
 
-        var max = Format.Players(properties) is { } count && count.IndexOf('/') is var slash and >= 0 ? count[(slash + 1)..] : "";
+        var max = Format.Players(properties, layout) is { } count && count.IndexOf('/') is var slash and >= 0 ? count[(slash + 1)..] : "";
 
-        return string.Join('\n', record.Protocol, record.Game, hostname, Format.Map(properties) ?? "", max);
+        return string.Join('\n', record.Protocol, record.Game, hostname, Format.Map(properties, layout) ?? "", max);
     }
 }

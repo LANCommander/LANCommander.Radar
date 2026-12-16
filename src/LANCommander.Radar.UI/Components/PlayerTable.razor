@@ -1,0 +1,51 @@
+@* A server's players, with any extra columns its game's query layout asks for *@
+@if (Players.Count == 0)
+{
+    @if (EmptyText is not null)
+    {
+        <Typography Secondary>@EmptyText</Typography>
+    }
+}
+else
+{
+    @* Keyed on the list, so new players or columns rebuild the grid rather than keep its first columns *@
+    <Table @key="_signature" TItem="PlayerRow" Items="Players" NoPaging Small Frameless Key="p => p.Index">
+        <Columns>
+            <BoundColumn Property="p => p.Name" Title="@string.Format(UIStrings.PlayerTable_Players, Format.PlayerCountText(Players))">
+                @context.Name
+                @if (context.Bot)
+                {
+                    <Tag Small Style="margin-left: 6px;">@UIStrings.PlayerTable_Bot</Tag>
+                }
+            </BoundColumn>
+            <BoundColumn Property="p => p.Score" Title="@UIStrings.PlayerTable_Score" AlignEnd Width="90px" />
+            @for (var i = 0; i < Columns.Count; i++)
+            {
+                var index = i;
+                <TemplateColumn Title="@Format.ColumnTitle(Columns[index])" Key="@($"extra-{index}")" Width="90px">
+                    @(index < context.Extra.Count ? context.Extra[index] : null)
+                </TemplateColumn>
+            }
+            <BoundColumn Property="p => p.Ping" Title="@UIStrings.PlayerTable_Ping" AlignEnd Width="80px" />
+            @if (Players.Any(p => p.Team is not null))
+            {
+                <BoundColumn Property="p => p.Team" Title="@UIStrings.PlayerTable_Team" Width="110px" />
+            }
+        </Columns>
+    </Table>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PlayerRow> Players { get; set; } = [];
+
+    /// <summary>The layout's extra columns, matching each player's <see cref="PlayerRow.Extra"/>.</summary>
+    [Parameter] public IReadOnlyList<QueryLayoutColumn> Columns { get; set; } = [];
+
+    /// <summary>Shown when there are no players; nothing at all when null.</summary>
+    [Parameter] public string? EmptyText { get; set; }
+
+    string _signature = "";
+
+    protected override void OnParametersSet() =>
+        _signature = string.Join('\n', Columns.Select(Format.ColumnTitle).Concat(Players.Select(p => $"{p.Index}:{p.Name}:{p.Score}:{p.Ping}:{p.Team}:{p.Bot}:{string.Join(',', p.Extra)}")));
+}

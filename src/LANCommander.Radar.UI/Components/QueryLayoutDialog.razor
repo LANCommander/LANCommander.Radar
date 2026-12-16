@@ -1,0 +1,380 @@
+@inherits Dialog<QueryLayoutEditorOptions, QueryLayout>
+
+@* Which query keys hold a game's name, map, players and teams, plus custom fields.
+   Beside the form: every key the game's servers report, to pick from. Works on a copy; the caller saves the result *@
+<Row Gap="Gap.Large" VerticalGap="Gap.Medium">
+    <Column Xs="24" Lg="13">
+        <Flex Vertical Gap="Gap.Medium">
+            <Typography Secondary>
+                @FormatWith(UIStrings.QueryLayout_Intro, Code("playername"), Code("playername_0"), Code("playername_1"))
+            </Typography>
+
+            <Form Model="_model">
+                <Divider>@UIStrings.QueryLayout_Section_Server</Divider>
+                <Row Gap="Gap.Medium">
+                    <Column Xs="24" Md="12">
+                        <FormItem Label="@UIStrings.QueryLayout_ServerName" Help="@UIStrings.QueryLayout_ServerName_Help">
+                            <AutoComplete @bind-Value="_model.Hostname" Options="_serverKeys" Placeholder="hostname" />
+                        </FormItem>
+                    </Column>
+                    <Column Xs="24" Md="12">
+                        <FormItem Label="@UIStrings.QueryLayout_Map" Help="@UIStrings.QueryLayout_Map_Help">
+                            <AutoComplete @bind-Value="_model.Map" Options="_serverKeys" Placeholder="mapname" />
+                        </FormItem>
+                    </Column>
+                    <Column Xs="24" Md="12">
+                        <FormItem Label="@UIStrings.QueryLayout_PlayerCount" Help="@UIStrings.QueryLayout_PlayerCount_Help">
+                            <AutoComplete @bind-Value="_model.NumPlayers" Options="_serverKeys" Placeholder="numplayers" />
+                        </FormItem>
+                    </Column>
+                    <Column Xs="24" Md="12">
+                        <FormItem Label="@UIStrings.QueryLayout_PlayerLimit" Help="@UIStrings.QueryLayout_PlayerLimit_Help">
+                            <AutoComplete @bind-Value="_model.MaxPlayers" Options="_serverKeys" Placeholder="maxplayers" />
+                        </FormItem>
+                    </Column>
+                </Row>
+
+                <FormItem Label="@UIStrings.QueryLayout_ServerFields" Help="@UIStrings.QueryLayout_ServerFields_Help">
+                    <Flex Vertical Gap="Gap.Small">
+                        @foreach (var field in _model.ServerFields)
+                        {
+                            <Flex Gap="Gap.Small" Align="Align.Center">
+                                <TextInput @bind-Value="field.Title" Placeholder="@UIStrings.QueryLayout_FieldLabel_Placeholder" Immediate Style="width: 140px" />
+                                <div style="flex: 1"><AutoComplete @bind-Value="field.Key" Options="_serverKeys" Placeholder="@UIStrings.QueryLayout_ServerFieldKey_Placeholder" /></div>
+                                <Button Text Small Icon="IconType.Trash" OnClick="() => _model.ServerFields.Remove(field)" aria-label="@UIStrings.QueryLayout_RemoveField" />
+                            </Flex>
+                        }
+                        <div>
+                            <Button Small Icon="IconType.Plus" OnClick="() => _model.ServerFields.Add(new QueryLayoutColumn())">@UIStrings.QueryLayout_AddServerField</Button>
+                        </div>
+                    </Flex>
+                </FormItem>
+
+                <Divider>@UIStrings.QueryLayout_Section_Players</Divider>
+                <Row Gap="Gap.Medium">
+                    <Column Xs="24" Md="12">
+                        <FormItem Label="@UIStrings.QueryLayout_PlayerName" Help="@UIStrings.QueryLayout_PlayerName_Help">
+                            <AutoComplete @bind-Value="_model.PlayerName" Options="_playerKeys" Placeholder="player" />
+                        </FormItem>
+                    </Column>
+                    <Column Xs="24" Md="12">
+                        <FormItem Label="@UIStrings.QueryLayout_PlayerScore" Help="@UIStrings.QueryLayout_PlayerScore_Help">
+                            <AutoComplete @bind-Value="_model.PlayerScore" Options="_playerKeys" Placeholder="frags" />
+                        </FormItem>
+                    </Column>
+                    <Column Xs="24" Md="12">
+                        <FormItem Label="@UIStrings.QueryLayout_PlayerPing" Help="@UIStrings.QueryLayout_PlayerPing_Help">
+                            <AutoComplete @bind-Value="_model.PlayerPing" Options="_playerKeys" Placeholder="ping" />
+                        </FormItem>
+                    </Column>
+                    <Column Xs="24" Md="12">
+                        <FormItem Label="@UIStrings.QueryLayout_PlayerTeam" Help="@UIStrings.QueryLayout_PlayerTeam_Help">
+                            <AutoComplete @bind-Value="_model.PlayerTeam" Options="_playerKeys" Placeholder="team" />
+                        </FormItem>
+                    </Column>
+                </Row>
+
+                <FormItem Label="@UIStrings.QueryLayout_PlayerFields" Help="@UIStrings.QueryLayout_PlayerFields_Help">
+                    <Flex Vertical Gap="Gap.Small">
+                        @foreach (var column in _model.PlayerColumns)
+                        {
+                            <Flex Gap="Gap.Small" Align="Align.Center">
+                                <TextInput @bind-Value="column.Title" Placeholder="@UIStrings.QueryLayout_ColumnHeader_Placeholder" Immediate Style="width: 140px" />
+                                <div style="flex: 1"><AutoComplete @bind-Value="column.Key" Options="_playerKeys" Placeholder="@UIStrings.QueryLayout_PlayerFieldKey_Placeholder" /></div>
+                                <Button Text Small Icon="IconType.Trash" OnClick="() => _model.PlayerColumns.Remove(column)" aria-label="@UIStrings.QueryLayout_RemoveField" />
+                            </Flex>
+                        }
+                        <div>
+                            <Button Small Icon="IconType.Plus" OnClick="() => _model.PlayerColumns.Add(new QueryLayoutColumn())">@UIStrings.QueryLayout_AddPlayerField</Button>
+                        </div>
+                    </Flex>
+                </FormItem>
+
+                <FormItem Label="@UIStrings.QueryLayout_Bots" Help="@UIStrings.QueryLayout_Bots_Help">
+                    <Flex Vertical Gap="Gap.Small">
+                        @foreach (var rule in _model.BotRules)
+                        {
+                            <Flex Gap="Gap.Small" Align="Align.Center">
+                                <div style="width: 100px; flex-shrink: 0;"><Select TValue="BotRuleField" Items="FieldItems" @bind-Value="rule.Field" Small /></div>
+                                @if (rule.Field == BotRuleField.Key)
+                                {
+                                    <div style="width: 120px; flex-shrink: 0;"><AutoComplete @bind-Value="rule.Key" Options="_playerKeys" Placeholder="@UIStrings.QueryLayout_BotKey_Placeholder" /></div>
+                                }
+                                <div style="width: 125px; flex-shrink: 0;"><Select TValue="BotRuleMatch" Items="MatchItems" @bind-Value="rule.Match" Small /></div>
+                                @if (rule.Match != BotRuleMatch.Present)
+                                {
+                                    <div style="flex: 1; min-width: 60px; overflow: hidden;">
+                                        <TextInput @bind-Value="rule.Value" Placeholder="@(rule.Match == BotRuleMatch.Regex ? UIStrings.QueryLayout_BotRegex_Placeholder : UIStrings.QueryLayout_BotValue_Placeholder)" Immediate Small />
+                                    </div>
+                                }
+                                <Button Text Small Icon="IconType.Trash" OnClick="() => _model.BotRules.Remove(rule)" aria-label="@UIStrings.QueryLayout_RemoveRule" />
+                            </Flex>
+                            @if (rule.PatternError is { } error)
+                            {
+                                <Typography Danger Small>@string.Format(UIStrings.QueryLayout_InvalidRegex, error)</Typography>
+                            }
+                        }
+                        <Flex Gap="Gap.Small" Wrap>
+                            <Button Small Icon="IconType.Plus" OnClick="() => _model.BotRules.Add(new BotRule { Field = BotRuleField.Name, Match = BotRuleMatch.Regex })">@UIStrings.QueryLayout_AddRule</Button>
+                            @if (!_model.BotRules.Any(r => r.Field == BotRuleField.Ping))
+                            {
+                                <Button Small Text OnClick="AddZeroPingRule">@UIStrings.QueryLayout_AddZeroPingRule</Button>
+                            }
+                        </Flex>
+                    </Flex>
+                </FormItem>
+
+                <Divider>@UIStrings.QueryLayout_Section_Teams</Divider>
+                <Row Gap="Gap.Medium">
+                    <Column Xs="24" Md="8">
+                        <FormItem Label="@UIStrings.QueryLayout_TeamName" Help="@UIStrings.QueryLayout_TeamName_Help">
+                            <AutoComplete @bind-Value="_model.TeamName" Options="_playerKeys" Placeholder="teamname" />
+                        </FormItem>
+                    </Column>
+                    <Column Xs="24" Md="8">
+                        <FormItem Label="@UIStrings.QueryLayout_TeamScore" Help="@UIStrings.QueryLayout_TeamScore_Help">
+                            <AutoComplete @bind-Value="_model.TeamScore" Options="_playerKeys" Placeholder="teamscore" />
+                        </FormItem>
+                    </Column>
+                    <Column Xs="24" Md="8">
+                        <FormItem Label="@UIStrings.QueryLayout_TeamNumberBase" Help="@UIStrings.QueryLayout_TeamNumberBase_Help">
+                            <NumberInput TValue="int" @bind-Value="_model.TeamNumberBase" Min="-1" Max="10" Immediate />
+                        </FormItem>
+                    </Column>
+                </Row>
+            </Form>
+
+            @if (Options.BuiltIn is not null || !_model.IsEmpty)
+            {
+                <Flex Gap="Gap.Small">
+                    @if (Options.BuiltIn is { } builtIn)
+                    {
+                        <Button Small OnClick="() => _model = Copy(builtIn)">@UIStrings.QueryLayout_UseBuiltIn</Button>
+                    }
+                    @if (!_model.IsEmpty)
+                    {
+                        <Button Small OnClick="() => _model = Copy(new QueryLayout())">@UIStrings.QueryLayout_Clear</Button>
+                    }
+                </Flex>
+            }
+
+        </Flex>
+    </Column>
+
+    <Column Xs="24" Lg="11">
+        <Flex Vertical Gap="Gap.Small">
+            <Typography Strong>@string.Format(UIStrings.QueryLayout_KeysReported, Options.Keys.Count)</Typography>
+            <Typography Secondary Small>@KeysSourceText</Typography>
+            @if (Options.Keys.Count > 0)
+            {
+                <TextInput @bind-Value="_keyFilter" Placeholder="@UIStrings.QueryLayout_KeyFilter_Placeholder" Immediate Small Icon="IconType.MagnifyingGlass" />
+                <div style="max-height: 70vh; overflow-y: auto; border: 1px solid var(--lc-border-subtle-color); border-radius: 6px;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed;">
+                        <thead>
+                            <tr style="position: sticky; top: 0; z-index: 1; background: var(--lc-canvas); text-align: left;">
+                                <th style="padding: 6px 8px; width: 55%;">@UIStrings.QueryLayout_Column_Key</th>
+                                <th style="padding: 6px 8px;">@UIStrings.QueryLayout_Column_Examples</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var key in FilteredKeys)
+                            {
+                                var uses = UsesOf(key).ToList();
+                                <tr style="border-top: 1px solid var(--lc-border-subtle-color); vertical-align: top;">
+                                    <td style="padding: 5px 8px; overflow-wrap: anywhere;">
+                                        <Typography Code>@(key.PerPlayer ? $"{key.Key}_N" : key.Key)</Typography>
+                                        <div style="color: var(--lc-text-disabled-color);">
+                                            @(key.PerPlayer ? string.Format(UIStrings.QueryLayout_KeyScope_PerPlayer, key.MaxEntries) : UIStrings.QueryLayout_KeyScope_Server)@(Options.SampledServers > 1 ? $" · {key.Servers}/{Options.SampledServers}" : "")
+                                        </div>
+                                        @if (uses.Any())
+                                        {
+                                            <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px;">
+                                                @foreach (var use in uses)
+                                                {
+                                                    <Tag Small Info>@use</Tag>
+                                                }
+                                            </div>
+                                        }
+                                    </td>
+                                    <td style="padding: 5px 8px;" title="@string.Join("\n", key.Examples)">
+                                        <div style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;">@string.Join(" · ", key.Examples)</div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </Flex>
+    </Column>
+</Row>
+
+@if (Options.Sample is { } sample)
+{
+    <Divider>@UIStrings.QueryLayout_Section_Preview</Divider>
+    <Typography Secondary>
+        @(Format.Hostname(sample, _model) ?? UIStrings.QueryLayout_Preview_NoName) · @(Format.Map(sample, _model) ?? UIStrings.QueryLayout_Preview_NoMap) · @(Format.Players(sample, _model) ?? UIStrings.QueryLayout_Preview_NoPlayerCount)
+        @if (Format.Teams(sample, _model) is { } teams)
+        {
+            <span> · @teams</span>
+        }
+    </Typography>
+    @foreach (var (title, value) in Format.ServerFields(sample, _model))
+    {
+        <Typography Secondary Small>@title: @value</Typography>
+    }
+    <PlayerTable Players="Format.PlayerList(sample, _model)" Columns="Format.PlayerColumns(_model)" EmptyText="@UIStrings.QueryLayout_Preview_NoPlayers" />
+}
+
+@code {
+    QueryLayout _model = new();
+    string? _keyFilter;
+
+    /// <summary>
+    /// A translated format string with components in place of its {0}, {1}... placeholders, so a
+    /// sentence with inline code stays one string to translate.
+    /// </summary>
+    static RenderFragment FormatWith(string format, params RenderFragment[] args) => builder =>
+    {
+        var parts = System.Text.RegularExpressions.Regex.Split(format, @"\{(\d+)\}");
+
+        // Split with a capture group alternates text and placeholder indexes.
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (i % 2 == 0)
+                builder.AddContent(i, parts[i]);
+            else if (int.TryParse(parts[i], out var index) && index < args.Length)
+                builder.AddContent(i, args[index]);
+        }
+    };
+
+    static RenderFragment Code(string text) => @<Typography Code>@text</Typography>;
+
+    void AddZeroPingRule() => _model.BotRules.Add(new BotRule { Field = BotRuleField.Ping, Match = BotRuleMatch.Equals, Value = "0" });
+
+    // Per instance, not static: the labels are in the circuit's culture.
+    readonly IReadOnlyList<SelectItem<BotRuleField>> FieldItems =
+    [
+        new(BotRuleField.Name, UIStrings.QueryLayout_BotField_Name, false, null!, default, null!),
+        new(BotRuleField.Ping, UIStrings.QueryLayout_BotField_Ping, false, null!, default, null!),
+        new(BotRuleField.Score, UIStrings.QueryLayout_BotField_Score, false, null!, default, null!),
+        new(BotRuleField.Team, UIStrings.QueryLayout_BotField_Team, false, null!, default, null!),
+        new(BotRuleField.Key, UIStrings.QueryLayout_BotField_Key, false, null!, default, null!),
+    ];
+
+    readonly IReadOnlyList<SelectItem<BotRuleMatch>> MatchItems =
+    [
+        new(BotRuleMatch.Equals, UIStrings.QueryLayout_BotMatch_Equals, false, null!, default, null!),
+        new(BotRuleMatch.Regex, UIStrings.QueryLayout_BotMatch_Regex, false, null!, default, null!),
+        new(BotRuleMatch.Present, UIStrings.QueryLayout_BotMatch_Present, false, null!, default, null!),
+    ];
+    IEnumerable<string> _serverKeys = [];
+    IEnumerable<string> _playerKeys = [];
+
+    protected override void OnInitialized()
+    {
+        _model = Options.Layout.Clone();
+        _serverKeys = Options.Keys.Where(k => !k.PerPlayer).Select(k => k.Key).ToList();
+        _playerKeys = Options.Keys.Where(k => k.PerPlayer).Select(k => k.Key).ToList();
+    }
+
+    string KeysSourceText => Options.SampledServers switch
+    {
+        0 => UIStrings.QueryLayout_KeysSource_None,
+        1 => UIStrings.QueryLayout_KeysSource_One,
+        _ => string.Format(UIStrings.QueryLayout_KeysSource_Other, Options.SampledServers),
+    };
+
+    IEnumerable<QueryKeyInfo> FilteredKeys => string.IsNullOrWhiteSpace(_keyFilter)
+        ? Options.Keys
+        : Options.Keys.Where(k =>
+            k.Key.Contains(_keyFilter.Trim(), StringComparison.OrdinalIgnoreCase) ||
+            k.Examples.Any(e => e.Contains(_keyFilter.Trim(), StringComparison.OrdinalIgnoreCase)));
+
+    /// <summary>What the layout being edited reads this key for, including the defaults it falls back to.</summary>
+    IEnumerable<string> UsesOf(QueryKeyInfo key)
+    {
+        bool Is(string? configured, params string[] defaults) =>
+            string.IsNullOrWhiteSpace(configured)
+                ? defaults.Contains(key.Key, StringComparer.OrdinalIgnoreCase)
+                : string.Equals(configured.Trim(), key.Key, StringComparison.OrdinalIgnoreCase);
+
+        if (!key.PerPlayer)
+        {
+            if (Is(_model.Hostname, "hostname", "sv_hostname")) yield return UIStrings.QueryLayout_Use_Name;
+            if (Is(_model.Map, "mapname", "map")) yield return UIStrings.QueryLayout_Use_Map;
+            if (Is(_model.NumPlayers, "numplayers", "clients")) yield return UIStrings.QueryLayout_Use_Players;
+            if (Is(_model.MaxPlayers, "maxplayers", "sv_maxclients", "maxclients")) yield return UIStrings.QueryLayout_Use_Limit;
+
+            foreach (var field in _model.ServerFields.Where(f => string.Equals(f.Key?.Trim(), key.Key, StringComparison.OrdinalIgnoreCase)))
+                yield return Format.ColumnTitle(field);
+
+            yield break;
+        }
+
+        if (Is(_model.PlayerName, "player", "playername")) yield return UIStrings.QueryLayout_Use_Player;
+        if (Is(_model.PlayerScore, "frags", "score")) yield return UIStrings.QueryLayout_Use_Score;
+        if (Is(_model.PlayerPing, "ping")) yield return UIStrings.QueryLayout_Use_Ping;
+        if (Is(_model.PlayerTeam, "team")) yield return UIStrings.QueryLayout_Use_Team;
+        if (Is(_model.TeamName, "teamname")) yield return UIStrings.QueryLayout_Use_TeamName;
+        if (Is(_model.TeamScore, "teamscore")) yield return UIStrings.QueryLayout_Use_TeamScore;
+
+        foreach (var column in _model.PlayerColumns.Where(c => string.Equals(c.Key?.Trim(), key.Key, StringComparison.OrdinalIgnoreCase)))
+            yield return Format.ColumnTitle(column);
+
+        var botKeys = _model.BotRules.Any(r => r.IsComplete) ? _model.BotRules.Where(r => r.IsComplete) : Format.DefaultBotRules;
+
+        if (botKeys.Any(r => r.Field == BotRuleField.Key && string.Equals(r.Key?.Trim(), key.Key, StringComparison.OrdinalIgnoreCase)))
+            yield return UIStrings.QueryLayout_Use_Bot;
+    }
+
+    /// <summary>A copy for this game: the built-in layout may come from another instance.</summary>
+    QueryLayout Copy(QueryLayout source)
+    {
+        var copy = source.Clone();
+        copy.Protocol = Options.Layout.Protocol;
+        copy.Game = Options.Layout.Game;
+        return copy;
+    }
+
+    static string? Clean(string? key) => string.IsNullOrWhiteSpace(key) ? null : key.Trim();
+
+    static List<QueryLayoutColumn> Clean(IEnumerable<QueryLayoutColumn> fields) => fields
+        .Where(c => !string.IsNullOrWhiteSpace(c.Key))
+        .Select(c => new QueryLayoutColumn { Title = Clean(c.Title), Key = c.Key.Trim() })
+        .ToList();
+
+    protected override Task<bool> OnOkAsync()
+    {
+        _model.Hostname = Clean(_model.Hostname);
+        _model.Map = Clean(_model.Map);
+        _model.NumPlayers = Clean(_model.NumPlayers);
+        _model.MaxPlayers = Clean(_model.MaxPlayers);
+        _model.PlayerName = Clean(_model.PlayerName);
+        _model.PlayerScore = Clean(_model.PlayerScore);
+        _model.PlayerPing = Clean(_model.PlayerPing);
+        _model.PlayerTeam = Clean(_model.PlayerTeam);
+        _model.TeamName = Clean(_model.TeamName);
+        _model.TeamScore = Clean(_model.TeamScore);
+        _model.PlayerColumns = Clean(_model.PlayerColumns);
+        _model.ServerFields = Clean(_model.ServerFields);
+
+        // An invalid pattern keeps the dialog open; its error shows under the rule.
+        if (_model.BotRules.Any(r => r.PatternError is not null))
+            return Task.FromResult(false);
+
+        _model.BotRules = _model.BotRules
+            .Where(r => r.IsComplete)
+            .Select(r => new BotRule
+            {
+                Field = r.Field,
+                Key = r.Field == BotRuleField.Key ? r.Key!.Trim() : null,
+                Match = r.Match,
+                Value = r.Match == BotRuleMatch.Present ? null : r.Value,
+            })
+            .ToList();
+
+        Result = _model;
+        return Task.FromResult(true);
+    }
+}

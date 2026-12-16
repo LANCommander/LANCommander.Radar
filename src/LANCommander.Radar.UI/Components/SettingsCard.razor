@@ -11,14 +11,14 @@
     <Extra>
         @if (_customized)
         {
-            <Tooltip Title="Differs from the built-in default">
-                <Tag Small Info>Customized</Tag>
+            <Tooltip Title="@UIStrings.Settings_Card_Customized_Tooltip">
+                <Tag Small Info>@UIStrings.Settings_Card_Customized</Tag>
             </Tooltip>
         }
         @if (RequiresRestart)
         {
-            <Tooltip Title="Changes here apply after Radar restarts">
-                <Tag Small>Restart to apply</Tag>
+            <Tooltip Title="@UIStrings.Settings_Card_RestartToApply_Tooltip">
+                <Tag Small>@UIStrings.Settings_Card_RestartToApply</Tag>
             </Tooltip>
         }
     </Extra>
@@ -29,9 +29,9 @@
             <Flex Gap="Gap.Small" Justify="Justify.End">
                 @if (_customized)
                 {
-                    <Button Text OnClick="ResetAsync">Reset to defaults</Button>
+                    <Button Text OnClick="ResetAsync">@UIStrings.Settings_Card_ResetToDefaults</Button>
                 }
-                <Button Primary Submit>Save</Button>
+                <Button Primary Submit>@UIStrings.Settings_Card_Save</Button>
             </Flex>
         </Form>
     </ChildContent>
@@ -80,7 +80,7 @@
     {
         if (Validate?.Invoke(_model) is { } error)
         {
-            Notifications.Error("Not saved", error);
+            Notifications.Error(UIStrings.Settings_Card_NotSaved, error);
             return;
         }
 
@@ -94,12 +94,12 @@
             Radar.Save(Section, _model, restart, Properties);
             Load();
 
-            Notifications.Success($"{Title} saved", restart ? "Restart Radar for the changes to take effect." : null);
+            Notifications.Success(string.Format(UIStrings.Settings_Card_Saved, Title), restart ? UIStrings.Settings_Card_RestartNeeded : null);
             await OnSaved.InvokeAsync(_model);
         }
         catch (Exception ex)
         {
-            Notifications.Error(ex, $"Could not save {Title.ToLowerInvariant()}");
+            Notifications.Error(ex, string.Format(UIStrings.Settings_Card_SaveFailed, Title.ToLowerInvariant()));
         }
         finally
         {
@@ -109,7 +109,7 @@
 
     async Task ResetAsync()
     {
-        if (!await Alerts.ConfirmAsync($"Go back to the built-in defaults for {Title.ToLowerInvariant()}?", "Reset to defaults", "Reset", danger: true))
+        if (!await Alerts.ConfirmAsync(string.Format(UIStrings.Settings_Card_ResetConfirm_Text, Title.ToLowerInvariant()), UIStrings.Settings_Card_ResetConfirm_Title, UIStrings.Settings_Card_ResetConfirm_Ok, danger: true))
             return;
 
         try
@@ -124,12 +124,12 @@
                 Radar.Reset<TSettings>(Section, Properties, restart);
 
             Load();
-            Notifications.Success($"{Title} reset", restart ? "Restart Radar for the changes to take effect." : null);
+            Notifications.Success(string.Format(UIStrings.Settings_Card_ResetDone, Title), restart ? UIStrings.Settings_Card_RestartNeeded : null);
             await OnSaved.InvokeAsync(_model);
         }
         catch (Exception ex)
         {
-            Notifications.Error(ex, $"Could not reset {Title.ToLowerInvariant()}");
+            Notifications.Error(ex, string.Format(UIStrings.Settings_Card_ResetFailed, Title.ToLowerInvariant()));
         }
     }
 }

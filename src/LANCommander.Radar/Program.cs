@@ -7,6 +7,9 @@ using LANCommander.Radar.Hosting;
 using LANCommander.Radar.Protocols.Tribes;
 using LANCommander.Radar.Components;
 using LANCommander.Radar.UI;
+using System.Net;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
@@ -43,21 +46,73 @@ builder.Services.AddRadar(radar);
 var httpCacheSeconds = radar.Get<RadarOptions>(RadarOptions.SectionName).HttpCacheSeconds;
 const string PublicCache = "public";
 
+// The public site (landing page, server browser, patcher, guides): its pages are cached for
+// Radar:Site:CacheSeconds, and the browser reads a snapshot rebuilt at most that often.
+var site = builder.Configuration.GetSection(SiteOptions.SectionName).Get<SiteOptions>() ?? new SiteOptions();
+builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection(SiteOptions.SectionName));
+builder.Services.AddSingleton<PublicDirectory>();
+
+// Text and formats in the browser's language, where Radar has a translation (see SiteLocalization).
+builder.Services.AddSiteLocalization();
+
 builder.Services.AddOutputCache(o =>
 {
     if (httpCacheSeconds > 0)
         o.AddPolicy(PublicCache, b => b.Expire(TimeSpan.FromSeconds(httpCacheSeconds)).SetVaryByQuery("*"));
     else
         o.AddPolicy(PublicCache, b => b.NoCache());
+
+    if (site.CacheSeconds > 0)
+        o.AddPolicy(SitePolicies.Cache, b => b.Expire(TimeSpan.FromSeconds(site.CacheSeconds)).SetVaryByQuery("*")
+            // One copy per language the pages were rendered in.
+            .VaryByValue(_ => new("culture", System.Globalization.CultureInfo.CurrentUICulture.Name)));
+    else
+        o.AddPolicy(SitePolicies.Cache, b => b.NoCache());
+});
+
+// Public pages and /api/v1 are limited per client address (fixed one-minute windows). Loopback
+// isn't limited, so a reverse proxy without TrustForwardedHeaders doesn't get everyone blocked
+// as one address; behind one, turn TrustForwardedHeaders on.
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.OnRejected = (context, _) =>
+    {
+        context.HttpContext.Response.Headers.RetryAfter = "60";
+        return ValueTask.CompletedTask;
+    };
+    o.AddPolicy(SitePolicies.RateLimit, context =>
+    {
+        var address = context.Connection.RemoteIpAddress;
+
+        if (site.RequestsPerMinute <= 0 || address is null || IPAddress.IsLoopback(address))
+            return RateLimitPartition.GetNoLimiter("unlimited");
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            address.IsIPv4MappedToIPv6 ? address.MapToIPv4().ToString() : address.ToString(),
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = site.RequestsPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
+    });
 });
 
 // Admin interface. It needs the admin password, which gets generated into data/admin-password.txt
 // if none is configured. /api/v1, /federation/v1, /health and the game endpoints stay public.
 builder.Services.AddAdminAuth(builder.Configuration);
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
-builder.Services.AddRadarUI();
+// The admin views live under /admin, leaving the root to the public site.
+builder.Services.AddRadarUI(o => o.BasePath = "/admin");
 
 var app = builder.Build();
+
+if (site.TrustForwardedHeaders)
+{
+    var forwarded = new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto };
+    forwarded.KnownIPNetworks.Clear();
+    forwarded.KnownProxies.Clear();
+    app.UseForwardedHeaders(forwarded);
+}
+
+// Before anything renders text, and before the output cache, whose keys include the language.
+app.UseRequestLocalization();
 
 // Create (or load) the admin password at startup so its location is logged right away.
 _ = app.Services.GetRequiredService<AdminPassword>();
@@ -65,6 +120,8 @@ _ = app.Services.GetRequiredService<AdminPassword>();
 await app.Services.InitializeRadarAsync(app.Lifetime.ApplicationStopping);
 
 var publicEndpoints = app.MapRadarPublicEndpoints();
+
+publicEndpoints.RequireRateLimiting(SitePolicies.RateLimit);
 
 if (httpCacheSeconds > 0)
 {
@@ -83,10 +140,16 @@ app.MapRadarHealth();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.UseOutputCache();
+app.UseMiddleware<PublicPageCaching>();
 app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapAdminLogin();
+
+// The admin pages were at the root before the public site.
+foreach (var path in new[] { RadarLinks.GamesPath, RadarLinks.UpstreamsPath, RadarLinks.FederationPath, RadarLinks.SettingsPath })
+    app.MapGet("/" + path, () => Results.Redirect("/admin/" + path, permanent: false));
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode().RequireAuthorization();
 
 app.Run();

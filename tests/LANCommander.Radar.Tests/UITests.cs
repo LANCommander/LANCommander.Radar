@@ -290,3 +290,129 @@ public class ServerMirrorsTests
         Assert.Equal(2, groups.Count);
     }
 }
+
+public class QueryLayoutTests
+{
+    /// <summary>Part of what the MoonGamers Battlefield 1942 server answered on 2026-12-15.</summary>
+    private static readonly Dictionary<string, string> Bf1942 = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["hostname"] = "MoonGamers.com | Est. 2004",
+        ["mapname"] = "bocage",
+        ["numplayers"] = "2",
+        ["maxplayers"] = "64",
+        ["playername_0"] = "-[HELLO]- Blue shark",
+        ["score_0"] = "3",
+        ["kills_0"] = "4",
+        ["deaths_0"] = "1",
+        ["ping_0"] = "107",
+        ["team_0"] = "2",
+        ["keyhash_0"] = "a6dc9d463afeb9f0e8147d7fb7f0b330",
+        ["playername_1"] = "ilw",
+        ["score_1"] = "5",
+        ["kills_1"] = "6",
+        ["deaths_1"] = "0",
+        ["ping_1"] = "76",
+        ["team_1"] = "1",
+        ["teamname_0"] = "axis",
+        ["teamname_1"] = "allied",
+    };
+
+    private static QueryLayout BuiltInBf1942() =>
+        Core.Settings.RadarConfiguration.Bind<RadarOptions>(
+                Core.Settings.RadarConfiguration.FromConfiguration(Hosting.RadarDefaults.Load().GetSection(RadarOptions.SectionName)))!
+            .QueryLayoutFor("gamespy", "bfield1942");
+
+    [Fact]
+    public void DefaultLayout_ReadsBattlefieldPlayerNames()
+    {
+        var players = Format.PlayerList(Bf1942);
+
+        Assert.Equal(["ilw", "-[HELLO]- Blue shark"], players.Select(p => p.Name));
+        Assert.Equal("5", players[0].Score);
+        Assert.Equal("76", players[0].Ping);
+        Assert.Empty(players[0].Extra);
+    }
+
+    [Fact]
+    public void BuiltInBattlefieldLayout_NamesTeamsAndAddsColumns()
+    {
+        var layout = BuiltInBf1942();
+        var players = Format.PlayerList(Bf1942, layout);
+
+        Assert.Equal(["Kills", "Deaths"], Format.PlayerColumns(layout).Select(Format.ColumnTitle));
+        Assert.Equal("ilw", players[0].Name);
+        Assert.Equal("axis", players[0].Team);
+        Assert.Equal("allied", players[1].Team);
+        Assert.Equal(["6", "0"], players[0].Extra);
+    }
+
+    [Fact]
+    public void PlayerKeys_PreferTheFirstNamingInUse()
+    {
+        var properties = new Dictionary<string, string> { ["player_0"] = "a", ["playername_0"] = "b", ["frags_0"] = "1" };
+
+        Assert.Equal(["a"], Format.PlayerList(properties).Select(p => p.Name));
+    }
+
+    [Fact]
+    public void Layout_OverridesServerKeys()
+    {
+        var properties = new Dictionary<string, string> { ["hostname"] = "wrong", ["svname"] = "right", ["curmap"] = "dm1", ["np"] = "3", ["mp"] = "8" };
+        var layout = new QueryLayout { Hostname = "svname", Map = "curmap", NumPlayers = "np", MaxPlayers = "mp" };
+
+        Assert.Equal("right", Format.Hostname(properties, layout));
+        Assert.Equal("dm1", Format.Map(properties, layout));
+        Assert.Equal("3/8", Format.Players(properties, layout));
+        Assert.Equal(3, Format.PlayerCount(properties, layout));
+    }
+
+    [Fact]
+    public void Ordered_GroupsIndexedKeysNumerically()
+    {
+        var properties = new Dictionary<string, string> { ["name_10"] = "", ["b"] = "", ["name_9"] = "", ["a"] = "", ["kills_9"] = "" };
+
+        Assert.Equal(["a", "b", "kills_9", "name_9", "name_10"], Format.Ordered(properties).Select(p => p.Key));
+    }
+
+    [Fact]
+    public void IndexedKeyNames_CountsEachKey()
+    {
+        var names = Format.IndexedKeyNames(Bf1942);
+
+        Assert.Contains(("playername", 2), names);
+        Assert.Contains(("teamname", 2), names);
+    }
+
+    [Fact]
+    public void Escaped_ShowsControlAndHighBytes()
+    {
+        Assert.Equal("plain", Format.Escaped("plain"));
+        Assert.Equal("\\x1bred\\xe9", Format.Escaped("\x1bredé"));
+    }
+
+    [Fact]
+    public void SavedLayout_RoundTripsThroughSettings()
+    {
+        using var radar = Core.Settings.RadarConfiguration.Create(Hosting.RadarDefaults.Load(), new Core.Settings.InMemorySettingsStorage());
+        var options = radar.Get<RadarOptions>(RadarOptions.SectionName);
+        options.QueryLayouts.Add(new QueryLayout { Protocol = "gamespy", Game = "bfvietnam", PlayerName = "playername", TeamNumberBase = 1, PlayerColumns = [new QueryLayoutColumn { Title = "Kills", Key = "kills" }] });
+
+        Assert.True(radar.Save(RadarOptions.SectionName, options, properties: [nameof(RadarOptions.QueryLayouts)]));
+
+        var saved = radar.Get<RadarOptions>(RadarOptions.SectionName);
+        var layout = saved.QueryLayoutFor("GameSpy", "BFVietnam");
+
+        Assert.Equal("playername", layout.PlayerName);
+        Assert.Equal(1, layout.TeamNumberBase);
+        Assert.Equal("kills", Assert.Single(layout.PlayerColumns).Key);
+        // The built-in layout is still there: saving edits the list in effect.
+        Assert.Equal("playername", saved.QueryLayoutFor("gamespy", "bfield1942").PlayerName);
+    }
+
+    [Fact]
+    public void EmptyLayout_IsEmpty()
+    {
+        Assert.True(new QueryLayout { Protocol = "gamespy", Game = "x", PlayerColumns = [new QueryLayoutColumn { Title = "t" }] }.IsEmpty);
+        Assert.False(new QueryLayout { TeamNumberBase = 1 }.IsEmpty);
+    }
+}

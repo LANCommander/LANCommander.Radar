@@ -22,6 +22,13 @@ public sealed class RadarOptions
 
     public List<UpstreamDefinition> Upstreams { get; set; } = [];
 
+    /// <summary>Per-game fixes for reading query answers. Games without one use <see cref="QueryLayout.Default"/>.</summary>
+    public List<QueryLayout> QueryLayouts { get; set; } = [];
+
+    /// <summary>The layout for a game, or <see cref="QueryLayout.Default"/>.</summary>
+    public QueryLayout QueryLayoutFor(string protocol, string game) =>
+        QueryLayouts.FirstOrDefault(l => l.Matches(protocol, game)) ?? QueryLayout.Default;
+
     /// <summary>
     /// Query servers learned from upstreams for their name, map and players. Upstream masters only
     /// hand out addresses; without this, those listings have no details.

@@ -1,0 +1,19 @@
+<Project>
+  <!--
+    Localized UI text. A project that sets LocalizedStrings (e.g. UIStrings) keeps its text in
+    Resources/$(LocalizedStrings).resx, and gets a class of that name in its root namespace with a
+    property per string, generated on build (into obj/). Translations sit beside it as
+    Resources/$(LocalizedStrings).<culture>.resx (UIStrings.de.resx) and build into satellite
+    assemblies; a string missing from one falls back to the neutral (English) file.
+  -->
+  <ItemGroup Condition="'$(LocalizedStrings)' != ''">
+    <EmbeddedResource Update="Resources\$(LocalizedStrings).resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)$(LocalizedStrings).Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>$(RootNamespace)</StronglyTypedNamespace>
+      <StronglyTypedClassName>$(LocalizedStrings)</StronglyTypedClassName>
+      <StronglyTypedManifestPrefix>$(RootNamespace).Resources</StronglyTypedManifestPrefix>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

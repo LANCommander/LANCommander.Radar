@@ -3,17 +3,20 @@
 @inject IServerRegistry Registry
 @inject IOptionsMonitor<RadarOptions> Options
 @inject RadarLinks Links
+@inject RadarConfiguration Radar
+@inject DialogService Dialogs
+@inject NotificationService Notifications
 
 @* The game catalog: which gamenames this node accepts, and the secret keys it checks them with *@
-<PageHeader Title="Games" Subtitle="@Subtitle" />
+<PageHeader Title="@UIStrings.Games_Title" Subtitle="@Subtitle" />
 
 <PageContent>
     <Flex Vertical Gap="Gap.Medium">
         @if (Options.CurrentValue.AllowUnknownGames)
         {
-            <Alert Info Closable Title="Unknown games are accepted">
-                Servers for games missing from the catalog are still listed; they just can't be checked against a secret key.
-                Set <Typography Code>Radar:AllowUnknownGames</Typography> to false to accept catalogued games only.
+            <Alert Info Closable Title="@UIStrings.Games_UnknownAccepted_Title">
+                @{ var setting = UIStrings.Games_UnknownAccepted_Setting.Split("{0}", 2); }
+                @UIStrings.Games_UnknownAccepted_Body @setting[0]<Typography Code>Radar:AllowUnknownGames</Typography>@(setting.Length > 1 ? setting[1] : "")
             </Alert>
         }
 
@@ -21,49 +24,68 @@
                Items="Filtered"
                Key="g => g.Key"
                Searchable
-               SearchPlaceholder="Search name or gamename"
+               SearchPlaceholder="@UIStrings.Games_SearchPlaceholder"
                SearchText="g => g.SearchText"
                ShowTotal
                PageSize="50"
-               EmptyText="No games match these filters"
+               EmptyText="@UIStrings.Games_EmptyFiltered"
                SettingsKey="radar-games">
             <LeftToolbar>
                 <Segmented TValue="GameFilter" Items="FilterItems" Value="_filter" ValueChanged="SetFilter" Small />
             </LeftToolbar>
             <Columns>
-                <BoundColumn Property="g => g.Label" Title="Game" Sortable DefaultSort="ColumnSort.Ascending" />
-                <BoundColumn Property="g => g.Definition.Name" Title="Gamename" Sortable Width="180px">
+                <BoundColumn Property="g => g.Label" Title="@UIStrings.Games_Column_Game" Sortable DefaultSort="ColumnSort.Ascending" />
+                <BoundColumn Property="g => g.Definition.Name" Title="@UIStrings.Games_Column_Gamename" Sortable Width="180px">
                     <Typography Code>@context.Definition.Name</Typography>
                 </BoundColumn>
-                <BoundColumn Property="g => g.Definition.Protocol" Title="Protocol" Sortable Width="110px" />
-                <BoundColumn Property="g => g.Definition.SecretKey" Title="Secret key" Width="170px">
+                <BoundColumn Property="g => g.Definition.Protocol" Title="@UIStrings.Games_Column_Protocol" Sortable Width="110px" />
+                <BoundColumn Property="g => g.Definition.SecretKey" Title="@UIStrings.Games_Column_SecretKey" Width="170px">
                     @if (context.Definition.SecretKey is { Length: > 0 } key)
                     {
                         <Flex Gap="Gap.Small" Align="Align.Center">
                             <Typography Code>@key</Typography>
                             @if (context.Definition.AlternateSecretKeys.Count > 0)
                             {
-                                <Tooltip Title="@($"Also accepted: {string.Join(", ", context.Definition.AlternateSecretKeys)}")">
+                                <Tooltip Title="@string.Format(UIStrings.Games_AlsoAccepted, string.Join(", ", context.Definition.AlternateSecretKeys))">
                                     <Tag Small>+@context.Definition.AlternateSecretKeys.Count</Tag>
                                 </Tooltip>
                             }
                             @if (context.Definition.LearnedFrom.Count > 0)
                             {
-                                <Tooltip Title="@($"Learned through federation from {string.Join(", ", context.Definition.LearnedFrom.Select(o => o[..Math.Min(8, o.Length)]))}")">
-                                    <Tag Small Info>Federated</Tag>
+                                <Tooltip Title="@string.Format(UIStrings.Games_LearnedFrom, string.Join(", ", context.Definition.LearnedFrom.Select(o => o[..Math.Min(8, o.Length)])))">
+                                    <Tag Small Info>@UIStrings.Games_Federated</Tag>
                                 </Tooltip>
                             }
                         </Flex>
                     }
                     else
                     {
-                        <Typography Secondary>None</Typography>
+                        <Typography Secondary>@UIStrings.Games_NoKey</Typography>
                     }
                 </BoundColumn>
-                <BoundColumn Property="g => g.Definition.QueryPort" Title="Query port" AlignEnd Width="110px">
+                <BoundColumn Property="g => g.Definition.QueryPort" Title="@UIStrings.Games_Column_QueryPort" AlignEnd Width="110px">
                     @(context.Definition.QueryPort?.ToString() ?? "–")
                 </BoundColumn>
-                <BoundColumn Property="g => g.Servers" Title="Servers" Sortable AlignEnd Width="100px">
+                <TemplateColumn Title="@UIStrings.Games_Column_QueryLayout" Key="query-layout" Width="150px">
+                    <Flex Gap="Gap.Small" Align="Align.Center">
+                        @switch (LayoutKind(context.Definition))
+                        {
+                            case QueryLayoutKind.Custom:
+                                <Tag Small Info>@UIStrings.Games_Layout_Custom</Tag>
+                                break;
+                            case QueryLayoutKind.BuiltIn:
+                                <Tag Small>@UIStrings.Games_Layout_BuiltIn</Tag>
+                                break;
+                            default:
+                                <Typography Secondary>@UIStrings.Games_Layout_Default</Typography>
+                                break;
+                        }
+                        <Tooltip Title="@UIStrings.Games_EditLayoutHint">
+                            <Button Text Small Icon="IconType.PencilSimple" OnClick="() => EditLayoutAsync(context)" />
+                        </Tooltip>
+                    </Flex>
+                </TemplateColumn>
+                <BoundColumn Property="g => g.Servers" Title="@UIStrings.Games_Column_Servers" Sortable AlignEnd Width="100px">
                     @if (context.Servers > 0)
                     {
                         <a href="@Links.ServersFor(context.Definition.Protocol, context.Definition.Name)">@Format.Count(context.Servers)</a>
@@ -89,12 +111,12 @@
 
     enum GameFilter { All, WithServers, WithKeys, WithoutKeys }
 
-    static readonly IReadOnlyList<SelectItem<GameFilter>> FilterItems =
+    static IReadOnlyList<SelectItem<GameFilter>> FilterItems =>
     [
-        new(GameFilter.All, "All", false, null!, default, null!),
-        new(GameFilter.WithServers, "With servers", false, null!, default, null!),
-        new(GameFilter.WithKeys, "With keys", false, null!, default, null!),
-        new(GameFilter.WithoutKeys, "Without keys", false, null!, default, null!),
+        new(GameFilter.All, UIStrings.Games_Filter_All, false, null!, default, null!),
+        new(GameFilter.WithServers, UIStrings.Games_Filter_WithServers, false, null!, default, null!),
+        new(GameFilter.WithKeys, UIStrings.Games_Filter_WithKeys, false, null!, default, null!),
+        new(GameFilter.WithoutKeys, UIStrings.Games_Filter_WithoutKeys, false, null!, default, null!),
     ];
 
     sealed record GameRow(GameDefinition Definition, string Label, int Servers)
@@ -109,7 +131,7 @@
         get
         {
             var withKeys = _rows.Count(r => !string.IsNullOrEmpty(r.Definition.SecretKey));
-            return $"{Format.Count(_rows.Count)} games, {Format.Count(withKeys)} with secret keys";
+            return string.Format(UIStrings.Games_Subtitle, Format.Count(_rows.Count), Format.Count(withKeys));
         }
     }
 
@@ -142,6 +164,38 @@
 
         _rows = rows;
         ApplyFilter();
+    }
+
+    RadarOptions? _layoutSource;
+    Dictionary<(string, string), QueryLayoutKind> _layoutKinds = [];
+
+    /// <summary>Worked out once per settings change: only the few games with a layout need comparing.</summary>
+    QueryLayoutKind LayoutKind(GameDefinition game)
+    {
+        var options = Options.CurrentValue;
+
+        if (!ReferenceEquals(options, _layoutSource))
+        {
+            _layoutSource = options;
+            _layoutKinds = options.QueryLayouts
+                .Select(l => (Key: (l.Protocol.ToLowerInvariant(), l.Game.ToLowerInvariant()), l.Protocol, l.Game))
+                .DistinctBy(l => l.Key)
+                .ToDictionary(l => l.Key, l => QueryLayoutEditing.Describe(Radar, l.Protocol, l.Game));
+        }
+
+        return _layoutKinds.GetValueOrDefault((game.Protocol.ToLowerInvariant(), game.Name.ToLowerInvariant()));
+    }
+
+    async Task EditLayoutAsync(GameRow row)
+    {
+        var protocol = row.Definition.Protocol;
+        var game = row.Definition.Name;
+
+        if (await QueryLayoutEditing.EditAsync(Dialogs, Radar, Notifications, Registry, protocol, game, row.Label, sample: null))
+        {
+            _signature = "";
+            Load();
+        }
     }
 
     void SetFilter(GameFilter filter)

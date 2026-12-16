@@ -1,0 +1,148 @@
+@page "/"
+@inject IOptions<SiteOptions> Site
+@inject PublicDirectory Directory
+@inject NavigationManager Navigation
+
+@* The landing page, on the project's own node only (Radar:Site:Home). Elsewhere / is the admin interface *@
+@if (Site.Value.Home)
+{
+    <PageTitle>@SiteStrings.Home_PageTitle</PageTitle>
+    <HeadContent>
+        <meta name="description" content="@SiteStrings.Home_MetaDescription" />
+    </HeadContent>
+
+    <section class="home-hero">
+        <div>
+            <p class="home-kicker">@SiteStrings.Home_Kicker</p>
+            <h1>@SiteStrings.Home_Heading</h1>
+            <p>
+                @SiteStrings.Home_Intro
+            </p>
+            <div class="home-actions">
+                @if (Site.Value.Browser)
+                {
+                    <a class="site-button primary" href="/servers">@SiteStrings.Home_BrowseServers</a>
+                }
+                @if (Site.Value.Tools)
+                {
+                    <a class="site-button" href="/patcher">@SiteStrings.Home_PatchAGame</a>
+                    <a class="site-button" href="/guides">@SiteStrings.Home_SetupGuides</a>
+                }
+            </div>
+        </div>
+
+        <div class="home-stats" aria-label="@SiteStrings.Home_StatsLabel">
+            <div class="home-stat">
+                <div class="home-stat-value">@_snapshot.Servers.Count.ToString("N0")</div>
+                <div class="home-stat-label">@SiteStrings.Home_StatServers</div>
+            </div>
+            <div class="home-stat">
+                <div class="home-stat-value">@_snapshot.TotalPlayers.ToString("N0")</div>
+                <div class="home-stat-label">@SiteStrings.Home_StatPlayers</div>
+            </div>
+            <div class="home-stat">
+                <div class="home-stat-value">@_snapshot.Games.Count.ToString("N0")</div>
+                <div class="home-stat-label">@SiteStrings.Home_StatGames</div>
+            </div>
+            <div class="home-stat">
+                <div class="home-stat-value">@LANCommander.Radar.Hosting.RadarHosting.Protocols.Count</div>
+                <div class="home-stat-label">@SiteStrings.Home_StatProtocols</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-section">
+        <h2>@SiteStrings.Home_NodeHeading</h2>
+        <p>
+            @SiteStrings.Home_NodeIntro
+        </p>
+        <div class="card-grid">
+            <div class="site-card">
+                <h3>@SiteStrings.Home_MasterTitle</h3>
+                <p>@SiteStrings.Home_MasterText</p>
+            </div>
+            <div class="site-card">
+                <h3>@SiteStrings.Home_AggregatorTitle</h3>
+                <p>@SiteStrings.Home_AggregatorText</p>
+            </div>
+            <div class="site-card">
+                <h3>@SiteStrings.Home_FederationTitle</h3>
+                <p>@SiteStrings.Home_FederationText</p>
+            </div>
+            <div class="site-card">
+                <h3>@SiteStrings.Home_GameSpyTitle</h3>
+                <p>@SiteStrings.Home_GameSpyText</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-section">
+        <h2>@SiteStrings.Home_GamesHeading</h2>
+        <p>
+            @SiteStrings.Home_GamesText
+        </p>
+        @if (_snapshot.Games.Count > 0)
+        {
+            <div class="home-games">
+                @foreach (var game in _snapshot.Games.Take(24))
+                {
+                    @if (Site.Value.Browser)
+                    {
+                        <a class="home-game" href="@($"/servers?game={Uri.EscapeDataString(game.Id)}")">@game.Label<span>@game.Servers</span></a>
+                    }
+                    else
+                    {
+                        <span class="home-game">@game.Label<span>@game.Servers</span></span>
+                    }
+                }
+            </div>
+        }
+    </section>
+
+    <section class="home-section">
+        <h2>@SiteStrings.Home_OnlineHeading</h2>
+        <p>
+            @SiteStrings.Home_OnlineIntro
+        </p>
+        <div class="card-grid">
+            <a class="site-card site-card-link" href="/guides">
+                <h3>@SiteStrings.Home_SettingTitle</h3>
+                <p>@SiteStrings.Home_SettingText</p>
+            </a>
+            <a class="site-card site-card-link" href="/patcher">
+                <h3>@SiteStrings.Home_PatchTitle</h3>
+                <p>@SiteStrings.Home_PatchText</p>
+            </a>
+            <a class="site-card site-card-link" href="/guides/hosts-file">
+                <h3>@SiteStrings.Home_DnsTitle</h3>
+                <p>@SiteStrings.Home_DnsText</p>
+            </a>
+        </div>
+    </section>
+
+    <section class="home-section">
+        <h2>@SiteStrings.Home_RunHeading</h2>
+        <p>
+            @((MarkupString)SiteStrings.Home_RunText)
+        </p>
+        <div class="home-actions">
+            <a class="site-button" href="https://github.com/LANCommander/LANCommander.Radar" rel="noopener">@SiteStrings.Home_SourceLink</a>
+            <a class="site-button" href="https://lancommander.app" rel="noopener">@SiteStrings.Home_AboutLink</a>
+        </div>
+    </section>
+}
+
+@code {
+    PublicSnapshot _snapshot = default!;
+
+    protected override void OnInitialized()
+    {
+        if (!Site.Value.Home)
+        {
+            Navigation.NavigateTo("/admin");
+            return;
+        }
+
+        _snapshot = Directory.Current;
+    }
+}

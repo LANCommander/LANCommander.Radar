@@ -1,0 +1,1143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Neutral (English) UI text. Each entry becomes a property of the generated class of the same
+    name as this file. Values with {0}, {1}... are format strings: the comment says what goes in
+    them. Translate by copying this file to <name>.<culture>.resx (e.g. .de.resx) and changing the
+    values; keep the names.
+  -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Home.PageTitle" xml:space="preserve">
+    <value>LANCommander Radar</value>
+  </data>
+  <data name="Home.MetaDescription" xml:space="preserve">
+    <value>Radar is a free, open-source, federated master server that keeps the server browsers of classic multiplayer games working: GameSpy, Quake, Unreal, Tribes, Half-Life, Call of Duty and more.</value>
+  </data>
+  <data name="Home.Kicker" xml:space="preserve">
+    <value>Open source · Federated · Free</value>
+  </data>
+  <data name="Home.Heading" xml:space="preserve">
+    <value>Revive online multiplayer to hundreds of games from one master server. Open source, self-hosted, and federated.</value>
+  </data>
+  <data name="Home.Intro" xml:space="preserve">
+    <value>LANCommander Radar aims at being the master server of master servers. With the shutdown of OpenSpy in 2026, Radar aims to unify community master servers. Always free. Forever open source.</value>
+  </data>
+  <data name="Home.BrowseServers" xml:space="preserve">
+    <value>Browse servers</value>
+  </data>
+  <data name="Home.PatchAGame" xml:space="preserve">
+    <value>Patch a game</value>
+  </data>
+  <data name="Home.SetupGuides" xml:space="preserve">
+    <value>Setup guides</value>
+  </data>
+  <data name="Home.StatsLabel" xml:space="preserve">
+    <value>Right now</value>
+    <comment>Accessible label of the live statistics on the landing page.</comment>
+  </data>
+  <data name="Home.StatServers" xml:space="preserve">
+    <value>servers reporting</value>
+    <comment>Shown under a number.</comment>
+  </data>
+  <data name="Home.StatPlayers" xml:space="preserve">
+    <value>players counted</value>
+    <comment>Shown under a number.</comment>
+  </data>
+  <data name="Home.StatGames" xml:space="preserve">
+    <value>games with servers</value>
+    <comment>Shown under a number.</comment>
+  </data>
+  <data name="Home.StatProtocols" xml:space="preserve">
+    <value>master protocols spoken</value>
+    <comment>Shown under a number.</comment>
+  </data>
+  <data name="Home.NodeHeading" xml:space="preserve">
+    <value>What a node does</value>
+  </data>
+  <data name="Home.NodeIntro" xml:space="preserve">
+    <value>Every Radar node can act as a complete master server, while allowing for peering with other nodes and upstream support for other community master servers. Provided as a Docker container or LANCommander plugin, the project aims for high availability via decentralization.</value>
+  </data>
+  <data name="Home.MasterTitle" xml:space="preserve">
+    <value>Master server</value>
+  </data>
+  <data name="Home.MasterText" xml:space="preserve">
+    <value>Can act as a master server for all supported protocols / games. Servers are checked for their availability before listing.</value>
+  </data>
+  <data name="Home.AggregatorTitle" xml:space="preserve">
+    <value>Aggregator</value>
+  </data>
+  <data name="Home.AggregatorText" xml:space="preserve">
+    <value>Community masters can be added as upstream sources. Reported servers are merged in and presented alongside all others.</value>
+  </data>
+  <data name="Home.FederationTitle" xml:space="preserve">
+    <value>Federation</value>
+  </data>
+  <data name="Home.FederationText" xml:space="preserve">
+    <value>Peer with other nodes to create a decentralized network of master servers.</value>
+  </data>
+  <data name="Home.GameSpyTitle" xml:space="preserve">
+    <value>GameSpy services</value>
+  </data>
+  <data name="Home.GameSpyText" xml:space="preserve">
+    <value>Beyond the master: Server Browsing v2, NAT negotiation, Peerchat lobbies, Presence accounts and stats storage for the peer-to-peer GameSpy titles.</value>
+  </data>
+  <data name="Home.GamesHeading" xml:space="preserve">
+    <value>Supported Games</value>
+  </data>
+  <data name="Home.GamesText" xml:space="preserve">
+    <value>By supporting many common query protocols, Radar has built in support for hundreds of titles. Listed below are servers available for each game from servers reporting directly to this host and servers pulled from upstream sources.</value>
+  </data>
+  <data name="Home.OnlineHeading" xml:space="preserve">
+    <value>Play Online</value>
+  </data>
+  <data name="Home.OnlineIntro" xml:space="preserve">
+    <value>Learn how to revive online multiplayer in your favorite game.</value>
+  </data>
+  <data name="Home.SettingTitle" xml:space="preserve">
+    <value>Change a setting →</value>
+  </data>
+  <data name="Home.SettingText" xml:space="preserve">
+    <value>Many games support setting a master server from a config file or console variable. Read some of our guides to learn more.</value>
+  </data>
+  <data name="Home.PatchTitle" xml:space="preserve">
+    <value>Patch the executable →</value>
+  </data>
+  <data name="Home.PatchText" xml:space="preserve">
+    <value>Use our online patcher to update your game's executable. All in-browser, your binary never hits our servers.</value>
+  </data>
+  <data name="Home.DnsTitle" xml:space="preserve">
+    <value>Redirect with DNS →</value>
+  </data>
+  <data name="Home.DnsText" xml:space="preserve">
+    <value>For games that can't be patched, use LANCommander Interposer or edit your `hosts` file.</value>
+  </data>
+  <data name="Home.RunHeading" xml:space="preserve">
+    <value>Own Your Node</value>
+  </data>
+  <data name="Home.RunText" xml:space="preserve">
+    <value>Radar is MIT licensed and available as a LANCommander plugin or a Docker container. Host your own node with some peers to create a decentralized master server network, or add Radar to your private game library distribution platform.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Home.SourceLink" xml:space="preserve">
+    <value>Source and documentation</value>
+  </data>
+  <data name="Home.AboutLink" xml:space="preserve">
+    <value>About LANCommander</value>
+  </data>
+  <data name="Browse.PageTitle" xml:space="preserve">
+    <value>Servers · LANCommander Radar</value>
+  </data>
+  <data name="Browse.GamePageTitle" xml:space="preserve">
+    <value>{0} servers · LANCommander Radar</value>
+    <comment>{0}: the game's name.</comment>
+  </data>
+  <data name="Browse.Heading" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Browse.GameSummary" xml:space="preserve">
+    <value>{0} with {1} right now.</value>
+    <comment>{0}: Browse_Servers_One/Other; {1}: Browse_Players_One/Other.</comment>
+  </data>
+  <data name="Browse.Summary" xml:space="preserve">
+    <value>{0} from {1} with {2}</value>
+    <comment>{0}: Browse_Servers_One/Other; {1}: Browse_Games_One/Other; {2}: Browse_Players_One/Other.</comment>
+  </data>
+  <data name="Browse.Servers.One" xml:space="preserve">
+    <value>{0} server</value>
+    <comment>{0}: the number, 1.</comment>
+  </data>
+  <data name="Browse.Servers.Other" xml:space="preserve">
+    <value>{0} servers</value>
+    <comment>{0}: the number.</comment>
+  </data>
+  <data name="Browse.Games.One" xml:space="preserve">
+    <value>{0} game</value>
+    <comment>{0}: the number, 1.</comment>
+  </data>
+  <data name="Browse.Games.Other" xml:space="preserve">
+    <value>{0} games</value>
+    <comment>{0}: the number.</comment>
+  </data>
+  <data name="Browse.Players.One" xml:space="preserve">
+    <value>{0} player</value>
+    <comment>{0}: the number, 1.</comment>
+  </data>
+  <data name="Browse.Players.Other" xml:space="preserve">
+    <value>{0} players</value>
+    <comment>{0}: the number.</comment>
+  </data>
+  <data name="Browse.SearchPlaceholder" xml:space="preserve">
+    <value>Search names, maps or addresses</value>
+  </data>
+  <data name="Browse.SearchLabel" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Browse.GameLabel" xml:space="preserve">
+    <value>Game</value>
+    <comment>Accessible label of the game filter.</comment>
+  </data>
+  <data name="Browse.AllGames" xml:space="preserve">
+    <value>All Games</value>
+  </data>
+  <data name="Browse.SortLabel" xml:space="preserve">
+    <value>Sort</value>
+  </data>
+  <data name="Browse.SortPlayers" xml:space="preserve">
+    <value>Player Count</value>
+  </data>
+  <data name="Browse.SortName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Browse.SortGame" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="Browse.WithPlayers" xml:space="preserve">
+    <value>Has Players</value>
+  </data>
+  <data name="Browse.SearchButton" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Browse.EmptyNone" xml:space="preserve">
+    <value>No servers responded. Servers will show up in this list when they heartbeat or upstreams are refreshed.</value>
+  </data>
+  <data name="Browse.EmptyNoMatch" xml:space="preserve">
+    <value>No servers found.</value>
+  </data>
+  <data name="Browse.ShowAll" xml:space="preserve">
+    <value>Show all servers</value>
+  </data>
+  <data name="Browse.Showing" xml:space="preserve">
+    <value>Showing {0}–{1} of {2}</value>
+    <comment>{0}: first row shown; {1}: last row shown; {2}: number of matching servers.</comment>
+  </data>
+  <data name="Browse.Hidden.One" xml:space="preserve">
+    <value>{0} have not replied.</value>
+    <comment>{0}: the number, 1.</comment>
+  </data>
+  <data name="Browse.Hidden.Other" xml:space="preserve">
+    <value>{0} have not replied.</value>
+    <comment>{0}: the number of listings.</comment>
+  </data>
+  <data name="Browse.ColumnServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="Browse.ColumnGame" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="Browse.ColumnMap" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="Browse.ColumnPlayers" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="Browse.ColumnAddress" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Browse.AlsoAt.One" xml:space="preserve">
+    <value>also at {0} other address</value>
+    <comment>{0}: the number, 1.</comment>
+  </data>
+  <data name="Browse.AlsoAt.Other" xml:space="preserve">
+    <value>also at {0} other addresses</value>
+    <comment>{0}: the number of other addresses.</comment>
+  </data>
+  <data name="Browse.PagesLabel" xml:space="preserve">
+    <value>Pages</value>
+  </data>
+  <data name="Browse.PageOf" xml:space="preserve">
+    <value>Page {0} of {1}</value>
+    <comment>{0}: this page's number; {1}: the number of pages.</comment>
+  </data>
+  <data name="Browse.Previous" xml:space="preserve">
+    <value>← Previous</value>
+  </data>
+  <data name="Browse.Next" xml:space="preserve">
+    <value>Next →</value>
+  </data>
+  <data name="Server.NotFoundPageTitle" xml:space="preserve">
+    <value>Server not found · LANCommander Radar</value>
+  </data>
+  <data name="Server.AllServers" xml:space="preserve">
+    <value>← All servers</value>
+  </data>
+  <data name="Server.NotFound" xml:space="preserve">
+    <value>Server not found</value>
+  </data>
+  <data name="Server.NotFoundText" xml:space="preserve">
+    <value>This server isn't listed any more. Listings expire a few minutes after a server stops reporting in.</value>
+  </data>
+  <data name="Server.PageTitle" xml:space="preserve">
+    <value>{0} · {1} · LANCommander Radar</value>
+    <comment>{0}: the server's name (or address); {1}: the game's name.</comment>
+  </data>
+  <data name="Server.GameServers" xml:space="preserve">
+    <value>← {0} servers</value>
+    <comment>Link back to a game's servers. {0}: the game's name.</comment>
+  </data>
+  <data name="Server.CopyAddress" xml:space="preserve">
+    <value>Copy address</value>
+  </data>
+  <data name="Server.Copied" xml:space="preserve">
+    <value>Copied</value>
+    <comment>Shown briefly on the copy button after copying.</comment>
+  </data>
+  <data name="Server.ServerHeading" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="Server.Map" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="Server.Players" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="Server.Teams" xml:space="preserve">
+    <value>Teams</value>
+  </data>
+  <data name="Server.Updated" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="Server.AlsoAt" xml:space="preserve">
+    <value>Also at</value>
+    <comment>Label for the server's other addresses.</comment>
+  </data>
+  <data name="Server.PlayersHeading" xml:space="preserve">
+    <value>Players ({0})</value>
+    <comment>{0}: the player count, e.g. "12" or "12 + 3 bots".</comment>
+  </data>
+  <data name="Server.PlayersUnknown" xml:space="preserve">
+    <value>The server doesn't say who's playing.</value>
+  </data>
+  <data name="Server.NoPlayers" xml:space="preserve">
+    <value>Nobody is playing right now.</value>
+  </data>
+  <data name="Server.ColumnName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Server.ColumnScore" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="Server.ColumnPing" xml:space="preserve">
+    <value>Ping</value>
+  </data>
+  <data name="Server.ColumnTeam" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="Server.Bot" xml:space="preserve">
+    <value>Bot</value>
+  </data>
+  <data name="Server.PropertiesHeading" xml:space="preserve">
+    <value>Everything it reports</value>
+  </data>
+  <data name="Patcher.PageTitle" xml:space="preserve">
+    <value>Patcher · LANCommander Radar</value>
+  </data>
+  <data name="Patcher.Heading" xml:space="preserve">
+    <value>Patch a game</value>
+  </data>
+  <data name="Patcher.Lede" xml:space="preserve">
+    <value>Many games have their master server's hostname built into the executable. Drop the file here and your browser rewrites those hostnames to point at {0}, then hands you the patched copy. &lt;strong&gt;The file never leaves your computer.&lt;/strong&gt; Nothing is uploaded, and you get a log of every string found and changed, with hashes of the file before and after.</value>
+    <comment>HTML. {0}: this node's patch domain, or Patcher_LedeNoDomain.</comment>
+  </data>
+  <data name="Patcher.LedeNoDomain" xml:space="preserve">
+    <value>a Radar node's domain</value>
+    <comment>Fills {0} in Patcher_Lede when the node has no patch domain.</comment>
+  </data>
+  <data name="Patcher.NeedsJavaScript" xml:space="preserve">
+    <value>The patcher runs in your browser and needs JavaScript.</value>
+  </data>
+  <data name="Patcher.ChangesHeading" xml:space="preserve">
+    <value>What it changes</value>
+  </data>
+  <data name="Patcher.ChangesText" xml:space="preserve">
+    <value>It looks for whole domains such as &lt;code&gt;gamespy.com&lt;/code&gt; and &lt;code&gt;activision.com&lt;/code&gt; and swaps in the new domain, keeping the rest of the hostname: &lt;code&gt;%s.master.gamespy.com&lt;/code&gt; becomes &lt;code&gt;%s.master.{0}&lt;/code&gt;. In an executable a string can't grow, so the new domain must be no longer than the old one; the rest of the string moves up and the freed bytes become zeros, so nothing else in the file moves. Settings files (INI and the like) are edited as text.</value>
+    <comment>HTML. {0}: the patch domain (or a placeholder domain). Keep %s as it is.</comment>
+  </data>
+  <data name="Patcher.ChecksumText" xml:space="preserve">
+    <value>If the executable carries a checksum, it's recalculated. A digital signature can't be kept: the patched file is unsigned, which Windows allows for games.</value>
+  </data>
+  <data name="Patcher.BeforeHeading" xml:space="preserve">
+    <value>Before you start</value>
+  </data>
+  <data name="Patcher.BeforeKeepCopy" xml:space="preserve">
+    <value>Keep a copy of the original file. The download has the same name.</value>
+  </data>
+  <data name="Patcher.BeforeWhichFiles" xml:space="preserve">
+    <value>Patch the files the game actually loads. For GameSpy games that's usually the game's main &lt;code&gt;.exe&lt;/code&gt;, sometimes a &lt;code&gt;.dll&lt;/code&gt; beside it. The dedicated server has its own executable.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Patcher.BeforeCopyProtection" xml:space="preserve">
+    <value>Copy-protected executables (SafeDisc, SecuROM) keep their strings encrypted, and so can't be patched. The patcher warns when it sees one; use a &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt; instead.</value>
+    <comment>HTML. Keep the link's href.</comment>
+  </data>
+  <data name="Patcher.BeforeDnsDomain" xml:space="preserve">
+    <value>The new hostnames have to resolve to a Radar node: every name under {0} points at this one.</value>
+    <comment>{0}: this node's patch domain.</comment>
+  </data>
+  <data name="Patcher.BeforeDnsNoDomain" xml:space="preserve">
+    <value>The new hostnames have to resolve to a Radar node: use a domain with a wildcard DNS record (*.your-domain) pointing at your node.</value>
+  </data>
+  <data name="Patcher.BeforeAntivirus" xml:space="preserve">
+    <value>Some antivirus programs distrust a changed executable. The log lists every byte range changed, so you can check it yourself.</value>
+  </data>
+  <data name="Guide.Index.PageTitle" xml:space="preserve">
+    <value>Guides · LANCommander Radar</value>
+  </data>
+  <data name="Guide.Index.Heading" xml:space="preserve">
+    <value>Pointing games at Radar</value>
+  </data>
+  <data name="Guide.Index.Lede" xml:space="preserve">
+    <value>A game finds its master server by a hostname, either in a settings file or built into the game. Settings are the easy case: change one line. Built-in hostnames need the executable &lt;a href="/patcher"&gt;patched&lt;/a&gt;, or the old hostnames redirected in your &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt;.</value>
+    <comment>HTML. Keep the links' hrefs.</comment>
+  </data>
+  <data name="Guide.Index.AnswersAs" xml:space="preserve">
+    <value>This node answers as &lt;code&gt;master.{0}&lt;/code&gt;.</value>
+    <comment>HTML. {0}: this node's patch domain.</comment>
+  </data>
+  <data name="Guide.PageTitle" xml:space="preserve">
+    <value>{0} · Guides · LANCommander Radar</value>
+    <comment>{0}: the guide's title.</comment>
+  </data>
+  <data name="Guide.NavLabel" xml:space="preserve">
+    <value>Guides</value>
+    <comment>Accessible label of the guide list.</comment>
+  </data>
+  <data name="Guide.NavTitle" xml:space="preserve">
+    <value>Guides</value>
+  </data>
+  <data name="Guide.AllGuides" xml:space="preserve">
+    <value>All guides</value>
+  </data>
+  <data name="Guide.ReportProblem" xml:space="preserve">
+    <value>Something here wrong or missing for your copy of the game? The &lt;a href="/patcher"&gt;patcher&lt;/a&gt;'s log and the hashes it shows say exactly which build you have; please include them when you &lt;a href="https://github.com/LANCommander/LANCommander.Radar/issues" rel="noopener"&gt;report it&lt;/a&gt;.</value>
+    <comment>HTML. Keep the links' hrefs.</comment>
+  </data>
+  <data name="Guide.GameSpy.Title" xml:space="preserve">
+    <value>GameSpy games</value>
+  </data>
+  <data name="Guide.GameSpy.Summary" xml:space="preserve">
+    <value>The hundreds of titles built on GameSpy's SDK: which hostnames they use, and patching them.</value>
+  </data>
+  <data name="Guide.HostsFile.Title" xml:space="preserve">
+    <value>Any game: the hosts file</value>
+  </data>
+  <data name="Guide.HostsFile.Summary" xml:space="preserve">
+    <value>Point a game's built-in hostnames at a node without changing the game. Works for copy-protected executables too.</value>
+  </data>
+  <data name="Guide.Battlefield1942.Title" xml:space="preserve">
+    <value>Battlefield 1942</value>
+  </data>
+  <data name="Guide.Battlefield1942.Summary" xml:space="preserve">
+    <value>The 1.61 client and dedicated server.</value>
+  </data>
+  <data name="Guide.CallOfDuty.Title" xml:space="preserve">
+    <value>Call of Duty and United Offensive</value>
+  </data>
+  <data name="Guide.CallOfDuty.Summary" xml:space="preserve">
+    <value>Masters and CD-key authorize hosts built into CoDMP.exe and CoDUOMP.exe.</value>
+  </data>
+  <data name="Guide.UnrealTournament.Title" xml:space="preserve">
+    <value>Unreal Tournament (UT99)</value>
+  </data>
+  <data name="Guide.UnrealTournament.Summary" xml:space="preserve">
+    <value>Server uplinks and the browser's master list, in UnrealTournament.ini.</value>
+  </data>
+  <data name="Guide.Ut2004.Title" xml:space="preserve">
+    <value>Unreal Tournament 2004</value>
+  </data>
+  <data name="Guide.Ut2004.Summary" xml:space="preserve">
+    <value>MasterServerList in UT2004.ini.</value>
+  </data>
+  <data name="Guide.Quake3.Title" xml:space="preserve">
+    <value>Quake III Arena and its engine</value>
+  </data>
+  <data name="Guide.Quake3.Summary" xml:space="preserve">
+    <value>sv_master for servers, and the browser's master.</value>
+  </data>
+  <data name="Guide.IdTech4.Title" xml:space="preserve">
+    <value>Doom 3, Quake 4 and Prey</value>
+  </data>
+  <data name="Guide.IdTech4.Summary" xml:space="preserve">
+    <value>net_master1 for servers; the browser's read-only net_master0 needs a patch or DNS.</value>
+  </data>
+  <data name="Guide.HalfLife.Title" xml:space="preserve">
+    <value>Half-Life and Xash3D</value>
+  </data>
+  <data name="Guide.HalfLife.Summary" xml:space="preserve">
+    <value>xashcomm.lst and addmaster.</value>
+  </data>
+  <data name="Guide.Cube2.Title" xml:space="preserve">
+    <value>Cube 2: Sauerbraten and Tesseract</value>
+  </data>
+  <data name="Guide.Cube2.Summary" xml:space="preserve">
+    <value>The mastername variable.</value>
+  </data>
+  <data name="Guide.DoomPorts.Title" xml:space="preserve">
+    <value>Zandronum, Odamex and Doomseeker</value>
+  </data>
+  <data name="Guide.DoomPorts.Summary" xml:space="preserve">
+    <value>masterhostname, addmaster and Doomseeker's master setting.</value>
+  </data>
+  <data name="Guide.OpenRCT2.Title" xml:space="preserve">
+    <value>OpenRCT2</value>
+  </data>
+  <data name="Guide.OpenRCT2.Summary" xml:space="preserve">
+    <value>master_server_url in config.ini, for servers and the server list.</value>
+  </data>
+  <data name="Guide.Tes3mp.Title" xml:space="preserve">
+    <value>TES3MP (multiplayer Morrowind)</value>
+  </data>
+  <data name="Guide.Tes3mp.Summary" xml:space="preserve">
+    <value>The master address in the server and client config files.</value>
+  </data>
+  <data name="Guide.Tribes.Title" xml:space="preserve">
+    <value>Starsiege, Tribes and Tribes 2</value>
+  </data>
+  <data name="Guide.Tribes.Summary" xml:space="preserve">
+    <value>Master lists in the games' scripts, and TribesNext's HTTP master.</value>
+  </data>
+  <data name="Guide.Method.Patch" xml:space="preserve">
+    <value>Patch</value>
+    <comment>How a game is pointed at a node.</comment>
+  </data>
+  <data name="Guide.Method.HostsFile" xml:space="preserve">
+    <value>Hosts file</value>
+    <comment>How a game is pointed at a node.</comment>
+  </data>
+  <data name="Guide.Method.PatchOrHostsFile" xml:space="preserve">
+    <value>Patch or hosts file</value>
+    <comment>How a game is pointed at a node.</comment>
+  </data>
+  <data name="Guide.Method.Settings" xml:space="preserve">
+    <value>Settings</value>
+    <comment>How a game is pointed at a node.</comment>
+  </data>
+  <data name="Guide.Method.SettingsOrPatch" xml:space="preserve">
+    <value>Settings or patch</value>
+    <comment>How a game is pointed at a node.</comment>
+  </data>
+  <data name="Guide.Method.SettingsAndPatch" xml:space="preserve">
+    <value>Settings and patch</value>
+    <comment>How a game is pointed at a node.</comment>
+  </data>
+  <data name="Guide.Method.SettingsOrHostsFile" xml:space="preserve">
+    <value>Settings or hosts file</value>
+    <comment>How a game is pointed at a node.</comment>
+  </data>
+  <data name="Guide.Status.Tested" xml:space="preserve">
+    <value>Tested with the game</value>
+  </data>
+  <data name="Guide.Status.Partly" xml:space="preserve">
+    <value>Partly tested</value>
+  </data>
+  <data name="Guide.Status.Untested" xml:space="preserve">
+    <value>Not yet tested</value>
+  </data>
+  <data name="Guide.NodeAddressPlaceholder" xml:space="preserve">
+    <value>&lt;node address&gt;</value>
+    <comment>Stands in for the node's IP address in hosts file examples when it can't be looked up.</comment>
+  </data>
+  <data name="Patcher.Rule.GameSpy" xml:space="preserve">
+    <value>Master, list, Peerchat, Presence and NAT negotiation hosts of GameSpy SDK games</value>
+    <comment>What the patcher's gamespy.com rule covers.</comment>
+  </data>
+  <data name="Patcher.Rule.OpenSpy" xml:space="preserve">
+    <value>Games already patched for OpenSpy</value>
+    <comment>What the patcher's openspy.net rule covers.</comment>
+  </data>
+  <data name="Patcher.Rule.Activision" xml:space="preserve">
+    <value>Call of Duty masters and CD-key authorize hosts</value>
+    <comment>What the patcher's activision.com rule covers.</comment>
+  </data>
+  <data name="Patcher.Rule.IdSoftware" xml:space="preserve">
+    <value>Quake III and Quake 4 masters</value>
+    <comment>What the patcher's idsoftware.com rule covers.</comment>
+  </data>
+  <data name="Patcher.Rule.Quake3Arena" xml:space="preserve">
+    <value>Quake III Arena's built-in master and CD-key authorize hosts</value>
+    <comment>What the patcher's quake3arena.com rule covers.</comment>
+  </data>
+  <data name="Patcher.Rule.UaCorp" xml:space="preserve">
+    <value>Doom 3's master, idnet.ua-corp.com</value>
+    <comment>What the patcher's ua-corp.com rule covers.</comment>
+  </data>
+  <data name="Patcher.Rule.EpicGames" xml:space="preserve">
+    <value>Unreal masters in UnrealTournament.ini / UT2004.ini</value>
+    <comment>What the patcher's epicgames.com rule covers.</comment>
+  </data>
+  <data name="Layout.NavLabel" xml:space="preserve">
+    <value>Site</value>
+    <comment>Accessible label of the public site's navigation.</comment>
+  </data>
+  <data name="Layout.Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Layout.Servers" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Layout.Patcher" xml:space="preserve">
+    <value>Patcher</value>
+  </data>
+  <data name="Layout.Guides" xml:space="preserve">
+    <value>Guides</value>
+  </data>
+  <data name="Layout.Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="Layout.Footer" xml:space="preserve">
+    <value>LANCommander Radar v{0} · a federated master server for classic multiplayer games</value>
+    <comment>{0}: the version, e.g. 0.1.0.</comment>
+  </data>
+  <data name="Layout.Source" xml:space="preserve">
+    <value>Source</value>
+    <comment>Footer link to the source code.</comment>
+  </data>
+  <data name="Layout.Menu" xml:space="preserve">
+    <value>Menu</value>
+    <comment>Accessible label of the admin menu button on small screens.</comment>
+  </data>
+  <data name="Layout.NodeIdTooltip" xml:space="preserve">
+    <value>This node's federation id: {0}</value>
+    <comment>{0}: the node's id.</comment>
+  </data>
+  <data name="Layout.NodeId" xml:space="preserve">
+    <value>node {0}</value>
+    <comment>{0}: the start of the node's id.</comment>
+  </data>
+  <data name="Layout.SignOut" xml:space="preserve">
+    <value>sign out</value>
+  </data>
+  <data name="Layout.UnexpectedError" xml:space="preserve">
+    <value>Unexpected Error</value>
+  </data>
+  <data name="Admin.FederationPageTitle" xml:space="preserve">
+    <value>Federation · Radar</value>
+  </data>
+  <data name="Admin.GamesPageTitle" xml:space="preserve">
+    <value>Games · Radar</value>
+  </data>
+  <data name="Admin.OverviewPageTitle" xml:space="preserve">
+    <value>Overview · Radar</value>
+  </data>
+  <data name="Admin.ServersPageTitle" xml:space="preserve">
+    <value>Servers · Radar</value>
+  </data>
+  <data name="Admin.SettingsPageTitle" xml:space="preserve">
+    <value>Settings · Radar</value>
+  </data>
+  <data name="Admin.UpstreamsPageTitle" xml:space="preserve">
+    <value>Upstreams · Radar</value>
+  </data>
+  <data name="Login.PageTitle" xml:space="preserve">
+    <value>Sign in - LANCommander Radar</value>
+  </data>
+  <data name="Login.Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Login.SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Login.WrongPassword" xml:space="preserve">
+    <value>Wrong password.</value>
+  </data>
+  <data name="Login.TooManyAttempts" xml:space="preserve">
+    <value>Too many wrong passwords. Try again in a minute.</value>
+  </data>
+  <data name="Guide.Battlefield1942.Intro" xml:space="preserve">
+    <value>Battlefield 1942 1.61 uses GameSpy's first-generation protocols: servers send heartbeats to udp/27900, and the in-game browser downloads an encrypted list from tcp/28900. Its GameSpy name is &lt;code&gt;bfield1942&lt;/code&gt;. A 1.61 client has browsed and joined servers through a Radar node.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.Battlefield1942.ClientHeading" xml:space="preserve">
+    <value>The game (client)</value>
+  </data>
+  <data name="Guide.Battlefield1942.ClientIntro" xml:space="preserve">
+    <value>A stock &lt;code&gt;BF1942.exe&lt;/code&gt; doesn't hold its master's hostname as plain text; the only &lt;code&gt;gamespy.com&lt;/code&gt; string in it is the news (message of the day) address. That leaves two ways:</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.Battlefield1942.PatchedInstalls" xml:space="preserve">
+    <value>&lt;strong&gt;Patched installs.&lt;/strong&gt; If your install has a patch or launcher that adds a &lt;code&gt;dinput8.dll&lt;/code&gt; pointing the game at &lt;code&gt;master.openspy.net&lt;/code&gt;, drop that &lt;code&gt;dinput8.dll&lt;/code&gt; into the &lt;a href="/patcher"&gt;patcher&lt;/a&gt;: it finds &lt;code&gt;openspy.net&lt;/code&gt; (and &lt;code&gt;gamespy.com&lt;/code&gt;) and points them at &lt;code&gt;{0}&lt;/code&gt;. Patches that read a &lt;code&gt;game.masterServer&lt;/code&gt; setting can be set there instead:</value>
+    <comment>HTML. {0} = the domain patched games use (HTML-encoded). Followed by a game.masterServer config sample.</comment>
+  </data>
+  <data name="Guide.Battlefield1942.NoPatch" xml:space="preserve">
+    <value>&lt;strong&gt;No patch.&lt;/strong&gt; Use the &lt;a href="/guides/hosts-file?game=bfield1942"&gt;hosts file lines for bfield1942&lt;/a&gt;.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.Battlefield1942.ServerHeading" xml:space="preserve">
+    <value>The dedicated server</value>
+  </data>
+  <data name="Guide.Battlefield1942.ServerPatch" xml:space="preserve">
+    <value>Patch &lt;code&gt;BF1942_w32ded.exe&lt;/code&gt; with the &lt;a href="/patcher"&gt;patcher&lt;/a&gt;. It holds &lt;code&gt;master.gamespy.com&lt;/code&gt;, which becomes &lt;code&gt;master.{0}&lt;/code&gt;.</value>
+    <comment>HTML. {0} = the domain patched games use (HTML-encoded).</comment>
+  </data>
+  <data name="Guide.Battlefield1942.ServerInternet" xml:space="preserve">
+    <value>Let the server report to the internet. In &lt;code&gt;Mods/bf1942/Settings/ServerSettings.con&lt;/code&gt;:</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.Battlefield1942.ServerFirewall" xml:space="preserve">
+    <value>Open the server's game port and its GameSpy query port (23000 by default, UDP) in your firewall. The node checks a server by querying that port before listing it.</value>
+  </data>
+  <data name="Guide.Battlefield1942.ClientPatchNote" xml:space="preserve">
+    <value>A client patch's settings don't redirect the dedicated server; it has to be patched (or use the hosts file) on its own.</value>
+  </data>
+  <data name="Guide.CallOfDuty.Intro" xml:space="preserve">
+    <value>Call of Duty (1.5) and United Offensive (1.51) have their master and CD-key authorize hostnames built into the executables. Radar runs both masters and an authorize stand-in that lets every key through, since Activision's key database is gone.</value>
+  </data>
+  <data name="Guide.CallOfDuty.TableHostname" xml:space="preserve">
+    <value>Hostname</value>
+  </data>
+  <data name="Guide.CallOfDuty.TablePort" xml:space="preserve">
+    <value>Port (UDP)</value>
+  </data>
+  <data name="Guide.CallOfDuty.TableUsedBy" xml:space="preserve">
+    <value>Used by</value>
+  </data>
+  <data name="Guide.CallOfDuty.RowCodMaster" xml:space="preserve">
+    <value>Call of Duty servers (heartbeats) and browsers</value>
+  </data>
+  <data name="Guide.CallOfDuty.RowCodUoMaster" xml:space="preserve">
+    <value>United Offensive servers and browsers</value>
+  </data>
+  <data name="Guide.CallOfDuty.RowCodAuthorize" xml:space="preserve">
+    <value>Call of Duty servers checking joining players' keys</value>
+  </data>
+  <data name="Guide.CallOfDuty.RowCodUoAuthorize" xml:space="preserve">
+    <value>United Offensive servers checking joining players' keys</value>
+  </data>
+  <data name="Guide.CallOfDuty.PatchingHeading" xml:space="preserve">
+    <value>Patching</value>
+  </data>
+  <data name="Guide.CallOfDuty.PatchStep1" xml:space="preserve">
+    <value>Drop &lt;code&gt;CoDMP.exe&lt;/code&gt; (and &lt;code&gt;CoDUOMP.exe&lt;/code&gt; for United Offensive) into the &lt;a href="/patcher"&gt;patcher&lt;/a&gt;. It finds about a dozen &lt;code&gt;activision.com&lt;/code&gt; names in each, the ones above among them.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.CallOfDuty.PatchStep2" xml:space="preserve">
+    <value>&lt;code&gt;activision.com&lt;/code&gt; becomes &lt;code&gt;{0}&lt;/code&gt;, so &lt;code&gt;codmaster.activision.com&lt;/code&gt; becomes &lt;code&gt;codmaster.{0}&lt;/code&gt;.</value>
+    <comment>HTML. {0} = the domain patched games use (HTML-encoded).</comment>
+  </data>
+  <data name="Guide.CallOfDuty.PatchStep3" xml:space="preserve">
+    <value>Patch the copy your server runs too: a server sends heartbeats and key checks to the names in its own executable.</value>
+  </data>
+  <data name="Guide.CallOfDuty.PatchedNames" xml:space="preserve">
+    <value>The patched names include &lt;code&gt;au2cod1&lt;/code&gt;–&lt;code&gt;au2cod5&lt;/code&gt;, which become &lt;code&gt;au2codN.{0}&lt;/code&gt;.</value>
+    <comment>HTML. {0} = the domain patched games use (HTML-encoded).</comment>
+  </data>
+  <data name="Guide.CallOfDuty.Wildcard" xml:space="preserve">
+    <value>A wildcard DNS record for your domain covers them along with the rest.</value>
+    <comment>Shown after GuideCallOfDuty_PatchedNames when the node has no domain of its own.</comment>
+  </data>
+  <data name="Guide.CallOfDuty.AuthorizeCallout" xml:space="preserve">
+    <value>When a player joins, the server asks the authorize host about the player's key and waits for an answer. The answer must come from the address the server looked up, so the authorize names have to point at the same node as the master names.</value>
+  </data>
+  <data name="Guide.CallOfDuty.WithoutPatchingHeading" xml:space="preserve">
+    <value>Without patching</value>
+  </data>
+  <data name="Guide.CallOfDuty.WithoutPatching" xml:space="preserve">
+    <value>Put the four hostnames above in your &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt;, pointing at the node.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.CallOfDuty.LaterGames" xml:space="preserve">
+    <value>Call of Duty 2 and 4 probably work the same way on their own ports, but they haven't been checked yet.</value>
+  </data>
+  <data name="Guide.Cube2.Intro" xml:space="preserve">
+    <value>Sauerbraten and Tesseract read their master from the &lt;code&gt;mastername&lt;/code&gt; and &lt;code&gt;masterport&lt;/code&gt; variables, so pointing them at a node takes one line. Radar runs Sauerbraten's master on tcp/28787 and Tesseract's on tcp/41999, the games' usual ports.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.Cube2.ServersHeading" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Guide.Cube2.ServersConfig" xml:space="preserve">
+    <value>In &lt;code&gt;server-init.cfg&lt;/code&gt;:</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.Cube2.ServersInfoPort" xml:space="preserve">
+    <value>The node checks a server by pinging its info port (the game port + 1, UDP) before listing it, so open that port too.</value>
+  </data>
+  <data name="Guide.Cube2.PlayersHeading" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="Guide.Cube2.PlayersConfig" xml:space="preserve">
+    <value>In the console, or in &lt;code&gt;autoexec.cfg&lt;/code&gt; to keep it:</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.Cube2.PlayersAuth" xml:space="preserve">
+    <value>Then refresh the server browser. Global auth (&lt;code&gt;/auth&lt;/code&gt;) isn't offered by a node, so everyone joins as an ordinary player.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.DoomPorts.Intro" xml:space="preserve">
+    <value>Radar runs the Zandronum master on udp/15300 and the Odamex master on udp/15000, the same ports as the projects' own. Both are set in the server's configuration.</value>
+  </data>
+  <data name="Guide.DoomPorts.ZandronumHeading" xml:space="preserve">
+    <value>Zandronum servers</value>
+  </data>
+  <data name="Guide.DoomPorts.ZandronumConfig" xml:space="preserve">
+    <value>Set it in the server's config file or on the command line with &lt;code&gt;+masterhostname&lt;/code&gt;.</value>
+    <comment>HTML. Follows a config sample.</comment>
+  </data>
+  <data name="Guide.DoomPorts.OdamexHeading" xml:space="preserve">
+    <value>Odamex servers</value>
+  </data>
+  <data name="Guide.DoomPorts.Doomseeker" xml:space="preserve">
+    <value>Doomseeker has a master server setting for each engine (under the engine's page in its configuration). Set the Zandronum one to &lt;code&gt;{0}:15300&lt;/code&gt; and the Odamex one to &lt;code&gt;{0}:15000&lt;/code&gt;.</value>
+    <comment>HTML. {0} = the node's master hostname (HTML-encoded).</comment>
+  </data>
+  <data name="Guide.GameSpy.Intro" xml:space="preserve">
+    <value>GameSpy's SDK went into hundreds of games between 1999 and 2013, and its hostnames are built into each of them as text: &lt;code&gt;%s.master.gamespy.com&lt;/code&gt;, where the game fills in its own name. Radar speaks every part of that SDK the games need for multiplayer, so the fix is the same for all of them: make those hostnames reach a node.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.GameSpy.PatchHeading" xml:space="preserve">
+    <value>The quick way: patch the executable</value>
+  </data>
+  <data name="Guide.GameSpy.PatchStep1" xml:space="preserve">
+    <value>Find the game's executable: the &lt;code&gt;.exe&lt;/code&gt; you start, and the dedicated server's if it has one. Some games keep the networking code in a &lt;code&gt;.dll&lt;/code&gt; next to it.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.GameSpy.PatchStep2" xml:space="preserve">
+    <value>Drop it into the &lt;a href="/patcher"&gt;patcher&lt;/a&gt;. It lists every &lt;code&gt;gamespy.com&lt;/code&gt; hostname it finds, with where it is in the file.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.GameSpy.PatchStep3" xml:space="preserve">
+    <value>Download the patched file and put it in place of the original (keep the original somewhere safe).</value>
+  </data>
+  <data name="Guide.GameSpy.Replaced" xml:space="preserve">
+    <value>&lt;code&gt;gamespy.com&lt;/code&gt; is replaced with &lt;code&gt;{0}&lt;/code&gt;, so &lt;code&gt;%s.master.gamespy.com&lt;/code&gt; becomes &lt;code&gt;%s.master.{0}&lt;/code&gt;.</value>
+    <comment>HTML. {0} = the domain patched games use (HTML-encoded).</comment>
+  </data>
+  <data name="Guide.GameSpy.DomainPointsHere" xml:space="preserve">
+    <value>Every name under &lt;code&gt;{0}&lt;/code&gt; points at this node.</value>
+    <comment>HTML. {0} = the node's domain (HTML-encoded). Shown when the node has a domain of its own.</comment>
+  </data>
+  <data name="Guide.GameSpy.DomainNeedsWildcard" xml:space="preserve">
+    <value>The domain needs a wildcard DNS record (&lt;code&gt;*.{0}&lt;/code&gt;) pointing at your node, and it can't be longer than &lt;code&gt;gamespy.com&lt;/code&gt; (11 characters).</value>
+    <comment>HTML. {0} = the domain placeholder (HTML-encoded). Shown when the node has no domain of its own.</comment>
+  </data>
+  <data name="Guide.GameSpy.OpenSpy" xml:space="preserve">
+    <value>Games already patched for OpenSpy (&lt;code&gt;openspy.net&lt;/code&gt;) are found too, and can be moved over the same way.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.GameSpy.LookupsHeading" xml:space="preserve">
+    <value>What the games look up</value>
+  </data>
+  <data name="Guide.GameSpy.TableHostname" xml:space="preserve">
+    <value>Hostname</value>
+  </data>
+  <data name="Guide.GameSpy.TablePort" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="Guide.GameSpy.TableFor" xml:space="preserve">
+    <value>For</value>
+  </data>
+  <data name="Guide.GameSpy.RowMaster" xml:space="preserve">
+    <value>Server heartbeats (QR1, QR2) and the original server list</value>
+  </data>
+  <data name="Guide.GameSpy.RowServerBrowsing" xml:space="preserve">
+    <value>Server Browsing v2, the list protocol of 2002 and later games</value>
+  </data>
+  <data name="Guide.GameSpy.RowAvailable" xml:space="preserve">
+    <value>The check games make before going online</value>
+  </data>
+  <data name="Guide.GameSpy.RowNatNegHosts" xml:space="preserve">
+    <value>&lt;code&gt;natneg1&lt;/code&gt;–&lt;code&gt;natneg3.gamespy.com&lt;/code&gt;, also prefixed with the game name</value>
+    <comment>HTML. A hostnames table cell.</comment>
+  </data>
+  <data name="Guide.GameSpy.RowNatNeg" xml:space="preserve">
+    <value>NAT negotiation, for joining players who host behind a router</value>
+  </data>
+  <data name="Guide.GameSpy.RowPeerchat" xml:space="preserve">
+    <value>Lobbies and staging rooms</value>
+  </data>
+  <data name="Guide.GameSpy.RowAccounts" xml:space="preserve">
+    <value>GameSpy accounts, buddies and profile search</value>
+  </data>
+  <data name="Guide.GameSpy.RowGamestats" xml:space="preserve">
+    <value>Stats storage</value>
+  </data>
+  <data name="Guide.GameSpy.LookupsNote" xml:space="preserve">
+    <value>Each game uses some of these. The patcher changes them all at once, which is why the domain is swapped rather than individual hostnames.</value>
+  </data>
+  <data name="Guide.GameSpy.NotWorkingHeading" xml:space="preserve">
+    <value>When patching doesn't work</value>
+  </data>
+  <data name="Guide.GameSpy.CopyProtection" xml:space="preserve">
+    <value>&lt;strong&gt;Copy protection.&lt;/strong&gt; SafeDisc and SecuROM keep the executable encrypted on disk, so the hostnames can't be seen. The patcher says so when it recognises one. Use the &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt;.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.GameSpy.NothingFound" xml:space="preserve">
+    <value>&lt;strong&gt;Nothing found.&lt;/strong&gt; Try the other executables and the &lt;code&gt;.dll&lt;/code&gt; files in the game's folder. If none mentions &lt;code&gt;gamespy.com&lt;/code&gt;, the game may build the name at run time; the hosts file still works.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.GameSpy.Logins" xml:space="preserve">
+    <value>&lt;strong&gt;Logins.&lt;/strong&gt; Games that sign in with a GameSpy account work with accounts created from the game's own sign-up screen. Games that check a login certificate against GameSpy's signing key, or use GameSpy's later web services, aren't supported yet.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.GameSpy.TriedHeading" xml:space="preserve">
+    <value>Tried so far</value>
+  </data>
+  <data name="Guide.GameSpy.Tried" xml:space="preserve">
+    <value>Battlefield 1942 1.61 has been played end to end against a node (see &lt;a href="/guides/battlefield-1942"&gt;its guide&lt;/a&gt;). The patcher has been checked against the Battlefield 1942 and Neverwinter Nights 1.69 client and server executables, where it finds the master, list and Peerchat hostnames.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.HalfLife.Intro" xml:space="preserve">
+    <value>Radar is a Half-Life (GoldSrc) master on udp/27010, for Valve's games and mods and for Xash3D. Valve's own masters are gone, and current Xash3D builds read a published list instead of asking a master, so a node is mostly useful for LANs and for Xash3D builds pointed at it.</value>
+  </data>
+  <data name="Guide.HalfLife.XashConfig" xml:space="preserve">
+    <value>Xash3D reads its masters from &lt;code&gt;xashcomm.lst&lt;/code&gt; in the game's folder, one per line. Add the node (the master port is 27010):</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.HalfLife.XashSession" xml:space="preserve">
+    <value>Or, for one session, in the console:</value>
+    <comment>Followed by a console command.</comment>
+  </data>
+  <data name="Guide.HalfLife.GoldSrcHeading" xml:space="preserve">
+    <value>GoldSrc dedicated servers</value>
+  </data>
+  <data name="Guide.HalfLife.GoldSrc" xml:space="preserve">
+    <value>A server only sends heartbeats with &lt;code&gt;sv_lan 0&lt;/code&gt;. How a current Steam build is pointed at a master other than Valve's, and whether it still sends the heartbeat at all, hasn't been checked yet.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.HostsFile.Intro" xml:space="preserve">
+    <value>Every computer checks its &lt;em&gt;hosts file&lt;/em&gt; before asking DNS where a hostname is. A line in it sends a game's built-in hostnames to a Radar node, without touching the game. It's the way to go for copy-protected executables that can't be patched, and for trying a node out before patching anything.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.HostsFile.Catch" xml:space="preserve">
+    <value>The catch: the hosts file affects the whole computer (a redirected &lt;code&gt;gamespy.com&lt;/code&gt; name is redirected for every program), and it can't hold wildcards, so each name needs its own line.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.HostsFile.EditingHeading" xml:space="preserve">
+    <value>Editing it</value>
+  </data>
+  <data name="Guide.HostsFile.Windows" xml:space="preserve">
+    <value>&lt;strong&gt;Windows:&lt;/strong&gt; &lt;code&gt;C:\Windows\System32\drivers\etc\hosts&lt;/code&gt;. Open Notepad as administrator (right-click, &lt;em&gt;Run as administrator&lt;/em&gt;), then open the file from there. Afterwards run &lt;code&gt;ipconfig /flushdns&lt;/code&gt;.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.HostsFile.LinuxMac" xml:space="preserve">
+    <value>&lt;strong&gt;Linux and macOS:&lt;/strong&gt; &lt;code&gt;/etc/hosts&lt;/code&gt;, with &lt;code&gt;sudo&lt;/code&gt;.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.HostsFile.SaveCopy" xml:space="preserve">
+    <value>Save a copy first. Each line is an address, then the names that should go to it.</value>
+  </data>
+  <data name="Guide.HostsFile.GameSpyHeading" xml:space="preserve">
+    <value>Lines for a GameSpy game</value>
+  </data>
+  <data name="Guide.HostsFile.GameNamePlaceholder" xml:space="preserve">
+    <value>GameSpy game name, e.g. bfield1942</value>
+  </data>
+  <data name="Guide.HostsFile.GameNameLabel" xml:space="preserve">
+    <value>GameSpy game name</value>
+  </data>
+  <data name="Guide.HostsFile.ShowLines" xml:space="preserve">
+    <value>Show lines</value>
+  </data>
+  <data name="Guide.HostsFile.GameNameHelp" xml:space="preserve">
+    <value>GameSpy games are known by a short name (&lt;code&gt;bfield1942&lt;/code&gt;, &lt;code&gt;nwn&lt;/code&gt;, &lt;code&gt;ut&lt;/code&gt;). The box suggests the games with servers up right now; for others, the name is in the &lt;code&gt;gamename&lt;/code&gt; of the game's GameSpy hostnames, which the &lt;a href="/patcher"&gt;patcher&lt;/a&gt; shows.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.HostsFile.LinesFor" xml:space="preserve">
+    <value>These lines are for &lt;strong&gt;{0}&lt;/strong&gt;.</value>
+    <comment>HTML. {0} = the game's display name (HTML-encoded).</comment>
+  </data>
+  <data name="Guide.HostsFile.ReplaceAddress" xml:space="preserve">
+    <value>Replace &lt;code&gt;&amp;lt;node address&amp;gt;&lt;/code&gt; with your node's IP address: a hostname can't go in the hosts file.</value>
+    <comment>HTML. "&lt;node address&gt;" is the placeholder shown in the hosts lines above.</comment>
+  </data>
+  <data name="Guide.HostsFile.OtherHeading" xml:space="preserve">
+    <value>Other games</value>
+  </data>
+  <data name="Guide.HostsFile.OtherIntro" xml:space="preserve">
+    <value>The same idea works for any built-in hostname. The ones Radar answers for:</value>
+  </data>
+  <data name="Guide.HostsFile.TableGame" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="Guide.HostsFile.TableHostnames" xml:space="preserve">
+    <value>Hostnames</value>
+  </data>
+  <data name="Guide.HostsFile.TribesNextHosts" xml:space="preserve">
+    <value>&lt;code&gt;master.tribesnext.com&lt;/code&gt;, &lt;code&gt;www.tribesnext.com&lt;/code&gt; (port 80 on the node)</value>
+    <comment>HTML. A hostnames table cell.</comment>
+  </data>
+  <data name="Guide.IdTech4.Intro" xml:space="preserve">
+    <value>Doom 3, Quake 4 and Prey share one master protocol, which Radar answers on udp/27650. Servers can be pointed at a node with a setting; the in-game browser can't, because the variable it reads is read-only.</value>
+  </data>
+  <data name="Guide.IdTech4.ServersHeading" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Guide.IdTech4.Servers" xml:space="preserve">
+    <value>Servers send heartbeats to every master in &lt;code&gt;net_master0&lt;/code&gt; to &lt;code&gt;net_master4&lt;/code&gt;. The first is the game's own; set another on the command line:</value>
+    <comment>HTML. Followed by a command-line sample.</comment>
+  </data>
+  <data name="Guide.IdTech4.BrowserHeading" xml:space="preserve">
+    <value>The in-game browser</value>
+  </data>
+  <data name="Guide.IdTech4.Browser" xml:space="preserve">
+    <value>Browsers only ask &lt;code&gt;net_master0&lt;/code&gt;, which is built in and can't be changed from the console. Their CD-key checks go there too. Patch the game's executable with the &lt;a href="/patcher"&gt;patcher&lt;/a&gt;, or redirect the hostname in your &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt;:</value>
+    <comment>HTML. Followed by a table of built-in masters.</comment>
+  </data>
+  <data name="Guide.IdTech4.TableGame" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="Guide.IdTech4.TableBuiltIn" xml:space="preserve">
+    <value>Built-in master</value>
+  </data>
+  <data name="Guide.IdTech4.TablePatchedTo" xml:space="preserve">
+    <value>Patched to</value>
+  </data>
+  <data name="Guide.IdTech4.Versions" xml:space="preserve">
+    <value>Browsers only see servers running exactly their version (Doom 3 1.3.1, Quake 4 1.4.2). The node answers CD-key checks with "OK"; without an answer, a server lets the player in after a few seconds anyway.</value>
+  </data>
+  <data name="Guide.IdTech4.Prey" xml:space="preserve">
+    <value>Prey's master has been tried in principle only; its version number hasn't been confirmed.</value>
+  </data>
+  <data name="Guide.OpenRCT2.Intro" xml:space="preserve">
+    <value>OpenRCT2 reads its master from &lt;code&gt;master_server_url&lt;/code&gt; in the &lt;code&gt;[network]&lt;/code&gt; section of &lt;code&gt;config.ini&lt;/code&gt; (in the OpenRCT2 user folder). Servers register there, and the server browser reads its list from the same address. A node answers at &lt;code&gt;{0}&lt;/code&gt;.</value>
+    <comment>HTML. {0} = the node's OpenRCT2 master URL (HTML-encoded).</comment>
+  </data>
+  <data name="Guide.OpenRCT2.ServersHeading" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Guide.OpenRCT2.ServersConfig" xml:space="preserve">
+    <value>In the server's &lt;code&gt;config.ini&lt;/code&gt;:</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.OpenRCT2.ServersNote" xml:space="preserve">
+    <value>Before listing a server, the node asks the server's game port (tcp/11753 by default) for its game info, as the official master does, so that port has to be open. A server behind a different public address can name it with &lt;code&gt;advertise_address&lt;/code&gt;. The node lists IPv4 servers only. A server that registers over IPv6 is told to try again, and OpenRCT2 then retries over IPv4.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.OpenRCT2.PlayersHeading" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="Guide.OpenRCT2.Players" xml:space="preserve">
+    <value>Set the same &lt;code&gt;master_server_url&lt;/code&gt; in the player's &lt;code&gt;config.ini&lt;/code&gt;, then open the server list. The node's list also has the servers it pulls from servers.openrct2.io.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.Quake3.Intro" xml:space="preserve">
+    <value>Radar is a Quake III master on udp/27950, the same port and protocol as id's master and dpmaster, so ioquake3, OpenArena and the other engines built on the Quake III source work with it. Masters are console variables, so no patching is needed for most builds.</value>
+  </data>
+  <data name="Guide.Quake3.ServersHeading" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Guide.Quake3.Servers" xml:space="preserve">
+    <value>A server sends heartbeats to every master in &lt;code&gt;sv_master1&lt;/code&gt; to &lt;code&gt;sv_master5&lt;/code&gt;. Use a free slot so the server stays listed on the others too, in its config or on the command line:</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.Quake3.ServersPort" xml:space="preserve">
+    <value>The server's own port must be reachable: the node queries it before listing it.</value>
+  </data>
+  <data name="Guide.Quake3.BrowserHeading" xml:space="preserve">
+    <value>The in-game browser</value>
+  </data>
+  <data name="Guide.Quake3.Browser" xml:space="preserve">
+    <value>ioquake3 and most engines based on it fetch the Internet list from the same &lt;code&gt;sv_master&lt;/code&gt; variables, so the line above does for players too. Builds that only ask a master built into the executable can be patched: the &lt;a href="/patcher"&gt;patcher&lt;/a&gt; finds &lt;code&gt;quake3arena.com&lt;/code&gt; and &lt;code&gt;idsoftware.com&lt;/code&gt; hostnames.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.Quake3.OwnPortsHeading" xml:space="preserve">
+    <value>Games on their own master ports</value>
+  </data>
+  <data name="Guide.Quake3.OwnPorts" xml:space="preserve">
+    <value>Some Quake III engine games, such as Jedi Outcast and Jedi Academy, talk to a master on a port of their own and don't say which game they are. A node lists them only if its operator has set up a listener for that game's port, so check the node's documentation before pointing one at it.</value>
+  </data>
+  <data name="Guide.Tes3mp.Intro" xml:space="preserve">
+    <value>TES3MP reads its master from its config files: the server's &lt;code&gt;[MasterServer]&lt;/code&gt; section and the browser's &lt;code&gt;[Master]&lt;/code&gt; section. Radar runs the master on udp/25561, the official master's port.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.Tes3mp.ServersHeading" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Guide.Tes3mp.ServersConfig" xml:space="preserve">
+    <value>In &lt;code&gt;tes3mp-server-default.cfg&lt;/code&gt; (or the copy in the server's user folder):</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.Tes3mp.ServersNote" xml:space="preserve">
+    <value>The server announces itself from its game port and stays connected, sending a keep-alive every &lt;code&gt;rate&lt;/code&gt; milliseconds (10 seconds by default). It's listed under the address the node sees, and drops off a minute after it goes quiet, or as soon as it shuts down.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.Tes3mp.PlayersHeading" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="Guide.Tes3mp.PlayersConfig" xml:space="preserve">
+    <value>In &lt;code&gt;tes3mp-client-default.cfg&lt;/code&gt;, which the server browser reads:</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.Tes3mp.PlayersNote" xml:space="preserve">
+    <value>The node's list also has the servers it pulls from master.tes3mp.com.</value>
+  </data>
+  <data name="Guide.Tribes.Intro" xml:space="preserve">
+    <value>Radar runs the masters of the Dynamix games: Starsiege: Tribes on udp/28000, Starsiege on udp/29000, and Tribes 2 on udp/28002, plus the HTTP master the TribesNext patch uses. The masters have been checked against the live community masters and servers; pointing a real game at a node hasn't been tried yet.</value>
+  </data>
+  <data name="Guide.Tribes.StarsiegeTribes" xml:space="preserve">
+    <value>The community patches point the game at &lt;code&gt;t1m1.tribes1.co:28000&lt;/code&gt; and several other masters, set in the patch's master settings. Replace one with &lt;code&gt;{0}:28000&lt;/code&gt;, or redirect &lt;code&gt;t1m1.tribes1.co&lt;/code&gt; in your &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt;.</value>
+    <comment>HTML. {0} = the node's master hostname (HTML-encoded).</comment>
+  </data>
+  <data name="Guide.Tribes.Starsiege" xml:space="preserve">
+    <value>The rerelease lists its masters in &lt;code&gt;Scripts/master.cs&lt;/code&gt; as &lt;code&gt;$Inet::Master1&lt;/code&gt; and on, with &lt;code&gt;master1.starsiegeplayers.com:29000&lt;/code&gt; first. Change one of them to &lt;code&gt;{0}:29000&lt;/code&gt;, keeping the rest of the line as it is.</value>
+    <comment>HTML. {0} = the node's master hostname (HTML-encoded).</comment>
+  </data>
+  <data name="Guide.Tribes.TribesNextHeading" xml:space="preserve">
+    <value>Tribes 2 with TribesNext</value>
+  </data>
+  <data name="Guide.Tribes.TribesNext" xml:space="preserve">
+    <value>TribesNext doesn't use the UDP master. Its scripts make HTTP requests to &lt;code&gt;master.tribesnext.com&lt;/code&gt; and &lt;code&gt;www.tribesnext.com&lt;/code&gt; on port 80, so both names have to reach a node that answers on port 80, through your &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt; or DNS. Player accounts are still checked by TribesNext's own authentication servers.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.UnrealTournament.Intro" xml:space="preserve">
+    <value>Unreal Tournament (1999) and the games on its engine read their masters from their INI file, so no patching is needed. They speak GameSpy's first-generation protocols, which Radar answers on udp/27900 (servers) and tcp/28900 (the browser). The game's GameSpy name is &lt;code&gt;ut&lt;/code&gt;.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.UnrealTournament.ServersHeading" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Guide.UnrealTournament.Servers" xml:space="preserve">
+    <value>In &lt;code&gt;System/UnrealTournament.ini&lt;/code&gt;, under &lt;code&gt;[Engine.GameEngine]&lt;/code&gt;, each &lt;code&gt;ServerActors=IpServer.UdpServerUplink&lt;/code&gt; line is a master the server reports to. Add one for the node (keep the others if you want the server listed there too):</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.UnrealTournament.BrowserHeading" xml:space="preserve">
+    <value>The in-game browser</value>
+  </data>
+  <data name="Guide.UnrealTournament.Browser" xml:space="preserve">
+    <value>Under &lt;code&gt;[UBrowserAll]&lt;/code&gt;, the &lt;code&gt;ListFactories&lt;/code&gt; lines are the masters the browser asks. Point the first at the node, and turn off the fallback, which otherwise goes back to the old defaults:</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.UnrealTournament.OtherHeading" xml:space="preserve">
+    <value>Other games on the engine</value>
+  </data>
+  <data name="Guide.UnrealTournament.Other" xml:space="preserve">
+    <value>Deus Ex, Rune, Tactical Ops and other games of the time keep the same settings in their own INI files, with their own &lt;code&gt;GameName&lt;/code&gt;. The &lt;a href="/patcher"&gt;patcher&lt;/a&gt; can edit an INI file too: tick the Epic Games rule to swap &lt;code&gt;epicgames.com&lt;/code&gt; masters for &lt;code&gt;{0}&lt;/code&gt; ones, and it changes &lt;code&gt;gamespy.com&lt;/code&gt; masters such as &lt;code&gt;master0.gamespy.com&lt;/code&gt; by default.</value>
+    <comment>HTML. {0} = the domain patched games use (HTML-encoded).</comment>
+  </data>
+  <data name="Guide.Ut2004.Intro" xml:space="preserve">
+    <value>Unreal Tournament 2004 talks to its master over TCP on port 28902, and reads the master's address from &lt;code&gt;System/UT2004.ini&lt;/code&gt;. A UT2004 3369 dedicated server has registered with a Radar node this way.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.Ut2004.ServerHeading" xml:space="preserve">
+    <value>Server and game</value>
+  </data>
+  <data name="Guide.Ut2004.ServerConfig" xml:space="preserve">
+    <value>Replace the &lt;code&gt;MasterServerList&lt;/code&gt; lines under &lt;code&gt;[IpDrv.MasterServerLink]&lt;/code&gt;:</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.Ut2004.ServerNote" xml:space="preserve">
+    <value>The same setting serves the dedicated server and the in-game browser.</value>
+  </data>
+  <data name="Guide.Ut2004.NotesHeading" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Guide.Ut2004.NoteUdp" xml:space="preserve">
+    <value>Before listing a server, the node asks it to send a UDP packet to udp/28902 from each of its ports, to learn its ports as seen from outside. If a firewall blocks that, the server is still listed on the port it reports.</value>
+  </data>
+  <data name="Guide.Ut2004.NoteKeys" xml:space="preserve">
+    <value>CD keys aren't checked: Epic's key database is gone.</value>
+  </data>
+  <data name="Guide.Ut2004.NoteQueryPort" xml:space="preserve">
+    <value>Players' scores, pings and teams come from the server's own query port (game port + 1), so open it as well as the game port.</value>
+  </data>
+</root>

@@ -1,0 +1,19 @@
+@page "/guides/ut2004"
+@inherits GuideBase
+
+<GuideArticle Slug="ut2004">
+    <p>@((MarkupString)SiteStrings.Guide_Ut2004_Intro)</p>
+
+    <h2>@SiteStrings.Guide_Ut2004_ServerHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_Ut2004_ServerConfig)</p>
+    <pre><code>[IpDrv.MasterServerLink]
+MasterServerList=(Address="@Master",Port=28902)</code></pre>
+    <p>@SiteStrings.Guide_Ut2004_ServerNote</p>
+
+    <h2>@SiteStrings.Guide_Ut2004_NotesHeading</h2>
+    <ul>
+        <li>@SiteStrings.Guide_Ut2004_NoteUdp</li>
+        <li>@SiteStrings.Guide_Ut2004_NoteKeys</li>
+        <li>@SiteStrings.Guide_Ut2004_NoteQueryPort</li>
+    </ul>
+</GuideArticle>

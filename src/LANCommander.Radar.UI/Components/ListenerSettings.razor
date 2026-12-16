@@ -8,6 +8,8 @@
 @using LANCommander.Radar.Protocols.IdTech4
 @using LANCommander.Radar.Protocols.Cube
 @using LANCommander.Radar.Protocols.Doom
+@using LANCommander.Radar.Protocols.OpenRCT2
+@using LANCommander.Radar.Protocols.Tes3mp
 @inject RadarConfiguration Radar
 @inject NotificationService Notifications
 @inject AlertService Alerts
@@ -16,28 +18,28 @@
     Turns each master on or off and moves its ports. Spans every protocol's options section, so it
     saves each one, and only the properties shown here. Listeners bind at startup: a restart applies it.
 *@
-<Card Panel Title="Listeners" Subtitle="Open these ports to the internet for game servers and browsers to reach the node">
+<Card Panel Title="@UIStrings.Listener_Title" Subtitle="@UIStrings.Listener_Subtitle">
     <Extra>
         @if (_customized)
         {
-            <Tooltip Title="Differs from the built-in default">
-                <Tag Small Info>Customized</Tag>
+            <Tooltip Title="@UIStrings.Listener_Customized_Tooltip">
+                <Tag Small Info>@UIStrings.Listener_Customized</Tag>
             </Tooltip>
         }
-        <Tooltip Title="Listeners open their ports at startup">
-            <Tag Small>Restart to apply</Tag>
+        <Tooltip Title="@UIStrings.Listener_RestartToApply_Tooltip">
+            <Tag Small>@UIStrings.Listener_RestartToApply</Tag>
         </Tooltip>
     </Extra>
     <ChildContent>
         <Table TItem="Service" Items="_services" NoPaging Small Frameless Key="s => s.Name">
                 <Columns>
-                    <TemplateColumn TItem="Service" Title="Service">
+                    <TemplateColumn TItem="Service" Title="@UIStrings.Listener_Column_Service">
                         <Flex Vertical Align="Align.Start">
                             <span>@context.Name</span>
                             <Typography Secondary Small>@context.Used</Typography>
                         </Flex>
                     </TemplateColumn>
-                    <TemplateColumn TItem="Service" Title="On" Width="80px">
+                    <TemplateColumn TItem="Service" Title="@UIStrings.Listener_Column_On" Width="80px">
                         @if (context.Parent is { } parent && !parent())
                         {
                             <Tooltip Title="@context.ParentOff">
@@ -46,19 +48,19 @@
                         }
                         else
                         {
-                            <Switch Value="context.Enabled()" ValueChanged="(bool on) => context.SetEnabled(on)" aria-label="@($"{context.Name} on")" />
+                            <Switch Value="context.Enabled()" ValueChanged="(bool on) => context.SetEnabled(on)" aria-label="@string.Format(UIStrings.Listener_OnLabel, context.Name)" />
                         }
                     </TemplateColumn>
-                    <TemplateColumn TItem="Service" Title="Ports" Width="340px">
+                    <TemplateColumn TItem="Service" Title="@UIStrings.Listener_Column_Ports" Width="340px">
                         @if (context.Ports.Count == 0)
                         {
-                            <Typography Secondary Small>The web interface's own port (HTTP)</Typography>
+                            <Typography Secondary Small>@UIStrings.Listener_WebPort</Typography>
                         }
                         <Flex Wrap Gap="Gap.Small">
                             @foreach (var port in context.Ports)
                             {
                                 <Flex @key="port.Label" Gap="Gap.Small" Align="Align.Center">
-                                    <NumberInput TValue="int" Value="port.Get()" ValueChanged="(int value) => port.Set(value)" Min="1" Max="65535" NoButtons Style="width: 90px" aria-label="@($"{context.Name} {port.Label} port")" />
+                                    <NumberInput TValue="int" Value="port.Get()" ValueChanged="(int value) => port.Set(value)" Min="1" Max="65535" NoButtons Style="width: 90px" aria-label="@string.Format(UIStrings.Listener_PortLabel, context.Name, port.Label)" />
                                     <Typography Secondary Small>@port.Label</Typography>
                                 </Flex>
                             }
@@ -70,14 +72,14 @@
     <Footer>
         <Flex Gap="Gap.Small" Justify="Justify.SpaceBetween" Align="Align.Center">
             <Typography Secondary Small>
-                Extra single-game ports (Quake 3 engine listeners, Call of Duty authorize, Torque listeners) have no editor here yet.
+                @UIStrings.Listener_NoEditorNote
             </Typography>
             <Flex Gap="Gap.Small">
                 @if (_customized)
                 {
-                    <Button Text OnClick="ResetAsync">Reset to defaults</Button>
+                    <Button Text OnClick="ResetAsync">@UIStrings.Listener_ResetToDefaults</Button>
                 }
-                <Button Primary OnClick="SaveAsync" Loading="_saving">Save</Button>
+                <Button Primary OnClick="SaveAsync" Loading="_saving">@UIStrings.Listener_Save</Button>
             </Flex>
         </Flex>
     </Footer>
@@ -98,6 +100,8 @@
     IdTech4Options _idTech4 = new();
     CubeOptions _cube = new();
     DoomOptions _doom = new();
+    OpenRCT2Options _openRct2 = new();
+    Tes3mpOptions _tes3mp = new();
 
     List<Service> _services = [];
     bool _customized;
@@ -112,6 +116,7 @@
 
     static readonly string[] PresenceProperties = [nameof(PresenceOptions.Enabled), nameof(PresenceOptions.ConnectionManagerPort), nameof(PresenceOptions.SearchManagerPort)];
     static readonly string[] EnabledAndPort = ["Enabled", "Port"];
+    static readonly string[] EnabledOnly = ["Enabled"];
     static readonly string[] QuakeProperties = [nameof(QuakeOptions.QuakeWorld), nameof(QuakeOptions.Quake2)];
     static readonly string[] TribesProperties = [nameof(TribesOptions.Tribes1), nameof(TribesOptions.Starsiege), nameof(TribesOptions.Torque), nameof(TribesOptions.TribesNext)];
     static readonly string[] CubeProperties = [nameof(CubeOptions.Sauerbraten), nameof(CubeOptions.Tesseract)];
@@ -131,6 +136,8 @@
         _idTech4 = Radar.Get<IdTech4Options>(IdTech4Options.SectionName);
         _cube = Radar.Get<CubeOptions>(CubeOptions.SectionName);
         _doom = Radar.Get<DoomOptions>(DoomOptions.SectionName);
+        _openRct2 = Radar.Get<OpenRCT2Options>(OpenRCT2Options.SectionName);
+        _tes3mp = Radar.Get<Tes3mpOptions>(Tes3mpOptions.SectionName);
 
         _customized =
             Radar.IsCustomized<GameSpyOptions>(GameSpyOptions.SectionName, GameSpyProperties) ||
@@ -142,51 +149,63 @@
             Radar.IsCustomized<HalfLifeOptions>(HalfLifeOptions.SectionName, EnabledAndPort) ||
             Radar.IsCustomized<IdTech4Options>(IdTech4Options.SectionName, EnabledAndPort) ||
             Radar.IsCustomized<CubeOptions>(CubeOptions.SectionName, CubeProperties) ||
-            Radar.IsCustomized<DoomOptions>(DoomOptions.SectionName, DoomProperties);
+            Radar.IsCustomized<DoomOptions>(DoomOptions.SectionName, DoomProperties) ||
+            Radar.IsCustomized<OpenRCT2Options>(OpenRCT2Options.SectionName, EnabledOnly) ||
+            Radar.IsCustomized<Tes3mpOptions>(Tes3mpOptions.SectionName, EnabledAndPort);
 
         var gs = _gameSpy;
         var gp = _presence;
         Func<bool> gameSpyOn = () => gs.Enabled;
-        const string gameSpyOff = "Turn on the GameSpy master first";
+        var gameSpyOff = UIStrings.Listener_GameSpyOff;
+        var cubeOff = UIStrings.Listener_CubeOff;
+        var serversAndBrowsers = UIStrings.Listener_ServersAndBrowsers;
 
         _services =
         [
-            new("GameSpy master", "Heartbeats (QR1/QR2), the legacy list, Server Browsing v2 and group rooms", () => gs.Enabled, v => gs.Enabled = v,
+            new(MasterName("GameSpy"), UIStrings.Listener_GameSpyMaster_Used, () => gs.Enabled, v => gs.Enabled = v,
             [
-                new("udp heartbeats", () => gs.HeartbeatPort, v => gs.HeartbeatPort = v),
-                new("tcp list", () => gs.ListPort, v => gs.ListPort = v),
-                new("tcp browser", () => gs.ServerBrowserPort, v => gs.ServerBrowserPort = v),
+                new(UIStrings.Listener_Port_UdpHeartbeats, () => gs.HeartbeatPort, v => gs.HeartbeatPort = v),
+                new(UIStrings.Listener_Port_TcpList, () => gs.ListPort, v => gs.ListPort = v),
+                new(UIStrings.Listener_Port_TcpBrowser, () => gs.ServerBrowserPort, v => gs.ServerBrowserPort = v),
             ]),
-            new("GameSpy NAT negotiation", "Players joining hosts behind NAT", () => gs.NatNegEnabled, v => gs.NatNegEnabled = v,
+            new(UIStrings.Listener_GameSpyNatNeg, UIStrings.Listener_GameSpyNatNeg_Used, () => gs.NatNegEnabled, v => gs.NatNegEnabled = v,
                 [new("udp", () => gs.NatNegPort, v => gs.NatNegPort = v)], gameSpyOn, gameSpyOff),
-            new("GameSpy Peerchat", "Lobbies and staging rooms of peer-to-peer games", () => gs.PeerchatEnabled, v => gs.PeerchatEnabled = v,
+            new("GameSpy Peerchat", UIStrings.Listener_GameSpyPeerchat_Used, () => gs.PeerchatEnabled, v => gs.PeerchatEnabled = v,
                 [new("tcp", () => gs.PeerchatPort, v => gs.PeerchatPort = v)], gameSpyOn, gameSpyOff),
-            new("GameSpy Presence", "Accounts, buddies and status (gpcm, gpsp)", () => gp.Enabled, v => gp.Enabled = v,
+            new("GameSpy Presence", UIStrings.Listener_GameSpyPresence_Used, () => gp.Enabled, v => gp.Enabled = v,
             [
                 new("tcp gpcm", () => gp.ConnectionManagerPort, v => gp.ConnectionManagerPort = v),
                 new("tcp gpsp", () => gp.SearchManagerPort, v => gp.SearchManagerPort = v),
             ], gameSpyOn, gameSpyOff),
-            new("GameSpy stats", "Persistent player data (gamestats)", () => gs.GameStatsEnabled, v => gs.GameStatsEnabled = v,
+            new(UIStrings.Listener_GameSpyStats, UIStrings.Listener_GameSpyStats_Used, () => gs.GameStatsEnabled, v => gs.GameStatsEnabled = v,
                 [new("tcp", () => gs.GameStatsPort, v => gs.GameStatsPort = v)], gameSpyOn, gameSpyOff),
-            new("Quake 3 / dpmaster", "Servers and browsers", () => _quake3.Enabled, v => _quake3.Enabled = v,
+            new("Quake 3 / dpmaster", serversAndBrowsers, () => _quake3.Enabled, v => _quake3.Enabled = v,
                 [new("udp", () => _quake3.Port, v => _quake3.Port = v)]),
-            Master("QuakeWorld master", "Servers and browsers", () => _quake.QuakeWorld.Enabled, v => _quake.QuakeWorld.Enabled = v, () => _quake.QuakeWorld.Port, v => _quake.QuakeWorld.Port = v, "udp"),
-            Master("Quake II master", "Servers and browsers; may share the GameSpy heartbeat port", () => _quake.Quake2.Enabled, v => _quake.Quake2.Enabled = v, () => _quake.Quake2.Port, v => _quake.Quake2.Port = v, "udp"),
-            Master("Unreal Engine 2 master", "Servers and browsers (UT2004), plus port detection", () => _unreal.Enabled, v => _unreal.Enabled = v, () => _unreal.Port, v => _unreal.Port = v, "tcp+udp"),
-            Master("Starsiege: Tribes master", "Servers and browsers", () => _tribes.Tribes1.Enabled, v => _tribes.Tribes1.Enabled = v, () => _tribes.Tribes1.Port, v => _tribes.Tribes1.Port = v, "udp"),
-            Master("Starsiege master", "Servers and browsers", () => _tribes.Starsiege.Enabled, v => _tribes.Starsiege.Enabled = v, () => _tribes.Starsiege.Port, v => _tribes.Starsiege.Port = v, "udp"),
-            Master("Tribes 2 / Torque master", "Servers and browsers", () => _tribes.Torque.Enabled, v => _tribes.Torque.Enabled = v, () => _tribes.Torque.Port, v => _tribes.Torque.Port = v, "udp"),
-            new("TribesNext master", "Tribes 2 servers and browsers over HTTP", () => _tribes.TribesNext.Enabled, v => _tribes.TribesNext.Enabled = v, []),
-            Master("Half-Life master", "Servers and browsers (GoldSrc, Xash3D)", () => _halfLife.Enabled, v => _halfLife.Enabled = v, () => _halfLife.Port, v => _halfLife.Port = v, "udp"),
-            Master("id Tech 4 master", "Servers and browsers (Doom 3, Quake 4, Prey)", () => _idTech4.Enabled, v => _idTech4.Enabled = v, () => _idTech4.Port, v => _idTech4.Port = v, "udp"),
-            Master("Sauerbraten master", "Servers and browsers (Cube 2)", () => _cube.Sauerbraten.Enabled, v => _cube.Sauerbraten.Enabled = v, () => _cube.Sauerbraten.Port, v => _cube.Sauerbraten.Port = v, "tcp",
-                () => _cube.Enabled, "Cube masters are turned off (Radar:Cube:Enabled)"),
-            Master("Tesseract master", "Servers and browsers", () => _cube.Tesseract.Enabled, v => _cube.Tesseract.Enabled = v, () => _cube.Tesseract.Port, v => _cube.Tesseract.Port = v, "tcp",
-                () => _cube.Enabled, "Cube masters are turned off (Radar:Cube:Enabled)"),
-            Master("Zandronum master", "Servers and launchers (Doomseeker)", () => _doom.Zandronum.Enabled, v => _doom.Zandronum.Enabled = v, () => _doom.Zandronum.Port, v => _doom.Zandronum.Port = v, "udp"),
-            Master("Odamex master", "Servers and launchers (Odalaunch, Doomseeker)", () => _doom.Odamex.Enabled, v => _doom.Odamex.Enabled = v, () => _doom.Odamex.Port, v => _doom.Odamex.Port = v, "udp"),
+            Master(MasterName("QuakeWorld"), serversAndBrowsers, () => _quake.QuakeWorld.Enabled, v => _quake.QuakeWorld.Enabled = v, () => _quake.QuakeWorld.Port, v => _quake.QuakeWorld.Port = v, "udp"),
+            Master(MasterName("Quake II"), UIStrings.Listener_Quake2_Used, () => _quake.Quake2.Enabled, v => _quake.Quake2.Enabled = v, () => _quake.Quake2.Port, v => _quake.Quake2.Port = v, "udp"),
+            Master(MasterName("Unreal Engine 2"), UIStrings.Listener_Unreal_Used, () => _unreal.Enabled, v => _unreal.Enabled = v, () => _unreal.Port, v => _unreal.Port = v, "tcp+udp"),
+            Master(MasterName("Starsiege: Tribes"), serversAndBrowsers, () => _tribes.Tribes1.Enabled, v => _tribes.Tribes1.Enabled = v, () => _tribes.Tribes1.Port, v => _tribes.Tribes1.Port = v, "udp"),
+            Master(MasterName("Starsiege"), serversAndBrowsers, () => _tribes.Starsiege.Enabled, v => _tribes.Starsiege.Enabled = v, () => _tribes.Starsiege.Port, v => _tribes.Starsiege.Port = v, "udp"),
+            Master(MasterName("Tribes 2 / Torque"), serversAndBrowsers, () => _tribes.Torque.Enabled, v => _tribes.Torque.Enabled = v, () => _tribes.Torque.Port, v => _tribes.Torque.Port = v, "udp"),
+            new(MasterName("TribesNext"), UIStrings.Listener_TribesNext_Used, () => _tribes.TribesNext.Enabled, v => _tribes.TribesNext.Enabled = v, []),
+            Master(MasterName("Half-Life"), ServersAndBrowsersFor("GoldSrc, Xash3D"), () => _halfLife.Enabled, v => _halfLife.Enabled = v, () => _halfLife.Port, v => _halfLife.Port = v, "udp"),
+            Master(MasterName("id Tech 4"), ServersAndBrowsersFor("Doom 3, Quake 4, Prey"), () => _idTech4.Enabled, v => _idTech4.Enabled = v, () => _idTech4.Port, v => _idTech4.Port = v, "udp"),
+            Master(MasterName("Sauerbraten"), ServersAndBrowsersFor("Cube 2"), () => _cube.Sauerbraten.Enabled, v => _cube.Sauerbraten.Enabled = v, () => _cube.Sauerbraten.Port, v => _cube.Sauerbraten.Port = v, "tcp",
+                () => _cube.Enabled, cubeOff),
+            Master(MasterName("Tesseract"), serversAndBrowsers, () => _cube.Tesseract.Enabled, v => _cube.Tesseract.Enabled = v, () => _cube.Tesseract.Port, v => _cube.Tesseract.Port = v, "tcp",
+                () => _cube.Enabled, cubeOff),
+            Master(MasterName("Zandronum"), ServersAndLaunchersFor("Doomseeker"), () => _doom.Zandronum.Enabled, v => _doom.Zandronum.Enabled = v, () => _doom.Zandronum.Port, v => _doom.Zandronum.Port = v, "udp"),
+            Master(MasterName("Odamex"), ServersAndLaunchersFor("Odalaunch, Doomseeker"), () => _doom.Odamex.Enabled, v => _doom.Odamex.Enabled = v, () => _doom.Odamex.Port, v => _doom.Odamex.Port = v, "udp"),
+            new(MasterName("OpenRCT2"), string.Format(UIStrings.Listener_OpenRCT2_Used, OpenRCT2Endpoints.Route), () => _openRct2.Enabled, v => _openRct2.Enabled = v, []),
+            Master(MasterName("TES3MP"), ServersAndBrowsersFor("RakNet"), () => _tes3mp.Enabled, v => _tes3mp.Enabled = v, () => _tes3mp.Port, v => _tes3mp.Port = v, "udp"),
         ];
     }
+
+    static string MasterName(string protocol) => string.Format(UIStrings.Listener_MasterName, protocol);
+
+    static string ServersAndBrowsersFor(string games) => string.Format(UIStrings.Listener_ServersAndBrowsersFor, games);
+
+    static string ServersAndLaunchersFor(string launchers) => string.Format(UIStrings.Listener_ServersAndLaunchersFor, launchers);
 
     /// <summary>A master with one switch and one port.</summary>
     static Service Master(string name, string used, Func<bool> enabled, Action<bool> setEnabled, Func<int> port, Action<int> setPort, string transport, Func<bool>? parent = null, string? parentOff = null) =>
@@ -197,7 +216,7 @@
         foreach (var service in _services)
             foreach (var port in service.Ports)
                 if (port.Get() is < 1 or > 65535)
-                    return $"{service.Name}: {port.Label} must be between 1 and 65535.";
+                    return string.Format(UIStrings.Listener_Error_Port, service.Name, port.Label);
 
         return null;
     }
@@ -206,7 +225,7 @@
     {
         if (Invalid() is { } error)
         {
-            Notifications.Error("Not saved", error);
+            Notifications.Error(UIStrings.Listener_NotSaved, error);
             return;
         }
 
@@ -225,18 +244,20 @@
                 Radar.Save(HalfLifeOptions.SectionName, _halfLife, true, EnabledAndPort) |
                 Radar.Save(IdTech4Options.SectionName, _idTech4, true, EnabledAndPort) |
                 Radar.Save(CubeOptions.SectionName, _cube, true, CubeProperties) |
-                Radar.Save(DoomOptions.SectionName, _doom, true, DoomProperties);
+                Radar.Save(DoomOptions.SectionName, _doom, true, DoomProperties) |
+                Radar.Save(OpenRCT2Options.SectionName, _openRct2, true, EnabledOnly) |
+                Radar.Save(Tes3mpOptions.SectionName, _tes3mp, true, EnabledAndPort);
 
             Load();
 
             if (changed)
-                Notifications.Success("Listeners saved", "Restart Radar for the changes to take effect.");
+                Notifications.Success(UIStrings.Listener_Saved, UIStrings.Listener_RestartNeeded);
             else
-                Notifications.Info("Nothing changed");
+                Notifications.Info(UIStrings.Listener_NothingChanged);
         }
         catch (Exception ex)
         {
-            Notifications.Error(ex, "Could not save the listeners");
+            Notifications.Error(ex, UIStrings.Listener_SaveFailed);
         }
         finally
         {
@@ -246,7 +267,7 @@
 
     async Task ResetAsync()
     {
-        if (!await Alerts.ConfirmAsync("Go back to the built-in listeners and ports?", "Reset listeners", "Reset", danger: true))
+        if (!await Alerts.ConfirmAsync(UIStrings.Listener_ResetConfirm_Text, UIStrings.Listener_ResetConfirm_Title, UIStrings.Listener_ResetConfirm_Ok, danger: true))
             return;
 
         try
@@ -261,13 +282,15 @@
             Radar.Reset<IdTech4Options>(IdTech4Options.SectionName, EnabledAndPort, true);
             Radar.Reset<CubeOptions>(CubeOptions.SectionName, CubeProperties, true);
             Radar.Reset<DoomOptions>(DoomOptions.SectionName, DoomProperties, true);
+            Radar.Reset<OpenRCT2Options>(OpenRCT2Options.SectionName, EnabledOnly, true);
+            Radar.Reset<Tes3mpOptions>(Tes3mpOptions.SectionName, EnabledAndPort, true);
 
             Load();
-            Notifications.Success("Listeners reset", "Restart Radar for the changes to take effect.");
+            Notifications.Success(UIStrings.Listener_ResetDone, UIStrings.Listener_RestartNeeded);
         }
         catch (Exception ex)
         {
-            Notifications.Error(ex, "Could not reset the listeners");
+            Notifications.Error(ex, UIStrings.Listener_ResetFailed);
         }
     }
 }

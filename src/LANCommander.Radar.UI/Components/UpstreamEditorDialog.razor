@@ -6,12 +6,12 @@
 <Form Model="_model" OnSubmit="ConfirmAsync">
     <Row Gap="Gap.Medium">
         <Column Xs="24" Md="12">
-            <FormItem Label="Name" Help="Identifies the upstream in listings and logs" Required>
-                <TextInput @bind-Value="_model.Name" Placeholder="e.g. dpmaster" AutoFocus />
+            <FormItem Label="@UIStrings.UpstreamEditor_Name" Help="@UIStrings.UpstreamEditor_Name_Help" Required>
+                <TextInput @bind-Value="_model.Name" Placeholder="@UIStrings.UpstreamEditor_Name_Placeholder" AutoFocus />
             </FormItem>
         </Column>
         <Column Xs="24" Md="12">
-            <FormItem Label="Protocol" Required>
+            <FormItem Label="@UIStrings.UpstreamEditor_Protocol" Required>
                 <Select TValue="string" @bind-Value="_model.Protocol" Items="Protocols" Searchable />
             </FormItem>
         </Column>
@@ -19,55 +19,55 @@
 
     <Row Gap="Gap.Medium">
         <Column Xs="24" Md="16">
-            <FormItem Label="Host" Required>
+            <FormItem Label="@UIStrings.UpstreamEditor_Host" Required>
                 <TextInput @bind-Value="_model.Host" Placeholder="master.example.com" />
             </FormItem>
         </Column>
         <Column Xs="24" Md="8">
-            <FormItem Label="Port" Required>
+            <FormItem Label="@UIStrings.UpstreamEditor_Port" Required>
                 <NumberInput TValue="int" @bind-Value="_model.Port" Min="1" Max="65535" />
             </FormItem>
         </Column>
     </Row>
 
-    <FormItem Label="Games" Help="@GamesHelp" Required>
+    <FormItem Label="@UIStrings.UpstreamEditor_Games" Help="@GamesHelp" Required>
         <TagsInput TItem="string"
                    Items="GameSuggestions"
                    Values="_model.Games"
                    ValuesChanged="games => _model.Games = games.ToList()"
                    Text="g => g"
                    OnCreate="game => Task.FromResult(game.Trim())"
-                   Placeholder="Type a game and press Enter" />
+                   Placeholder="@UIStrings.UpstreamEditor_Games_Placeholder" />
     </FormItem>
 
     <Row Gap="Gap.Medium">
         <Column Xs="24" Md="12">
-            <FormItem Label="Poll every (seconds)" Help="@IntervalHelp">
+            <FormItem Label="@UIStrings.UpstreamEditor_Interval" Help="@IntervalHelp">
                 <NumberInput TValue="int" @bind-Value="_model.IntervalSeconds" Min="10" />
             </FormItem>
         </Column>
         <Column Xs="24" Md="12">
-            <FormItem Label="Enabled">
+            <FormItem Label="@UIStrings.UpstreamEditor_Enabled">
                 <Switch @bind-Value="_model.Enabled" />
             </FormItem>
         </Column>
     </Row>
 
-    <FormItem Label="Attribution" Help="Credit shown with this upstream's listings, for masters whose terms ask for it">
-        <TextInput @bind-Value="_model.Attribution" Placeholder="Server information from ..." />
+    <FormItem Label="@UIStrings.UpstreamEditor_Attribution" Help="@UIStrings.UpstreamEditor_Attribution_Help">
+        <TextInput @bind-Value="_model.Attribution" Placeholder="@UIStrings.UpstreamEditor_Attribution_Placeholder" />
     </FormItem>
 
     @if (Is("gamespy"))
     {
-        <FormItem Label="Log in as game" Help="The gamename (and its secret key from the catalog) to identify as. Defaults to each game requested.">
-            <TextInput @bind-Value="_model.LoginGame" Placeholder="e.g. gmtest" />
+        <FormItem Label="@UIStrings.UpstreamEditor_LoginGame" Help="@UIStrings.UpstreamEditor_LoginGame_Help">
+            <TextInput @bind-Value="_model.LoginGame" Placeholder="@UIStrings.UpstreamEditor_LoginGame_Placeholder" />
         </FormItem>
     }
 
     @if (Is("quake3"))
     {
-        <FormItem Help="Single-game masters (Call of Duty, Jedi Outcast, ...) expect getservers without a game name">
-            <Checkbox @bind-Value="_model.OmitGameName">Leave the game name out of requests</Checkbox>
+        <FormItem Help="@UIStrings.UpstreamEditor_OmitGameName_Help">
+            <Checkbox @bind-Value="_model.OmitGameName">@UIStrings.UpstreamEditor_OmitGameName</Checkbox>
         </FormItem>
     }
 </Form>
@@ -104,7 +104,7 @@
             .Where(p => !string.IsNullOrWhiteSpace(p))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
-            .Select(p => new SelectItem<string>(p, Clients.Any(c => string.Equals(c.Protocol, p, StringComparison.OrdinalIgnoreCase)) ? p : $"{p} (not supported)"));
+            .Select(p => new SelectItem<string>(p, Clients.Any(c => string.Equals(c.Protocol, p, StringComparison.OrdinalIgnoreCase)) ? p : string.Format(UIStrings.UpstreamEditor_ProtocolNotSupported, p)));
 
     IEnumerable<string> GameSuggestions =>
         Client is { } client
@@ -112,12 +112,12 @@
             : [];
 
     string GamesHelp => Is("quake3")
-        ? "Game name and protocol number, e.g. Quake3Arena:68"
-        : "The upstream's name for each game, e.g. ut";
+        ? UIStrings.UpstreamEditor_Games_HelpQuake3
+        : UIStrings.UpstreamEditor_Games_Help;
 
     string IntervalHelp => Client is { MinimumInterval: var minimum } && minimum > TimeSpan.Zero
-        ? $"This upstream is polled at most every {Format.Span(minimum)}"
-        : "How often the list is pulled";
+        ? string.Format(UIStrings.UpstreamEditor_Interval_HelpMinimum, Format.Span(minimum))
+        : UIStrings.UpstreamEditor_Interval_Help;
 
     protected override Task<bool> OnOkAsync()
     {
@@ -129,25 +129,25 @@
         _model.Games = _model.Games.Where(g => !string.IsNullOrWhiteSpace(g)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
         if (_model.Name.Length == 0)
-            throw new InvalidOperationException("Give the upstream a name.");
+            throw new InvalidOperationException(UIStrings.UpstreamEditor_Error_NoName);
 
         if (Options.OtherNames.Contains(_model.Name, StringComparer.OrdinalIgnoreCase))
-            throw new InvalidOperationException($"There is already an upstream named {_model.Name}.");
+            throw new InvalidOperationException(string.Format(UIStrings.UpstreamEditor_Error_DuplicateName, _model.Name));
 
         if (string.IsNullOrWhiteSpace(_model.Protocol))
-            throw new InvalidOperationException("Pick a protocol.");
+            throw new InvalidOperationException(UIStrings.UpstreamEditor_Error_NoProtocol);
 
         if (_model.Host.Length == 0)
-            throw new InvalidOperationException("Enter the upstream's host name or address.");
+            throw new InvalidOperationException(UIStrings.UpstreamEditor_Error_NoHost);
 
         if (_model.Port is < 1 or > 65535)
-            throw new InvalidOperationException("The port must be between 1 and 65535.");
+            throw new InvalidOperationException(UIStrings.UpstreamEditor_Error_Port);
 
         if (_model.Games.Count == 0)
-            throw new InvalidOperationException("Add at least one game to pull.");
+            throw new InvalidOperationException(UIStrings.UpstreamEditor_Error_NoGames);
 
         if (_model.IntervalSeconds < 10)
-            throw new InvalidOperationException("Poll at most every 10 seconds.");
+            throw new InvalidOperationException(UIStrings.UpstreamEditor_Error_Interval);
 
         Result = _model;
         return Task.FromResult(true);

@@ -1,57 +1,273 @@
 @inherits Dialog<ServerDetails, bool>
+@inject IOptionsMonitor<RadarOptions> RadarOptionsMonitor
+@inject RadarConfiguration Radar
+@inject DialogService Dialogs
+@inject NotificationService Notifications
+@inject IEnumerable<IServerQueryClient> QueryClients
+@inject ServerQueryTracker Queries
+@inject TimeProvider Time
+@inject IServerRegistry Registry
 
-@* One listing's details: where it came from, every property it reports, and its players *@
-<Flex Vertical Gap="Gap.Medium">
-    <Row Gap="Gap.Large" VerticalGap="Gap.Medium">
-        <Column Xs="24" Lg="10">
-            <Table TItem="KeyValuePair<string, string>" Items="Options.Summary" NoPaging Small Frameless Key="p => p.Key">
+@* One listing's details: where it came from, every property it reports, and its players.
+   Advanced shows everything stored about it, unfiltered, and can query the server again *@
+<Tabs @bind-SelectedIndex="_tab">
+    <Tab Title="@UIStrings.ServerDetails_Tab_Details">
+        <Flex Vertical Gap="Gap.Medium">
+            <Row Gap="Gap.Large" VerticalGap="Gap.Medium">
+                <Column Xs="24" Lg="10">
+                    <Table TItem="KeyValuePair<string, string>" Items="Options.Summary" NoPaging Small Frameless Key="p => p.Key">
+                        <Columns>
+                            <BoundColumn Property="p => p.Key" Title="@UIStrings.ServerDetails_Column_Listing" Width="140px" />
+                            <BoundColumn Property="p => p.Value" Title="@UIStrings.ServerDetails_Column_Value" />
+                        </Columns>
+                    </Table>
+                    @if (_fields.Count > 0)
+                    {
+                        @* Keyed: the grid keeps its first rows otherwise, and a layout change brings new fields *@
+                        <div @key="@($"fields-{_version}")" style="margin-top: 16px;">
+                            <Table TItem="KeyValuePair<string, string>" Items="_fields" NoPaging Small Frameless Key="p => p.Key">
+                                <Columns>
+                                    <BoundColumn Property="p => p.Key" Title="@UIStrings.ServerDetails_Column_CustomField" Width="140px" />
+                                    <BoundColumn Property="p => p.Value" Title="@UIStrings.ServerDetails_Column_Value" />
+                                </Columns>
+                            </Table>
+                        </div>
+                    }
+                </Column>
+                <Column Xs="24" Lg="14">
+                    <Table TItem="KeyValuePair<string, string>"
+                           Items="_properties"
+                           NoPaging Small Frameless Key="p => p.Key"
+                           EmptyText="@UIStrings.ServerDetails_NoServerProperties">
+                        <Columns>
+                            <BoundColumn Property="p => p.Key" Title="@UIStrings.ServerDetails_Column_Property" Width="180px" />
+                            <BoundColumn Property="p => p.Value" Title="@UIStrings.ServerDetails_Column_Value" />
+                        </Columns>
+                    </Table>
+                </Column>
+            </Row>
+
+            <PlayerTable Players="_players" Columns="_columns" EmptyText="@NoPlayersText" />
+        </Flex>
+    </Tab>
+
+    <Tab Title="@UIStrings.ServerDetails_Tab_Advanced">
+        <Flex Vertical Gap="Gap.Medium">
+            <Flex Gap="Gap.Small" Align="Align.Center" Wrap>
+                <Button Small Icon="IconType.ArrowsClockwise" Loading="_querying" Disabled="QueryClient is null" OnClick="QueryNowAsync">@UIStrings.ServerDetails_QueryNow</Button>
+                <Button Small Icon="IconType.PencilSimple" OnClick="EditLayoutAsync">@UIStrings.ServerDetails_EditLayout</Button>
+                <Typography Secondary Small>@LayoutText</Typography>
+            </Flex>
+
+            @if (QueryClient is null)
+            {
+                <Typography Secondary Small>@string.Format(UIStrings.ServerDetails_CannotQuery, Record.Protocol)</Typography>
+            }
+
+            @if (_fresh is { } fresh)
+            {
+                <Alert Info="fresh.Answer is not null" Warning="fresh.Answer is null" Closable Title="@FreshTitle(fresh)">
+                    @if (fresh.Error is not null)
+                    {
+                        <Typography Code>@fresh.Error</Typography>
+                    }
+                    else if (fresh.Answer is not null)
+                    {
+                        <span>@UIStrings.ServerDetails_FreshAnswerShown</span>
+                    }
+                </Alert>
+            }
+
+            <Table @key="@($"record-{_version}")" TItem="KeyValuePair<string, string>" Items="_record" NoPaging Small Frameless Key="p => p.Key">
                 <Columns>
-                    <BoundColumn Property="p => p.Key" Title="Listing" Width="140px" />
-                    <BoundColumn Property="p => p.Value" Title="Value" />
+                    <BoundColumn Property="p => p.Key" Title="@UIStrings.ServerDetails_Column_Listing" Width="180px" />
+                    <BoundColumn Property="p => p.Value" Title="@UIStrings.ServerDetails_Column_Value">
+                        <Typography Code>@context.Value</Typography>
+                    </BoundColumn>
                 </Columns>
             </Table>
-        </Column>
-        <Column Xs="24" Lg="14">
+
+            @* Keyed so a fresh answer rebuilds the table: the grid keeps its first column titles and rows otherwise *@
+            <div @key="@($"raw-{_version}")">
             <Table TItem="KeyValuePair<string, string>"
-                   Items="Properties"
+                   Items="_raw"
                    NoPaging Small Frameless Key="p => p.Key"
-                   EmptyText="This listing carries no server properties">
+                   EmptyText="@UIStrings.ServerDetails_NoProperties">
                 <Columns>
-                    <BoundColumn Property="p => p.Key" Title="Property" Width="180px" />
-                    <BoundColumn Property="p => p.Value" Title="Value" />
+                    <BoundColumn Property="p => p.Key" Title="@RawTitle" Width="220px">
+                        <Typography Code>@context.Key</Typography>
+                    </BoundColumn>
+                    <BoundColumn Property="p => p.Value" Title="@(_fresh?.Answer is not null ? UIStrings.ServerDetails_Column_ValueAnswered : UIStrings.ServerDetails_Column_ValueStored)">
+                        <Typography Code>@Format.Escaped(context.Value)</Typography>
+                    </BoundColumn>
                 </Columns>
             </Table>
-        </Column>
-    </Row>
+            </div>
 
-    @if (Players.Count > 0)
-    {
-        <Table TItem="Format.Player" Items="Players" NoPaging Small Frameless Key="p => p.Index">
-            <Columns>
-                <BoundColumn Property="p => p.Name" Title="@($"Players ({Players.Count})")" />
-                <BoundColumn Property="p => p.Score" Title="Score" AlignEnd Width="100px" />
-                <BoundColumn Property="p => p.Ping" Title="Ping" AlignEnd Width="100px" />
-                @if (Players.Any(p => p.Team is not null))
-                {
-                    <BoundColumn Property="p => p.Team" Title="Team" Width="100px" />
-                }
-            </Columns>
-        </Table>
-    }
-</Flex>
+            <FormItem Label="JSON" Help="@UIStrings.ServerDetails_JsonHelp">
+                <TextArea Value="@_json" ReadOnly Rows="12" />
+            </FormItem>
+        </Flex>
+    </Tab>
+</Tabs>
 
 @code {
-    IReadOnlyList<KeyValuePair<string, string>> Properties = [];
-    IReadOnlyList<Format.Player> Players = [];
+    int _tab;
+    int _version;
+    QueryLayout _layout = QueryLayout.Default;
+    IReadOnlyList<KeyValuePair<string, string>> _properties = [];
+    IReadOnlyList<PlayerRow> _players = [];
+    IReadOnlyList<QueryLayoutColumn> _columns = [];
+    IReadOnlyList<KeyValuePair<string, string>> _fields = [];
+    IReadOnlyList<KeyValuePair<string, string>> _record = [];
+    IReadOnlyList<KeyValuePair<string, string>> _raw = [];
+    string _json = "";
+    bool _querying;
+    FreshQuery? _fresh;
 
-    protected override void OnParametersSet()
+    /// <param name="Answer">What the server answered, or null if it didn't.</param>
+    sealed record FreshQuery(DateTimeOffset At, TimeSpan Elapsed, IReadOnlyDictionary<string, string>? Answer, string? Error);
+
+    static readonly System.Text.Json.JsonSerializerOptions JsonOptions = new()
     {
-        Properties = Options.Record.Properties
+        WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    GameServerRecord Record => Options.Record;
+
+    IServerQueryClient? QueryClient => QueryClients.FirstOrDefault(c => string.Equals(c.Protocol, Record.Protocol, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>What the Advanced tab lists: the fresh answer once there is one, else the stored properties.</summary>
+    IReadOnlyDictionary<string, string> Shown => _fresh?.Answer ?? Record.Properties;
+
+    string RawTitle => string.Format(_fresh?.Answer is not null ? UIStrings.ServerDetails_FreshAnswer : UIStrings.ServerDetails_StoredProperties, Shown.Count);
+
+    string? NoPlayersText =>
+        Format.IndexedKeyNames(Record.Properties).Count > 0
+            ? UIStrings.ServerDetails_NoPlayersFound
+            : null;
+
+    string LayoutText =>
+        QueryLayoutEditing.Describe(Radar, Record.Protocol, Record.Game) switch
+        {
+            QueryLayoutKind.Custom => string.Format(UIStrings.ServerDetails_Layout_Custom, Record.Game),
+            QueryLayoutKind.BuiltIn => string.Format(UIStrings.ServerDetails_Layout_BuiltIn, Record.Game),
+            _ => string.Format(UIStrings.ServerDetails_Layout_Default, Record.Game),
+        };
+
+    protected override void OnParametersSet() => Build();
+
+    void Build()
+    {
+        _layout = RadarOptionsMonitor.CurrentValue.QueryLayoutFor(Record.Protocol, Record.Game);
+
+        _properties = Record.Properties
             .Where(p => !Format.IsPlayerKey(p.Key) && !Format.IsHiddenKey(p.Key))
             .OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase)
             .Select(p => new KeyValuePair<string, string>(p.Key, Format.RepairUtf8(p.Value)))
             .ToList();
 
-        Players = Format.PlayerList(Options.Record.Properties);
+        _players = Format.PlayerList(Record.Properties, _layout);
+        _columns = Format.PlayerColumns(_layout);
+        _fields = Format.ServerFields(Record.Properties, _layout);
+        _recordFields = RecordFields().ToList();
+        _record = _recordFields.Select(f => new KeyValuePair<string, string>(f.Label, f.Value)).ToList();
+        _raw = Format.Ordered(Shown);
+        _json = Json();
+    }
+
+    IReadOnlyList<RecordField> _recordFields = [];
+
+    /// <param name="Id">The field's name in the JSON, in English whatever the UI's language, for bug reports.</param>
+    sealed record RecordField(string Id, string Label, string Value);
+
+    IEnumerable<RecordField> RecordFields()
+    {
+        yield return new("Key", UIStrings.ServerDetails_Record_Key, Record.Key.ToString());
+        yield return new("Source", UIStrings.ServerDetails_Record_Source, Record.Source.ToString());
+
+        if (Record.Origin is { } origin)
+            yield return new("Origin", UIStrings.ServerDetails_Record_Origin, origin);
+
+        yield return new("Last seen", UIStrings.ServerDetails_Record_LastSeen, Record.LastSeen.ToString("u"));
+        yield return new("Expires", UIStrings.ServerDetails_Record_Expires, Record.ExpiresAt.ToString("u"));
+
+        if (Queries.Get(Record.Key) is { } state)
+        {
+            yield return new("Last query", UIStrings.ServerDetails_Record_LastQuery, state.LastAttempt.ToString("u"));
+            yield return new("Last answer", UIStrings.ServerDetails_Record_LastAnswer, state.LastResponse?.ToString("u") ?? UIStrings.ServerDetails_Record_Never);
+            yield return new("Unanswered in a row", UIStrings.ServerDetails_Record_UnansweredInARow, state.ConsecutiveFailures.ToString());
+        }
+        else
+        {
+            yield return new("Queries", UIStrings.ServerDetails_Record_Queries, Record.Source == ServerSource.Upstream ? UIStrings.ServerDetails_Record_NotQueriedYet : UIStrings.ServerDetails_Record_CheckedOnReport);
+        }
+    }
+
+    string Json()
+    {
+        var document = new Dictionary<string, object?>
+        {
+            ["listing"] = _recordFields.ToDictionary(f => f.Id, f => f.Value),
+            ["layout"] = _layout == QueryLayout.Default ? null : _layout,
+            ["properties"] = Format.Ordered(Record.Properties).ToDictionary(p => p.Key, p => p.Value),
+        };
+
+        if (_fresh is { } fresh)
+            document["freshQuery"] = new
+            {
+                at = fresh.At.ToString("u"),
+                elapsedMilliseconds = (int)fresh.Elapsed.TotalMilliseconds,
+                answered = fresh.Answer is not null,
+                error = fresh.Error,
+                answer = fresh.Answer is null ? null : Format.Ordered(fresh.Answer).ToDictionary(p => p.Key, p => p.Value),
+            };
+
+        return System.Text.Json.JsonSerializer.Serialize(document, JsonOptions);
+    }
+
+    static string FreshTitle(FreshQuery fresh) => fresh switch
+    {
+        { Error: not null } => string.Format(UIStrings.ServerDetails_Fresh_Failed, Format.Span(fresh.Elapsed)),
+        { Answer: null } => string.Format(UIStrings.ServerDetails_Fresh_NoAnswer, Format.Span(fresh.Elapsed)),
+        _ => string.Format(UIStrings.ServerDetails_Fresh_Answered, Format.Span(fresh.Elapsed), fresh.Answer.Count),
+    };
+
+    async Task QueryNowAsync()
+    {
+        if (QueryClient is not { } client)
+            return;
+
+        _querying = true;
+        var started = Time.GetTimestamp();
+
+        try
+        {
+            var answer = await client.QueryAsync(Record, CancellationToken.None);
+            _fresh = new FreshQuery(Time.GetUtcNow(), Time.GetElapsedTime(started), answer, null);
+        }
+        catch (Exception ex)
+        {
+            _fresh = new FreshQuery(Time.GetUtcNow(), Time.GetElapsedTime(started), null, $"{ex.GetType().Name}: {ex.Message}");
+        }
+        finally
+        {
+            _querying = false;
+        }
+
+        _version++;
+        Build();
+    }
+
+    async Task EditLayoutAsync()
+    {
+        var label = string.IsNullOrEmpty(Options.GameLabel) ? Record.Game : Options.GameLabel;
+
+        if (await QueryLayoutEditing.EditAsync(Dialogs, Radar, Notifications, Registry, Record.Protocol, Record.Game, label, Shown))
+        {
+            _version++;
+            Build();
+        }
     }
 }

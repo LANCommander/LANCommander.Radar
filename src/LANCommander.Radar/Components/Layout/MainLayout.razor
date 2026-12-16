@@ -7,11 +7,11 @@
 <div class="@(_menuOpen ? "radar-layout radar-layout-menu-open" : "radar-layout")">
     <header class="radar-mobile-header">
         <span class="radar-brand-name">Radar</span>
-        <Button Text Icon="IconType.List" OnClick="ToggleMenu" aria-label="Menu" />
+        <Button Text Icon="IconType.List" OnClick="ToggleMenu" aria-label="@SiteStrings.Layout_Menu" />
     </header>
 
     <aside class="radar-sidebar">
-        <a href="/" class="radar-sidebar-brand">
+        <a href="/admin" class="radar-sidebar-brand">
             <Icon Type="IconType.Broadcast" />
             <span class="radar-brand-name">Radar</span>
         </a>
@@ -21,17 +21,17 @@
         </div>
 
         <div class="radar-sidebar-footer">
-            <Tooltip Title="@($"This node's federation id: {Identity.NodeId}")">
-                <span>node @Identity.NodeId[..8]</span>
+            <Tooltip Title="@string.Format(SiteStrings.Layout_NodeIdTooltip, Identity.NodeId)">
+                <span>@string.Format(SiteStrings.Layout_NodeId, Identity.NodeId[..8])</span>
             </Tooltip>
             <span>v@(Version)</span>
             @* A full page load: /logout is an endpoint, not a Blazor page *@
-            <a href="/logout" class="radar-sign-out" @onclick="SignOut" @onclick:preventDefault>sign out</a>
+            <a href="/logout" class="radar-sign-out" @onclick="SignOut" @onclick:preventDefault>@SiteStrings.Layout_SignOut</a>
         </div>
     </aside>
 
     <main class="radar-content">
-        <ErrorHandler Title="Unexpected Error">
+        <ErrorHandler Title="@SiteStrings.Layout_UnexpectedError">
             @Body
         </ErrorHandler>
     </main>

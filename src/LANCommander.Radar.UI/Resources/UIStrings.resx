@@ -1,0 +1,1723 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Neutral (English) UI text. Each entry becomes a property of the generated class of the same
+    name as this file. Values with {0}, {1}... are format strings: the comment says what goes in
+    them. Translate by copying this file to <name>.<culture>.resx (e.g. .de.resx) and changing the
+    values; keep the names.
+  -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Format.RelativeFuture" xml:space="preserve">
+    <value>in {0}</value>
+    <comment>{0}: a compact span such as 4m (Format_Span*)</comment>
+  </data>
+  <data name="Format.RelativePast" xml:space="preserve">
+    <value>{0} ago</value>
+    <comment>{0}: a compact span such as 2h (Format_Span*)</comment>
+  </data>
+  <data name="Format.SpanMilliseconds" xml:space="preserve">
+    <value>{0:0}ms</value>
+    <comment>{0}: milliseconds</comment>
+  </data>
+  <data name="Format.SpanSeconds" xml:space="preserve">
+    <value>{0:0}s</value>
+    <comment>{0}: seconds</comment>
+  </data>
+  <data name="Format.SpanMinutes" xml:space="preserve">
+    <value>{0:0}m</value>
+    <comment>{0}: minutes</comment>
+  </data>
+  <data name="Format.SpanHours" xml:space="preserve">
+    <value>{0:0}h</value>
+    <comment>{0}: hours</comment>
+  </data>
+  <data name="Format.SpanDays" xml:space="preserve">
+    <value>{0:0}d</value>
+    <comment>{0}: days</comment>
+  </data>
+  <data name="Source.Heartbeat" xml:space="preserve">
+    <value>Heartbeat</value>
+  </data>
+  <data name="Source.Peer" xml:space="preserve">
+    <value>Peer</value>
+  </data>
+  <data name="Source.Upstream" xml:space="preserve">
+    <value>Upstream</value>
+  </data>
+  <data name="Format.PlayersWithBots.One" xml:space="preserve">
+    <value>{0:N0} + {1:N0} bot</value>
+    <comment>{0}: human players; {1}: bots (1)</comment>
+  </data>
+  <data name="Format.PlayersWithBots.Other" xml:space="preserve">
+    <value>{0:N0} + {1:N0} bots</value>
+    <comment>{0}: human players; {1}: bots</comment>
+  </data>
+  <data name="Source.LocalHint" xml:space="preserve">
+    <value>Sent a heartbeat to this node</value>
+  </data>
+  <data name="Source.PeerHint" xml:space="preserve">
+    <value>Announced by node {0}</value>
+    <comment>{0}: the federation node's address</comment>
+  </data>
+  <data name="Source.UpstreamHint" xml:space="preserve">
+    <value>Pulled from upstream {0}</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="Health.Syncing" xml:space="preserve">
+    <value>Syncing</value>
+  </data>
+  <data name="Health.Failing" xml:space="preserve">
+    <value>Failing</value>
+  </data>
+  <data name="Health.Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="Health.Stale" xml:space="preserve">
+    <value>Stale</value>
+  </data>
+  <data name="Health.PeerFailedHint" xml:space="preserve">
+    <value>{0} failed sync(s) in a row: {1}</value>
+    <comment>{0}: number of failures; {1}: the last error</comment>
+  </data>
+  <data name="Health.PeerLastSynced" xml:space="preserve">
+    <value>Last synced {0}</value>
+    <comment>{0}: relative time, e.g. 2m ago</comment>
+  </data>
+  <data name="Health.PeerNotSynced" xml:space="preserve">
+    <value>Not synced yet</value>
+  </data>
+  <data name="Health.Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Health.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Health.Partial" xml:space="preserve">
+    <value>Partial</value>
+  </data>
+  <data name="Health.UpstreamNotPolled" xml:space="preserve">
+    <value>Not polled yet</value>
+  </data>
+  <data name="Health.UpstreamLastPolled" xml:space="preserve">
+    <value>Last polled {0}</value>
+    <comment>{0}: relative time, e.g. 2m ago</comment>
+  </data>
+  <data name="Menu.Overview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Menu.Servers" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Menu.Games" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="Menu.Upstreams" xml:space="preserve">
+    <value>Upstreams</value>
+  </data>
+  <data name="Menu.Federation" xml:space="preserve">
+    <value>Federation</value>
+  </data>
+  <data name="Menu.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="PlayerTable.Players" xml:space="preserve">
+    <value>Players ({0})</value>
+    <comment>{0}: player count, e.g. 12 or 12 + 3 bots</comment>
+  </data>
+  <data name="PlayerTable.Bot" xml:space="preserve">
+    <value>Bot</value>
+  </data>
+  <data name="PlayerTable.Score" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="PlayerTable.Ping" xml:space="preserve">
+    <value>Ping</value>
+  </data>
+  <data name="PlayerTable.Team" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="Servers.Title" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Servers.Subtitle" xml:space="preserve">
+    <value>Listings this node hands to game browsers</value>
+  </data>
+  <data name="Servers.Live" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="Servers.SearchPlaceholder" xml:space="preserve">
+    <value>Search game, name, address or map</value>
+  </data>
+  <data name="Servers.AllProtocols" xml:space="preserve">
+    <value>All protocols</value>
+  </data>
+  <data name="Servers.ShowAllGames" xml:space="preserve">
+    <value>Show all games</value>
+  </data>
+  <data name="Servers.ShowAllOrigins" xml:space="preserve">
+    <value>Show all origins</value>
+  </data>
+  <data name="Servers.Column.Game" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="Servers.Column.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Servers.Column.Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Servers.Column.Map" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="Servers.Column.Players" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="Servers.Column.Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Servers.Column.LastSeen" xml:space="preserve">
+    <value>Last seen</value>
+  </data>
+  <data name="Servers.Filter.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Servers.Filter.Heartbeats" xml:space="preserve">
+    <value>Heartbeats</value>
+  </data>
+  <data name="Servers.Filter.Peers" xml:space="preserve">
+    <value>Peers</value>
+  </data>
+  <data name="Servers.Filter.Upstreams" xml:space="preserve">
+    <value>Upstreams</value>
+  </data>
+  <data name="Servers.Mirrors.One" xml:space="preserve">
+    <value>+1 mirror</value>
+  </data>
+  <data name="Servers.Mirrors.Other" xml:space="preserve">
+    <value>+{0} mirrors</value>
+    <comment>{0}: number of other addresses of the same server</comment>
+  </data>
+  <data name="Servers.Empty" xml:space="preserve">
+    <value>No servers listed yet. Servers appear when they send a heartbeat, a peer announces them, or an upstream lists them.</value>
+  </data>
+  <data name="Servers.EmptyFiltered" xml:space="preserve">
+    <value>No servers match these filters</value>
+  </data>
+  <data name="Servers.Querying" xml:space="preserve">
+    <value>Querying…</value>
+  </data>
+  <data name="Servers.NoResponse" xml:space="preserve">
+    <value>No response</value>
+  </data>
+  <data name="Servers.Query.NotQueried" xml:space="preserve">
+    <value>Not queried yet</value>
+  </data>
+  <data name="Servers.Query.Answered" xml:space="preserve">
+    <value>Answered {0}</value>
+    <comment>{0}: relative time, e.g. 2m ago</comment>
+  </data>
+  <data name="Servers.Query.NoAnswerSince" xml:space="preserve">
+    <value>No answer to the last {0} queries; last answered {1}</value>
+    <comment>{0}: number of unanswered queries; {1}: relative time, e.g. 2h ago</comment>
+  </data>
+  <data name="Servers.Query.NeverAnswered" xml:space="preserve">
+    <value>Never answered ({0} queries)</value>
+    <comment>{0}: number of unanswered queries</comment>
+  </data>
+  <data name="Servers.Summary.Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Servers.Summary.Mirrors" xml:space="preserve">
+    <value>Mirrors ({0})</value>
+    <comment>{0}: number of mirror addresses</comment>
+  </data>
+  <data name="Servers.Summary.Protocol" xml:space="preserve">
+    <value>Protocol</value>
+  </data>
+  <data name="Servers.Summary.Game" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="Servers.Summary.Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Servers.Summary.OriginNode" xml:space="preserve">
+    <value>Origin node</value>
+  </data>
+  <data name="Servers.Summary.Origin" xml:space="preserve">
+    <value>Origin</value>
+  </data>
+  <data name="Servers.Summary.Credit" xml:space="preserve">
+    <value>Credit</value>
+  </data>
+  <data name="Servers.Summary.LastSeen" xml:space="preserve">
+    <value>Last seen</value>
+  </data>
+  <data name="Servers.Summary.Expires" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="Servers.Summary.Teams" xml:space="preserve">
+    <value>Teams</value>
+  </data>
+  <data name="Servers.Summary.Query" xml:space="preserve">
+    <value>Query</value>
+  </data>
+  <data name="Games.Title" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="Games.UnknownAccepted.Title" xml:space="preserve">
+    <value>Unknown games are accepted</value>
+  </data>
+  <data name="Games.UnknownAccepted.Body" xml:space="preserve">
+    <value>Servers for games missing from the catalog are still listed; they just can't be checked against a secret key.</value>
+  </data>
+  <data name="Games.UnknownAccepted.Setting" xml:space="preserve">
+    <value>Set {0} to false to accept catalogued games only.</value>
+    <comment>{0}: the setting name Radar:AllowUnknownGames, shown as code</comment>
+  </data>
+  <data name="Games.SearchPlaceholder" xml:space="preserve">
+    <value>Search name or gamename</value>
+  </data>
+  <data name="Games.EmptyFiltered" xml:space="preserve">
+    <value>No games match these filters</value>
+  </data>
+  <data name="Games.Column.Game" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="Games.Column.Gamename" xml:space="preserve">
+    <value>Gamename</value>
+  </data>
+  <data name="Games.Column.Protocol" xml:space="preserve">
+    <value>Protocol</value>
+  </data>
+  <data name="Games.Column.SecretKey" xml:space="preserve">
+    <value>Secret key</value>
+  </data>
+  <data name="Games.AlsoAccepted" xml:space="preserve">
+    <value>Also accepted: {0}</value>
+    <comment>{0}: comma-separated secret keys</comment>
+  </data>
+  <data name="Games.LearnedFrom" xml:space="preserve">
+    <value>Learned through federation from {0}</value>
+    <comment>{0}: comma-separated node ids</comment>
+  </data>
+  <data name="Games.Federated" xml:space="preserve">
+    <value>Federated</value>
+  </data>
+  <data name="Games.NoKey" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Games.Column.QueryPort" xml:space="preserve">
+    <value>Query port</value>
+  </data>
+  <data name="Games.Column.QueryLayout" xml:space="preserve">
+    <value>Query layout</value>
+  </data>
+  <data name="Games.Layout.Custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Games.Layout.BuiltIn" xml:space="preserve">
+    <value>Built-in</value>
+  </data>
+  <data name="Games.Layout.Default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Games.EditLayoutHint" xml:space="preserve">
+    <value>Edit which query keys hold this game's name, map, players and teams</value>
+  </data>
+  <data name="Games.Column.Servers" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Games.Filter.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Games.Filter.WithServers" xml:space="preserve">
+    <value>With servers</value>
+  </data>
+  <data name="Games.Filter.WithKeys" xml:space="preserve">
+    <value>With keys</value>
+  </data>
+  <data name="Games.Filter.WithoutKeys" xml:space="preserve">
+    <value>Without keys</value>
+  </data>
+  <data name="Games.Subtitle" xml:space="preserve">
+    <value>{0} games, {1} with secret keys</value>
+    <comment>{0}: number of games; {1}: number of games with secret keys</comment>
+  </data>
+  <data name="Overview.Title" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Overview.Subtitle" xml:space="preserve">
+    <value>Servers this node lists, where they come from, and the clients browsing them</value>
+  </data>
+  <data name="Overview.ServersListed" xml:space="preserve">
+    <value>Servers listed</value>
+  </data>
+  <data name="Overview.ServersListed.Games" xml:space="preserve">
+    <value>{0} games</value>
+    <comment>{0}: number of games with servers</comment>
+  </data>
+  <data name="Overview.FromHeartbeats" xml:space="preserve">
+    <value>From heartbeats</value>
+  </data>
+  <data name="Overview.FromHeartbeats.Delta" xml:space="preserve">
+    <value>Servers reporting to this node</value>
+  </data>
+  <data name="Overview.FromPeers" xml:space="preserve">
+    <value>From peers</value>
+  </data>
+  <data name="Overview.FromUpstreams" xml:space="preserve">
+    <value>From upstreams</value>
+  </data>
+  <data name="Overview.BusiestGames" xml:space="preserve">
+    <value>Busiest games</value>
+  </data>
+  <data name="Overview.BusiestGames.Subtitle" xml:space="preserve">
+    <value>by servers listed</value>
+  </data>
+  <data name="Overview.Chart.Servers" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Overview.NoServers" xml:space="preserve">
+    <value>No servers listed yet</value>
+  </data>
+  <data name="Overview.Sources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="Overview.ClientsRecent" xml:space="preserve">
+    <value>Clients, last 15 minutes</value>
+  </data>
+  <data name="Overview.ClientsRecent.Delta" xml:space="preserve">
+    <value>Browsing right now</value>
+  </data>
+  <data name="Overview.ClientsHour" xml:space="preserve">
+    <value>Clients, last hour</value>
+  </data>
+  <data name="Overview.Last24Hours" xml:space="preserve">
+    <value>{0} in the last 24 hours</value>
+    <comment>{0}: a count</comment>
+  </data>
+  <data name="Overview.RequestsHour" xml:space="preserve">
+    <value>List requests, last hour</value>
+  </data>
+  <data name="Overview.DroppedHour" xml:space="preserve">
+    <value>Dropped, last hour</value>
+  </data>
+  <data name="Overview.ListRequests" xml:space="preserve">
+    <value>List requests</value>
+  </data>
+  <data name="Overview.ListRequests.Subtitle" xml:space="preserve">
+    <value>per hour, last 24 hours</value>
+  </data>
+  <data name="Overview.Chart.Requests" xml:space="preserve">
+    <value>Requests</value>
+  </data>
+  <data name="Overview.NoListRequests" xml:space="preserve">
+    <value>No list requests yet</value>
+  </data>
+  <data name="Overview.ClientsByProtocol" xml:space="preserve">
+    <value>Clients by protocol</value>
+  </data>
+  <data name="Overview.ClientsByProtocol.Subtitle" xml:space="preserve">
+    <value>last 24 hours</value>
+  </data>
+  <data name="Overview.Chart.Clients" xml:space="preserve">
+    <value>Clients</value>
+  </data>
+  <data name="Overview.NoClients" xml:space="preserve">
+    <value>No clients yet</value>
+  </data>
+  <data name="Overview.Upstreams" xml:space="preserve">
+    <value>Upstreams</value>
+  </data>
+  <data name="Overview.ViewAll" xml:space="preserve">
+    <value>View all</value>
+  </data>
+  <data name="Overview.NoUpstreams" xml:space="preserve">
+    <value>No upstreams configured</value>
+  </data>
+  <data name="Overview.NoUpstreams.Description" xml:space="preserve">
+    <value>Upstreams pull server lists from other master servers.</value>
+  </data>
+  <data name="Overview.Column.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Overview.Column.Protocol" xml:space="preserve">
+    <value>Protocol</value>
+  </data>
+  <data name="Overview.Column.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Overview.Federation" xml:space="preserve">
+    <value>Federation</value>
+  </data>
+  <data name="Overview.FederationOff" xml:space="preserve">
+    <value>Federation is off</value>
+  </data>
+  <data name="Overview.FederationOff.Description" xml:space="preserve">
+    <value>This node neither shares its servers nor receives other nodes'.</value>
+  </data>
+  <data name="Overview.NoPeers" xml:space="preserve">
+    <value>No peers yet</value>
+  </data>
+  <data name="Overview.NoPeers.Description" xml:space="preserve">
+    <value>Node {0} has no peers. Add one in configuration to join a network.</value>
+    <comment>{0}: this node's short id</comment>
+  </data>
+  <data name="Overview.Column.Peer" xml:space="preserve">
+    <value>Peer</value>
+  </data>
+  <data name="Overview.Dropped.Some" xml:space="preserve">
+    <value>Rate-limited or refused</value>
+  </data>
+  <data name="Overview.Dropped.None" xml:space="preserve">
+    <value>Every request answered</value>
+  </data>
+  <data name="Overview.Peers.None" xml:space="preserve">
+    <value>No peers</value>
+  </data>
+  <data name="Overview.Peers.Syncing" xml:space="preserve">
+    <value>{0} of {1} peers syncing</value>
+    <comment>{0}: healthy peers; {1}: all peers</comment>
+  </data>
+  <data name="Overview.Upstreams.None" xml:space="preserve">
+    <value>None configured</value>
+  </data>
+  <data name="Overview.Upstreams.Failing" xml:space="preserve">
+    <value>{0} failing</value>
+    <comment>{0}: number of failing upstreams</comment>
+  </data>
+  <data name="Overview.Upstreams.Enabled" xml:space="preserve">
+    <value>{0} enabled</value>
+    <comment>{0}: number of enabled upstreams</comment>
+  </data>
+  <data name="ServerDetails.Tab.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="ServerDetails.Tab.Advanced" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="ServerDetails.Column.Listing" xml:space="preserve">
+    <value>Listing</value>
+  </data>
+  <data name="ServerDetails.Column.Value" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="ServerDetails.Column.CustomField" xml:space="preserve">
+    <value>Custom field</value>
+  </data>
+  <data name="ServerDetails.NoServerProperties" xml:space="preserve">
+    <value>This listing carries no server properties</value>
+  </data>
+  <data name="ServerDetails.Column.Property" xml:space="preserve">
+    <value>Property</value>
+  </data>
+  <data name="ServerDetails.QueryNow" xml:space="preserve">
+    <value>Query now</value>
+  </data>
+  <data name="ServerDetails.EditLayout" xml:space="preserve">
+    <value>Edit query layout</value>
+  </data>
+  <data name="ServerDetails.CannotQuery" xml:space="preserve">
+    <value>Radar can't query {0} servers directly, so this only shows what the listing carries.</value>
+    <comment>{0}: protocol id, e.g. gamespy</comment>
+  </data>
+  <data name="ServerDetails.FreshAnswerShown" xml:space="preserve">
+    <value>The answer is shown below, as the query client returned it. It isn't saved to the listing; the regular queries do that.</value>
+  </data>
+  <data name="ServerDetails.NoProperties" xml:space="preserve">
+    <value>No properties</value>
+  </data>
+  <data name="ServerDetails.Column.ValueAnswered" xml:space="preserve">
+    <value>Value, exactly as answered</value>
+  </data>
+  <data name="ServerDetails.Column.ValueStored" xml:space="preserve">
+    <value>Value, exactly as stored</value>
+  </data>
+  <data name="ServerDetails.JsonHelp" xml:space="preserve">
+    <value>Everything above, to copy into a bug report or a layout fix</value>
+  </data>
+  <data name="ServerDetails.FreshAnswer" xml:space="preserve">
+    <value>Fresh answer ({0})</value>
+    <comment>{0}: number of keys</comment>
+  </data>
+  <data name="ServerDetails.StoredProperties" xml:space="preserve">
+    <value>Stored properties ({0})</value>
+    <comment>{0}: number of keys</comment>
+  </data>
+  <data name="ServerDetails.NoPlayersFound" xml:space="preserve">
+    <value>No players found. The server reports numbered keys, though: if they hold players, fix this game's query layout under Advanced.</value>
+  </data>
+  <data name="ServerDetails.Layout.Custom" xml:space="preserve">
+    <value>{0} has a customized query layout.</value>
+    <comment>{0}: the gamename</comment>
+  </data>
+  <data name="ServerDetails.Layout.BuiltIn" xml:space="preserve">
+    <value>{0} uses Radar's built-in query layout.</value>
+    <comment>{0}: the gamename</comment>
+  </data>
+  <data name="ServerDetails.Layout.Default" xml:space="preserve">
+    <value>{0} uses the default query layout.</value>
+    <comment>{0}: the gamename</comment>
+  </data>
+  <data name="ServerDetails.Record.Key" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="ServerDetails.Record.Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="ServerDetails.Record.Origin" xml:space="preserve">
+    <value>Origin</value>
+  </data>
+  <data name="ServerDetails.Record.LastSeen" xml:space="preserve">
+    <value>Last seen</value>
+  </data>
+  <data name="ServerDetails.Record.Expires" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="ServerDetails.Record.LastQuery" xml:space="preserve">
+    <value>Last query</value>
+  </data>
+  <data name="ServerDetails.Record.LastAnswer" xml:space="preserve">
+    <value>Last answer</value>
+  </data>
+  <data name="ServerDetails.Record.Never" xml:space="preserve">
+    <value>never</value>
+  </data>
+  <data name="ServerDetails.Record.UnansweredInARow" xml:space="preserve">
+    <value>Unanswered in a row</value>
+  </data>
+  <data name="ServerDetails.Record.Queries" xml:space="preserve">
+    <value>Queries</value>
+  </data>
+  <data name="ServerDetails.Record.NotQueriedYet" xml:space="preserve">
+    <value>not queried yet</value>
+  </data>
+  <data name="ServerDetails.Record.CheckedOnReport" xml:space="preserve">
+    <value>checked when it reports in, not by the query service</value>
+  </data>
+  <data name="ServerDetails.Fresh.Failed" xml:space="preserve">
+    <value>The query failed after {0}</value>
+    <comment>{0}: a compact span such as 2s</comment>
+  </data>
+  <data name="ServerDetails.Fresh.NoAnswer" xml:space="preserve">
+    <value>No answer within {0}</value>
+    <comment>{0}: a compact span such as 2s</comment>
+  </data>
+  <data name="ServerDetails.Fresh.Answered" xml:space="preserve">
+    <value>Answered in {0} with {1} keys</value>
+    <comment>{0}: a compact span such as 120ms; {1}: number of keys</comment>
+  </data>
+  <data name="Upstreams.Title" xml:space="preserve">
+    <value>Upstreams</value>
+  </data>
+  <data name="Upstreams.Subtitle" xml:space="preserve">
+    <value>Other master servers this node pulls server lists from</value>
+  </data>
+  <data name="Upstreams.ResetToDefaults" xml:space="preserve">
+    <value>Reset to defaults</value>
+  </data>
+  <data name="Upstreams.Add" xml:space="preserve">
+    <value>Add upstream</value>
+  </data>
+  <data name="Upstreams.Empty" xml:space="preserve">
+    <value>No upstreams configured.</value>
+  </data>
+  <data name="Upstreams.Column.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Upstreams.Column.Protocol" xml:space="preserve">
+    <value>Protocol</value>
+  </data>
+  <data name="Upstreams.Column.Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Upstreams.Column.Games" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="Upstreams.Column.Every" xml:space="preserve">
+    <value>Every</value>
+  </data>
+  <data name="Upstreams.Column.NextPoll" xml:space="preserve">
+    <value>Next poll</value>
+  </data>
+  <data name="Upstreams.Column.Listed" xml:space="preserve">
+    <value>Listed</value>
+  </data>
+  <data name="Upstreams.Column.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Upstreams.StopPolling" xml:space="preserve">
+    <value>Stop polling</value>
+  </data>
+  <data name="Upstreams.StartPolling" xml:space="preserve">
+    <value>Start polling</value>
+  </data>
+  <data name="Upstreams.PollLabel" xml:space="preserve">
+    <value>Poll {0}</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="Upstreams.EditLabel" xml:space="preserve">
+    <value>Edit {0}</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="Upstreams.RemoveLabel" xml:space="preserve">
+    <value>Remove {0}</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="Upstreams.Polls.Title" xml:space="preserve">
+    <value>Latest polls</value>
+  </data>
+  <data name="Upstreams.Polls.Subtitle" xml:space="preserve">
+    <value>The most recent pull of each game from each upstream</value>
+  </data>
+  <data name="Upstreams.Polls.Empty" xml:space="preserve">
+    <value>Nothing polled yet</value>
+  </data>
+  <data name="Upstreams.Polls.Column.Upstream" xml:space="preserve">
+    <value>Upstream</value>
+  </data>
+  <data name="Upstreams.Polls.Column.Game" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="Upstreams.Polls.Column.When" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="Upstreams.Polls.Column.Took" xml:space="preserve">
+    <value>Took</value>
+  </data>
+  <data name="Upstreams.Polls.Column.Servers" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Upstreams.Polls.Column.Result" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="Upstreams.Polls.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Upstreams.AddDialog.Title" xml:space="preserve">
+    <value>Add upstream</value>
+  </data>
+  <data name="Upstreams.AddDialog.Ok" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Upstreams.Added" xml:space="preserve">
+    <value>Added {0}</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="Upstreams.Added.Detail" xml:space="preserve">
+    <value>It's polled within a few seconds.</value>
+  </data>
+  <data name="Upstreams.AddFailed" xml:space="preserve">
+    <value>Could not add {0}</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="Upstreams.EditDialog.Title" xml:space="preserve">
+    <value>Edit {0}</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="Upstreams.EditDialog.Ok" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Upstreams.RemovedMeanwhile" xml:space="preserve">
+    <value>{0} was removed meanwhile.</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="Upstreams.Saved" xml:space="preserve">
+    <value>Saved {0}</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="Upstreams.SaveFailed" xml:space="preserve">
+    <value>Could not save {0}</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="Upstreams.ChangeFailed" xml:space="preserve">
+    <value>Could not change {0}</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="Upstreams.RemoveConfirm.Text" xml:space="preserve">
+    <value>Stop pulling from {0} and remove it? Servers already pulled from it stay listed until they expire.</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="Upstreams.RemoveConfirm.Title" xml:space="preserve">
+    <value>Remove upstream</value>
+  </data>
+  <data name="Upstreams.RemoveConfirm.Ok" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Upstreams.Removed" xml:space="preserve">
+    <value>Removed {0}</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="Upstreams.RemoveFailed" xml:space="preserve">
+    <value>Could not remove {0}</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="Upstreams.ResetConfirm.Text" xml:space="preserve">
+    <value>Go back to the built-in upstreams? Upstreams added, changed or removed here are forgotten.</value>
+  </data>
+  <data name="Upstreams.ResetConfirm.Title" xml:space="preserve">
+    <value>Reset upstreams</value>
+  </data>
+  <data name="Upstreams.ResetConfirm.Ok" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Upstreams.ResetDone" xml:space="preserve">
+    <value>Upstreams reset</value>
+  </data>
+  <data name="Upstreams.ResetFailed" xml:space="preserve">
+    <value>Could not reset the upstreams</value>
+  </data>
+  <data name="UpstreamEditor.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="UpstreamEditor.Name.Help" xml:space="preserve">
+    <value>Identifies the upstream in listings and logs</value>
+  </data>
+  <data name="UpstreamEditor.Name.Placeholder" xml:space="preserve">
+    <value>e.g. dpmaster</value>
+  </data>
+  <data name="UpstreamEditor.Protocol" xml:space="preserve">
+    <value>Protocol</value>
+  </data>
+  <data name="UpstreamEditor.Host" xml:space="preserve">
+    <value>Host</value>
+  </data>
+  <data name="UpstreamEditor.Port" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="UpstreamEditor.Games" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="UpstreamEditor.Games.Placeholder" xml:space="preserve">
+    <value>Type a game and press Enter</value>
+  </data>
+  <data name="UpstreamEditor.Interval" xml:space="preserve">
+    <value>Poll every (seconds)</value>
+  </data>
+  <data name="UpstreamEditor.Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="UpstreamEditor.Attribution" xml:space="preserve">
+    <value>Attribution</value>
+  </data>
+  <data name="UpstreamEditor.Attribution.Help" xml:space="preserve">
+    <value>Credit shown with this upstream's listings, for masters whose terms ask for it</value>
+  </data>
+  <data name="UpstreamEditor.Attribution.Placeholder" xml:space="preserve">
+    <value>Server information from ...</value>
+  </data>
+  <data name="UpstreamEditor.LoginGame" xml:space="preserve">
+    <value>Log in as game</value>
+  </data>
+  <data name="UpstreamEditor.LoginGame.Help" xml:space="preserve">
+    <value>The gamename (and its secret key from the catalog) to identify as. Defaults to each game requested.</value>
+  </data>
+  <data name="UpstreamEditor.LoginGame.Placeholder" xml:space="preserve">
+    <value>e.g. gmtest</value>
+  </data>
+  <data name="UpstreamEditor.OmitGameName.Help" xml:space="preserve">
+    <value>Single-game masters (Call of Duty, Jedi Outcast, ...) expect getservers without a game name</value>
+  </data>
+  <data name="UpstreamEditor.OmitGameName" xml:space="preserve">
+    <value>Leave the game name out of requests</value>
+  </data>
+  <data name="UpstreamEditor.ProtocolNotSupported" xml:space="preserve">
+    <value>{0} (not supported)</value>
+    <comment>{0}: a protocol id, e.g. gamespy</comment>
+  </data>
+  <data name="UpstreamEditor.Games.HelpQuake3" xml:space="preserve">
+    <value>Game name and protocol number, e.g. Quake3Arena:68</value>
+  </data>
+  <data name="UpstreamEditor.Games.Help" xml:space="preserve">
+    <value>The upstream's name for each game, e.g. ut</value>
+  </data>
+  <data name="UpstreamEditor.Interval.HelpMinimum" xml:space="preserve">
+    <value>This upstream is polled at most every {0}</value>
+    <comment>{0}: a short duration, e.g. 5m</comment>
+  </data>
+  <data name="UpstreamEditor.Interval.Help" xml:space="preserve">
+    <value>How often the list is pulled</value>
+  </data>
+  <data name="UpstreamEditor.Error.NoName" xml:space="preserve">
+    <value>Give the upstream a name.</value>
+  </data>
+  <data name="UpstreamEditor.Error.DuplicateName" xml:space="preserve">
+    <value>There is already an upstream named {0}.</value>
+    <comment>{0}: the upstream's name</comment>
+  </data>
+  <data name="UpstreamEditor.Error.NoProtocol" xml:space="preserve">
+    <value>Pick a protocol.</value>
+  </data>
+  <data name="UpstreamEditor.Error.NoHost" xml:space="preserve">
+    <value>Enter the upstream's host name or address.</value>
+  </data>
+  <data name="UpstreamEditor.Error.Port" xml:space="preserve">
+    <value>The port must be between 1 and 65535.</value>
+  </data>
+  <data name="UpstreamEditor.Error.NoGames" xml:space="preserve">
+    <value>Add at least one game to pull.</value>
+  </data>
+  <data name="UpstreamEditor.Error.Interval" xml:space="preserve">
+    <value>Poll at most every 10 seconds.</value>
+  </data>
+  <data name="Federation.Title" xml:space="preserve">
+    <value>Federation</value>
+  </data>
+  <data name="Federation.Subtitle" xml:space="preserve">
+    <value>Sharing server listings with other Radar nodes</value>
+  </data>
+  <data name="Federation.Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="Federation.Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Federation.Off.Title" xml:space="preserve">
+    <value>Federation is off</value>
+  </data>
+  <data name="Federation.Off.Text" xml:space="preserve">
+    <value>This node isn't syncing with peers. Set {0} to true to join a network.</value>
+    <comment>{0}: the setting's name, Radar:Federation:Enabled (shown as code)</comment>
+  </data>
+  <data name="Federation.Stat.Peers" xml:space="preserve">
+    <value>Peers</value>
+  </data>
+  <data name="Federation.Stat.Peers.Syncing" xml:space="preserve">
+    <value>{0} syncing</value>
+    <comment>{0}: number of peers syncing</comment>
+  </data>
+  <data name="Federation.Stat.Origins" xml:space="preserve">
+    <value>Origin nodes</value>
+  </data>
+  <data name="Federation.Stat.Origins.Detail" xml:space="preserve">
+    <value>Nodes whose servers reach us</value>
+  </data>
+  <data name="Federation.Stat.Announcements" xml:space="preserve">
+    <value>Announcements held</value>
+  </data>
+  <data name="Federation.Stat.Announcements.Detail" xml:space="preserve">
+    <value>Relayed onward unchanged</value>
+  </data>
+  <data name="Federation.Stat.Shared" xml:space="preserve">
+    <value>Servers shared</value>
+  </data>
+  <data name="Federation.Stat.Shared.Detail" xml:space="preserve">
+    <value>Our heartbeats peers can pull</value>
+  </data>
+  <data name="Federation.Node.Title" xml:space="preserve">
+    <value>This node</value>
+  </data>
+  <data name="Federation.Node.Subtitle" xml:space="preserve">
+    <value>Peers identify this node by its id, derived from its public key</value>
+  </data>
+  <data name="Federation.Node.Column.Property" xml:space="preserve">
+    <value>Property</value>
+  </data>
+  <data name="Federation.Node.Column.Value" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="Federation.Peers.Title" xml:space="preserve">
+    <value>Peers</value>
+  </data>
+  <data name="Federation.Peers.Subtitle" xml:space="preserve">
+    <value>Configured peers are retried forever; discovered ones are dropped after repeated failures</value>
+  </data>
+  <data name="Federation.Peers.Empty" xml:space="preserve">
+    <value>No peers. Add one under Radar:Federation:Peers to join a network.</value>
+  </data>
+  <data name="Federation.Peers.Column.Url" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="Federation.Peers.Column.Node" xml:space="preserve">
+    <value>Node</value>
+  </data>
+  <data name="Federation.Peers.NotContacted" xml:space="preserve">
+    <value>Not contacted yet</value>
+  </data>
+  <data name="Federation.Peers.Pinned" xml:space="preserve">
+    <value>Only accepted while it presents this node id</value>
+  </data>
+  <data name="Federation.Peers.Column.Added" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="Federation.Peers.Configured" xml:space="preserve">
+    <value>Configured</value>
+  </data>
+  <data name="Federation.Peers.Discovered" xml:space="preserve">
+    <value>Discovered</value>
+  </data>
+  <data name="Federation.Peers.Column.LastSynced" xml:space="preserve">
+    <value>Last synced</value>
+  </data>
+  <data name="Federation.Peers.Never" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="Federation.Peers.Column.New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Federation.Peers.Column.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Federation.Origins.Title" xml:space="preserve">
+    <value>Origin nodes</value>
+  </data>
+  <data name="Federation.Origins.Subtitle" xml:space="preserve">
+    <value>Nodes whose servers are listed here, directly or relayed through a peer</value>
+  </data>
+  <data name="Federation.Origins.Empty" xml:space="preserve">
+    <value>No servers received from other nodes yet</value>
+  </data>
+  <data name="Federation.Origins.Column.Node" xml:space="preserve">
+    <value>Node</value>
+  </data>
+  <data name="Federation.Origins.Column.Via" xml:space="preserve">
+    <value>Via</value>
+  </data>
+  <data name="Federation.Origins.DirectPeer" xml:space="preserve">
+    <value>Direct peer</value>
+  </data>
+  <data name="Federation.Origins.Relayed" xml:space="preserve">
+    <value>Relayed</value>
+  </data>
+  <data name="Federation.Origins.Column.Games" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="Federation.Origins.Column.Servers" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Federation.Node.NodeId" xml:space="preserve">
+    <value>Node id</value>
+  </data>
+  <data name="Federation.Node.PublicKey" xml:space="preserve">
+    <value>Public key</value>
+  </data>
+  <data name="Federation.Node.PublicUrl" xml:space="preserve">
+    <value>Public URL</value>
+  </data>
+  <data name="Federation.Node.PublicUrl.NotSet" xml:space="preserve">
+    <value>Not set: peers can't learn this node's address through peer exchange</value>
+  </data>
+  <data name="Federation.Node.Trust" xml:space="preserve">
+    <value>Trust</value>
+  </data>
+  <data name="Federation.Node.Trust.Open" xml:space="preserve">
+    <value>Open: accepts any verified origin</value>
+  </data>
+  <data name="Federation.Node.Trust.Peers" xml:space="preserve">
+    <value>Peers: only {0} trusted origin(s) and direct peers</value>
+    <comment>{0}: number of trusted origins</comment>
+  </data>
+  <data name="Federation.Node.Discovery" xml:space="preserve">
+    <value>Peer discovery</value>
+  </data>
+  <data name="Federation.Node.Discovery.On" xml:space="preserve">
+    <value>On, up to {0} peers</value>
+    <comment>{0}: the most peers kept</comment>
+  </data>
+  <data name="Federation.Node.Discovery.Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Federation.Node.Sync" xml:space="preserve">
+    <value>Sync</value>
+  </data>
+  <data name="Federation.Node.Sync.Value" xml:space="preserve">
+    <value>Every {0}; announcements live {1}</value>
+    <comment>{0}: sync interval, {1}: announcement lifetime (short durations, e.g. 30s)</comment>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings.Subtitle" xml:space="preserve">
+    <value>How this node runs</value>
+  </data>
+  <data name="Settings.PendingRestart.Title" xml:space="preserve">
+    <value>Restart to apply</value>
+  </data>
+  <data name="Settings.PendingRestart.Text" xml:space="preserve">
+    <value>Some saved changes take effect after Radar restarts: {0}.</value>
+    <comment>{0}: comma-separated settings sections</comment>
+  </data>
+  <data name="Settings.SavedWhere.Title" xml:space="preserve">
+    <value>Where settings are saved</value>
+  </data>
+  <data name="Settings.SavedWhere.Text" xml:space="preserve">
+    <value>Settings are kept in Radar's database, {0}, which is the only place they're read from. Reset puts a setting back to its built-in default. Game lists, group rooms, GameSpy Arcade and messages of the day have no editor here yet, so they keep the values the database started with.</value>
+    <comment>{0}: the database's location (shown as code)</comment>
+  </data>
+  <data name="Settings.Registry.Title" xml:space="preserve">
+    <value>Registry</value>
+  </data>
+  <data name="Settings.Registry.Subtitle" xml:space="preserve">
+    <value>Listings and the queries that fill in their details</value>
+  </data>
+  <data name="Settings.Registry.ServerTtl" xml:space="preserve">
+    <value>Listing lifetime (seconds)</value>
+  </data>
+  <data name="Settings.Registry.ServerTtl.Help" xml:space="preserve">
+    <value>How long a server stays listed without another heartbeat</value>
+  </data>
+  <data name="Settings.Registry.AllowUnknownGames" xml:space="preserve">
+    <value>Accept heartbeats for games not in the catalog</value>
+  </data>
+  <data name="Settings.Registry.QueryUpstreamServers.Help" xml:space="preserve">
+    <value>Upstream masters only hand out addresses; queries add the name, map and players</value>
+  </data>
+  <data name="Settings.Registry.QueryUpstreamServers" xml:space="preserve">
+    <value>Query servers pulled from upstreams</value>
+  </data>
+  <data name="Settings.Registry.QueryInterval" xml:space="preserve">
+    <value>Re-query every (seconds)</value>
+  </data>
+  <data name="Settings.Registry.QueryConcurrency" xml:space="preserve">
+    <value>Queries at once</value>
+  </data>
+  <data name="Settings.Registry.QueryBatchSize" xml:space="preserve">
+    <value>Queries per round</value>
+  </data>
+  <data name="Settings.Registry.HttpCache" xml:space="preserve">
+    <value>Public API cache (seconds)</value>
+  </data>
+  <data name="Settings.Registry.HttpCache.Help" xml:space="preserve">
+    <value>How long /api/v1 and federation responses are cached; 0 turns it off. Applies after a restart.</value>
+  </data>
+  <data name="Settings.RateLimit.Title" xml:space="preserve">
+    <value>List rate limit</value>
+  </data>
+  <data name="Settings.RateLimit.Subtitle" xml:space="preserve">
+    <value>Server-list requests per client address and in total</value>
+  </data>
+  <data name="Settings.RateLimit.Enabled" xml:space="preserve">
+    <value>Limit list requests</value>
+  </data>
+  <data name="Settings.RateLimit.PerAddressPerSecond" xml:space="preserve">
+    <value>Per address, per second</value>
+  </data>
+  <data name="Settings.RateLimit.PerAddressBurst" xml:space="preserve">
+    <value>Per address, burst</value>
+  </data>
+  <data name="Settings.RateLimit.TotalPerSecond" xml:space="preserve">
+    <value>Total per second</value>
+  </data>
+  <data name="Settings.RateLimit.TotalPerSecond.Help" xml:space="preserve">
+    <value>0 for no total limit</value>
+  </data>
+  <data name="Settings.RateLimit.TotalBurst" xml:space="preserve">
+    <value>Total burst</value>
+  </data>
+  <data name="Settings.RateLimit.ExemptPrivate.Help" xml:space="preserve">
+    <value>A LAN party browses all at once, often from one address</value>
+  </data>
+  <data name="Settings.RateLimit.ExemptPrivate" xml:space="preserve">
+    <value>Don't limit private (LAN) addresses</value>
+  </data>
+  <data name="Settings.GameSpyChecks.Title" xml:space="preserve">
+    <value>GameSpy checks</value>
+  </data>
+  <data name="Settings.GameSpyChecks.Subtitle" xml:space="preserve">
+    <value>What a heartbeat or browser has to prove</value>
+  </data>
+  <data name="Settings.GameSpyChecks.VerifyQr1.Help" xml:space="preserve">
+    <value>Query \status\ on the heartbeat's query port before listing</value>
+  </data>
+  <data name="Settings.GameSpyChecks.VerifyQr1" xml:space="preserve">
+    <value>Verify QR1 heartbeats</value>
+  </data>
+  <data name="Settings.GameSpyChecks.EnforceQr2.Help" xml:space="preserve">
+    <value>Reject servers that answer the challenge with the wrong secret key</value>
+  </data>
+  <data name="Settings.GameSpyChecks.EnforceQr2" xml:space="preserve">
+    <value>Enforce the QR2 challenge</value>
+  </data>
+  <data name="Settings.GameSpyChecks.ClientValidation.Help" xml:space="preserve">
+    <value>Reject browsers whose \validate\ is wrong</value>
+  </data>
+  <data name="Settings.GameSpyChecks.ClientValidation" xml:space="preserve">
+    <value>Require client validation</value>
+  </data>
+  <data name="Settings.GameSpyChecks.DefaultGroupRoom.Help" xml:space="preserve">
+    <value>Without group rooms set up, give every game one</value>
+  </data>
+  <data name="Settings.GameSpyChecks.DefaultGroupRoom" xml:space="preserve">
+    <value>One "Lobby" group room per game</value>
+  </data>
+  <data name="Settings.GameSpyChecks.QueryTimeout" xml:space="preserve">
+    <value>Query timeout (ms)</value>
+  </data>
+  <data name="Settings.GameSpyAccounts.Title" xml:space="preserve">
+    <value>GameSpy accounts</value>
+  </data>
+  <data name="Settings.GameSpyAccounts.Subtitle" xml:space="preserve">
+    <value>Presence (gpcm, gpsp)</value>
+  </data>
+  <data name="Settings.GameSpyAccounts.AllowCreation.Help" xml:space="preserve">
+    <value>Off: only accounts that already exist can log in</value>
+  </data>
+  <data name="Settings.GameSpyAccounts.AllowCreation" xml:space="preserve">
+    <value>Let games create GameSpy accounts</value>
+  </data>
+  <data name="Settings.Federation.Title" xml:space="preserve">
+    <value>Federation</value>
+  </data>
+  <data name="Settings.Federation.Subtitle" xml:space="preserve">
+    <value>Sharing verified servers with other Radar nodes</value>
+  </data>
+  <data name="Settings.Federation.Enabled.Help" xml:space="preserve">
+    <value>Turning federation on or off applies after a restart</value>
+  </data>
+  <data name="Settings.Federation.Enabled" xml:space="preserve">
+    <value>Federate with other nodes</value>
+  </data>
+  <data name="Settings.Federation.PublicUrl" xml:space="preserve">
+    <value>Public URL</value>
+  </data>
+  <data name="Settings.Federation.PublicUrl.Help" xml:space="preserve">
+    <value>Where other nodes reach this one, e.g. {0}. Leave empty to only pull from peers.</value>
+    <comment>{0}: an example URL</comment>
+  </data>
+  <data name="Settings.Federation.Peers" xml:space="preserve">
+    <value>Peers</value>
+  </data>
+  <data name="Settings.Federation.Peers.Help" xml:space="preserve">
+    <value>Node URLs to sync with</value>
+  </data>
+  <data name="Settings.Federation.SyncInterval" xml:space="preserve">
+    <value>Sync every (seconds)</value>
+  </data>
+  <data name="Settings.Federation.MaxPeers" xml:space="preserve">
+    <value>Most peers</value>
+  </data>
+  <data name="Settings.Federation.DiscoverPeers.Help" xml:space="preserve">
+    <value>Add peers that other nodes know about</value>
+  </data>
+  <data name="Settings.Federation.DiscoverPeers" xml:space="preserve">
+    <value>Discover peers</value>
+  </data>
+  <data name="Settings.Federation.Trust" xml:space="preserve">
+    <value>Trust</value>
+  </data>
+  <data name="Settings.Federation.Trust.Help" xml:space="preserve">
+    <value>Open: any signed announcement whose origin isn't blocked. Peers: only direct peers and trusted origins.</value>
+  </data>
+  <data name="Settings.Federation.TrustedOrigins" xml:space="preserve">
+    <value>Trusted origins</value>
+  </data>
+  <data name="Settings.Federation.TrustedOrigins.Help" xml:space="preserve">
+    <value>Node ids</value>
+  </data>
+  <data name="Settings.Federation.BlockedOrigins" xml:space="preserve">
+    <value>Blocked origins</value>
+  </data>
+  <data name="Settings.Federation.BlockedOrigins.Help" xml:space="preserve">
+    <value>Node ids whose announcements are dropped</value>
+  </data>
+  <data name="Settings.Federation.PrivateAddresses" xml:space="preserve">
+    <value>Announce servers on private addresses</value>
+  </data>
+  <data name="Settings.Federation.ShareGameKeys" xml:space="preserve">
+    <value>Share game secret keys with peers</value>
+  </data>
+  <data name="Settings.Federation.LearnGameKeys" xml:space="preserve">
+    <value>Learn game secret keys from peers</value>
+  </data>
+  <data name="Settings.PendingRestart.General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Settings.Registry.Error.ServerTtl" xml:space="preserve">
+    <value>Keep listings for at least 30 seconds.</value>
+  </data>
+  <data name="Settings.Registry.Error.QueryInterval" xml:space="preserve">
+    <value>Re-query servers at most every 30 seconds.</value>
+  </data>
+  <data name="Settings.Registry.Error.QueryCounts" xml:space="preserve">
+    <value>Allow at least one query at a time and per round.</value>
+  </data>
+  <data name="Settings.Registry.Error.HttpCache" xml:space="preserve">
+    <value>The cache time can't be negative.</value>
+  </data>
+  <data name="Settings.RateLimit.Error" xml:space="preserve">
+    <value>Rates can't be negative, and bursts must be at least 1.</value>
+  </data>
+  <data name="Settings.Federation.Error.PublicUrl" xml:space="preserve">
+    <value>The public URL must be an http:// or https:// address.</value>
+  </data>
+  <data name="Settings.Federation.Error.PeerUrl" xml:space="preserve">
+    <value>{0} isn't an http:// or https:// address.</value>
+    <comment>{0}: a peer URL</comment>
+  </data>
+  <data name="Settings.Federation.Error.SyncInterval" xml:space="preserve">
+    <value>Sync at most every 5 seconds.</value>
+  </data>
+  <data name="Settings.Card.Customized.Tooltip" xml:space="preserve">
+    <value>Differs from the built-in default</value>
+  </data>
+  <data name="Settings.Card.Customized" xml:space="preserve">
+    <value>Customized</value>
+  </data>
+  <data name="Settings.Card.RestartToApply.Tooltip" xml:space="preserve">
+    <value>Changes here apply after Radar restarts</value>
+  </data>
+  <data name="Settings.Card.RestartToApply" xml:space="preserve">
+    <value>Restart to apply</value>
+  </data>
+  <data name="Settings.Card.ResetToDefaults" xml:space="preserve">
+    <value>Reset to defaults</value>
+  </data>
+  <data name="Settings.Card.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Settings.Card.NotSaved" xml:space="preserve">
+    <value>Not saved</value>
+  </data>
+  <data name="Settings.Card.Saved" xml:space="preserve">
+    <value>{0} saved</value>
+    <comment>{0}: the settings card's title, e.g. Registry</comment>
+  </data>
+  <data name="Settings.Card.RestartNeeded" xml:space="preserve">
+    <value>Restart Radar for the changes to take effect.</value>
+  </data>
+  <data name="Settings.Card.SaveFailed" xml:space="preserve">
+    <value>Could not save {0}</value>
+    <comment>{0}: the settings card's title, lower-cased</comment>
+  </data>
+  <data name="Settings.Card.ResetConfirm.Text" xml:space="preserve">
+    <value>Go back to the built-in defaults for {0}?</value>
+    <comment>{0}: the settings card's title, lower-cased</comment>
+  </data>
+  <data name="Settings.Card.ResetConfirm.Title" xml:space="preserve">
+    <value>Reset to defaults</value>
+  </data>
+  <data name="Settings.Card.ResetConfirm.Ok" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Settings.Card.ResetDone" xml:space="preserve">
+    <value>{0} reset</value>
+    <comment>{0}: the settings card's title, e.g. Registry</comment>
+  </data>
+  <data name="Settings.Card.ResetFailed" xml:space="preserve">
+    <value>Could not reset {0}</value>
+    <comment>{0}: the settings card's title, lower-cased</comment>
+  </data>
+  <data name="Listener.Title" xml:space="preserve">
+    <value>Listeners</value>
+  </data>
+  <data name="Listener.Subtitle" xml:space="preserve">
+    <value>Open these ports to the internet for game servers and browsers to reach the node</value>
+  </data>
+  <data name="Listener.Customized.Tooltip" xml:space="preserve">
+    <value>Differs from the built-in default</value>
+  </data>
+  <data name="Listener.Customized" xml:space="preserve">
+    <value>Customized</value>
+  </data>
+  <data name="Listener.RestartToApply.Tooltip" xml:space="preserve">
+    <value>Listeners open their ports at startup</value>
+  </data>
+  <data name="Listener.RestartToApply" xml:space="preserve">
+    <value>Restart to apply</value>
+  </data>
+  <data name="Listener.Column.Service" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="Listener.Column.On" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Listener.OnLabel" xml:space="preserve">
+    <value>{0} on</value>
+    <comment>{0}: the service's name; label of its on/off switch</comment>
+  </data>
+  <data name="Listener.Column.Ports" xml:space="preserve">
+    <value>Ports</value>
+  </data>
+  <data name="Listener.WebPort" xml:space="preserve">
+    <value>The web interface's own port (HTTP)</value>
+  </data>
+  <data name="Listener.PortLabel" xml:space="preserve">
+    <value>{0} {1} port</value>
+    <comment>{0}: the service's name, {1}: the port's label (e.g. udp, tcp list)</comment>
+  </data>
+  <data name="Listener.NoEditorNote" xml:space="preserve">
+    <value>Extra single-game ports (Quake 3 engine listeners, Call of Duty authorize, Torque listeners) have no editor here yet.</value>
+  </data>
+  <data name="Listener.ResetToDefaults" xml:space="preserve">
+    <value>Reset to defaults</value>
+  </data>
+  <data name="Listener.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Listener.GameSpyOff" xml:space="preserve">
+    <value>Turn on the GameSpy master first</value>
+  </data>
+  <data name="Listener.CubeOff" xml:space="preserve">
+    <value>Cube masters are turned off (Radar:Cube:Enabled)</value>
+  </data>
+  <data name="Listener.ServersAndBrowsers" xml:space="preserve">
+    <value>Servers and browsers</value>
+  </data>
+  <data name="Listener.GameSpyMaster.Used" xml:space="preserve">
+    <value>Heartbeats (QR1/QR2), the legacy list, Server Browsing v2 and group rooms</value>
+  </data>
+  <data name="Listener.Port.UdpHeartbeats" xml:space="preserve">
+    <value>udp heartbeats</value>
+  </data>
+  <data name="Listener.Port.TcpList" xml:space="preserve">
+    <value>tcp list</value>
+  </data>
+  <data name="Listener.Port.TcpBrowser" xml:space="preserve">
+    <value>tcp browser</value>
+  </data>
+  <data name="Listener.GameSpyNatNeg" xml:space="preserve">
+    <value>GameSpy NAT negotiation</value>
+  </data>
+  <data name="Listener.GameSpyNatNeg.Used" xml:space="preserve">
+    <value>Players joining hosts behind NAT</value>
+  </data>
+  <data name="Listener.GameSpyPeerchat.Used" xml:space="preserve">
+    <value>Lobbies and staging rooms of peer-to-peer games</value>
+  </data>
+  <data name="Listener.GameSpyPresence.Used" xml:space="preserve">
+    <value>Accounts, buddies and status (gpcm, gpsp)</value>
+  </data>
+  <data name="Listener.GameSpyStats" xml:space="preserve">
+    <value>GameSpy stats</value>
+  </data>
+  <data name="Listener.GameSpyStats.Used" xml:space="preserve">
+    <value>Persistent player data (gamestats)</value>
+  </data>
+  <data name="Listener.Quake2.Used" xml:space="preserve">
+    <value>Servers and browsers; may share the GameSpy heartbeat port</value>
+  </data>
+  <data name="Listener.Unreal.Used" xml:space="preserve">
+    <value>Servers and browsers (UT2004), plus port detection</value>
+  </data>
+  <data name="Listener.TribesNext.Used" xml:space="preserve">
+    <value>Tribes 2 servers and browsers over HTTP</value>
+  </data>
+  <data name="Listener.OpenRCT2.Used" xml:space="preserve">
+    <value>Servers and browsers over HTTP, at {0} on the node's web address</value>
+    <comment>{0}: the HTTP path the OpenRCT2 master answers on</comment>
+  </data>
+  <data name="Listener.MasterName" xml:space="preserve">
+    <value>{0} master</value>
+    <comment>{0}: a protocol or game family, e.g. QuakeWorld</comment>
+  </data>
+  <data name="Listener.ServersAndBrowsersFor" xml:space="preserve">
+    <value>Servers and browsers ({0})</value>
+    <comment>{0}: the engines or games served, e.g. GoldSrc, Xash3D</comment>
+  </data>
+  <data name="Listener.ServersAndLaunchersFor" xml:space="preserve">
+    <value>Servers and launchers ({0})</value>
+    <comment>{0}: the launchers that use it, e.g. Doomseeker</comment>
+  </data>
+  <data name="Listener.Error.Port" xml:space="preserve">
+    <value>{0}: {1} must be between 1 and 65535.</value>
+    <comment>{0}: the service's name, {1}: the port's label (e.g. udp)</comment>
+  </data>
+  <data name="Listener.NotSaved" xml:space="preserve">
+    <value>Not saved</value>
+  </data>
+  <data name="Listener.Saved" xml:space="preserve">
+    <value>Listeners saved</value>
+  </data>
+  <data name="Listener.RestartNeeded" xml:space="preserve">
+    <value>Restart Radar for the changes to take effect.</value>
+  </data>
+  <data name="Listener.NothingChanged" xml:space="preserve">
+    <value>Nothing changed</value>
+  </data>
+  <data name="Listener.SaveFailed" xml:space="preserve">
+    <value>Could not save the listeners</value>
+  </data>
+  <data name="Listener.ResetConfirm.Text" xml:space="preserve">
+    <value>Go back to the built-in listeners and ports?</value>
+  </data>
+  <data name="Listener.ResetConfirm.Title" xml:space="preserve">
+    <value>Reset listeners</value>
+  </data>
+  <data name="Listener.ResetConfirm.Ok" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Listener.ResetDone" xml:space="preserve">
+    <value>Listeners reset</value>
+  </data>
+  <data name="Listener.ResetFailed" xml:space="preserve">
+    <value>Could not reset the listeners</value>
+  </data>
+  <data name="QueryLayout.Intro" xml:space="preserve">
+    <value>Leave a field blank to use the usual keys. Per-player and per-team keys are named without their number: {0} reads {1}, {2}… Fields suggest the keys this game's servers report. Clearing every field removes this game's layout.</value>
+    <comment>{0}, {1}, {2}: the example keys playername, playername_0 and playername_1, shown as code</comment>
+  </data>
+  <data name="QueryLayout.Section.Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="QueryLayout.ServerName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="QueryLayout.ServerName.Help" xml:space="preserve">
+    <value>Default: hostname, sv_hostname</value>
+  </data>
+  <data name="QueryLayout.Map" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="QueryLayout.Map.Help" xml:space="preserve">
+    <value>Default: mapname, map</value>
+  </data>
+  <data name="QueryLayout.PlayerCount" xml:space="preserve">
+    <value>Player count</value>
+  </data>
+  <data name="QueryLayout.PlayerCount.Help" xml:space="preserve">
+    <value>Default: numplayers, clients</value>
+  </data>
+  <data name="QueryLayout.PlayerLimit" xml:space="preserve">
+    <value>Player limit</value>
+  </data>
+  <data name="QueryLayout.PlayerLimit.Help" xml:space="preserve">
+    <value>Default: maxplayers, sv_maxclients, maxclients</value>
+  </data>
+  <data name="QueryLayout.ServerFields" xml:space="preserve">
+    <value>Custom server fields</value>
+  </data>
+  <data name="QueryLayout.ServerFields.Help" xml:space="preserve">
+    <value>Other server values to show with its details, such as a game type, version or time limit</value>
+  </data>
+  <data name="QueryLayout.FieldLabel.Placeholder" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="QueryLayout.ServerFieldKey.Placeholder" xml:space="preserve">
+    <value>key, e.g. gametype</value>
+  </data>
+  <data name="QueryLayout.RemoveField" xml:space="preserve">
+    <value>Remove field</value>
+  </data>
+  <data name="QueryLayout.AddServerField" xml:space="preserve">
+    <value>Add server field</value>
+  </data>
+  <data name="QueryLayout.Section.Players" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="QueryLayout.PlayerName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="QueryLayout.PlayerName.Help" xml:space="preserve">
+    <value>Default: player, then playername</value>
+  </data>
+  <data name="QueryLayout.PlayerScore" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="QueryLayout.PlayerScore.Help" xml:space="preserve">
+    <value>Players are ranked by it. Default: frags, then score</value>
+  </data>
+  <data name="QueryLayout.PlayerPing" xml:space="preserve">
+    <value>Ping</value>
+  </data>
+  <data name="QueryLayout.PlayerPing.Help" xml:space="preserve">
+    <value>Default: ping</value>
+  </data>
+  <data name="QueryLayout.PlayerTeam" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="QueryLayout.PlayerTeam.Help" xml:space="preserve">
+    <value>A team name, or a number looked up in the team names. Default: team</value>
+  </data>
+  <data name="QueryLayout.PlayerFields" xml:space="preserve">
+    <value>Custom player fields</value>
+  </data>
+  <data name="QueryLayout.PlayerFields.Help" xml:space="preserve">
+    <value>Other per-player values, each shown as a column: kills, deaths, skin, class, clan...</value>
+  </data>
+  <data name="QueryLayout.ColumnHeader.Placeholder" xml:space="preserve">
+    <value>Header</value>
+  </data>
+  <data name="QueryLayout.PlayerFieldKey.Placeholder" xml:space="preserve">
+    <value>key, e.g. skin</value>
+  </data>
+  <data name="QueryLayout.AddPlayerField" xml:space="preserve">
+    <value>Add player field</value>
+  </data>
+  <data name="QueryLayout.Bots" xml:space="preserve">
+    <value>Bots</value>
+  </data>
+  <data name="QueryLayout.Bots.Help" xml:space="preserve">
+    <value>A player matching any rule is marked as a bot. With no rules, players whose bot_N is 1 are (Cube 2, Zandronum).</value>
+  </data>
+  <data name="QueryLayout.BotKey.Placeholder" xml:space="preserve">
+    <value>key, e.g. isbot</value>
+  </data>
+  <data name="QueryLayout.BotRegex.Placeholder" xml:space="preserve">
+    <value>e.g. ^\[BOT\]</value>
+  </data>
+  <data name="QueryLayout.BotValue.Placeholder" xml:space="preserve">
+    <value>e.g. 0</value>
+  </data>
+  <data name="QueryLayout.RemoveRule" xml:space="preserve">
+    <value>Remove rule</value>
+  </data>
+  <data name="QueryLayout.InvalidRegex" xml:space="preserve">
+    <value>Not a valid regular expression: {0}</value>
+    <comment>{0}: the regular expression parser's error message</comment>
+  </data>
+  <data name="QueryLayout.AddRule" xml:space="preserve">
+    <value>Add rule</value>
+  </data>
+  <data name="QueryLayout.AddZeroPingRule" xml:space="preserve">
+    <value>Ping is 0</value>
+  </data>
+  <data name="QueryLayout.Section.Teams" xml:space="preserve">
+    <value>Teams</value>
+  </data>
+  <data name="QueryLayout.TeamName" xml:space="preserve">
+    <value>Team name</value>
+  </data>
+  <data name="QueryLayout.TeamName.Help" xml:space="preserve">
+    <value>Default: teamname</value>
+  </data>
+  <data name="QueryLayout.TeamScore" xml:space="preserve">
+    <value>Team score</value>
+  </data>
+  <data name="QueryLayout.TeamScore.Help" xml:space="preserve">
+    <value>Default: teamscore</value>
+  </data>
+  <data name="QueryLayout.TeamNumberBase" xml:space="preserve">
+    <value>First team number</value>
+  </data>
+  <data name="QueryLayout.TeamNumberBase.Help" xml:space="preserve">
+    <value>The player team number meaning the first team name (_0)</value>
+  </data>
+  <data name="QueryLayout.UseBuiltIn" xml:space="preserve">
+    <value>Use the built-in layout</value>
+  </data>
+  <data name="QueryLayout.Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="QueryLayout.KeysReported" xml:space="preserve">
+    <value>Keys reported ({0})</value>
+    <comment>{0}: number of keys</comment>
+  </data>
+  <data name="QueryLayout.KeyFilter.Placeholder" xml:space="preserve">
+    <value>Filter keys or values</value>
+  </data>
+  <data name="QueryLayout.Column.Key" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="QueryLayout.Column.Examples" xml:space="preserve">
+    <value>Examples</value>
+  </data>
+  <data name="QueryLayout.KeyScope.PerPlayer" xml:space="preserve">
+    <value>per player · up to {0}</value>
+    <comment>{0}: the most values one server reported for this numbered key</comment>
+  </data>
+  <data name="QueryLayout.KeyScope.Server" xml:space="preserve">
+    <value>server</value>
+  </data>
+  <data name="QueryLayout.Section.Preview" xml:space="preserve">
+    <value>Preview on this server</value>
+  </data>
+  <data name="QueryLayout.Preview.NoName" xml:space="preserve">
+    <value>No name</value>
+  </data>
+  <data name="QueryLayout.Preview.NoMap" xml:space="preserve">
+    <value>no map</value>
+  </data>
+  <data name="QueryLayout.Preview.NoPlayerCount" xml:space="preserve">
+    <value>no player count</value>
+  </data>
+  <data name="QueryLayout.Preview.NoPlayers" xml:space="preserve">
+    <value>No players found with these keys</value>
+  </data>
+  <data name="QueryLayout.BotField.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="QueryLayout.BotField.Ping" xml:space="preserve">
+    <value>Ping</value>
+  </data>
+  <data name="QueryLayout.BotField.Score" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="QueryLayout.BotField.Team" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="QueryLayout.BotField.Key" xml:space="preserve">
+    <value>Other key</value>
+  </data>
+  <data name="QueryLayout.BotMatch.Equals" xml:space="preserve">
+    <value>equals</value>
+  </data>
+  <data name="QueryLayout.BotMatch.Regex" xml:space="preserve">
+    <value>matches regex</value>
+  </data>
+  <data name="QueryLayout.BotMatch.Present" xml:space="preserve">
+    <value>is set</value>
+  </data>
+  <data name="QueryLayout.KeysSource.None" xml:space="preserve">
+    <value>No server of this game is listed right now, so there are no keys to show. Fields still take any key.</value>
+  </data>
+  <data name="QueryLayout.KeysSource.One" xml:space="preserve">
+    <value>From the one listed server of this game.</value>
+  </data>
+  <data name="QueryLayout.KeysSource.Other" xml:space="preserve">
+    <value>From {0} listed servers of this game. Numbered keys are shown once, as key_N.</value>
+    <comment>{0}: number of servers sampled (2 or more)</comment>
+  </data>
+  <data name="QueryLayout.Use.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="QueryLayout.Use.Map" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="QueryLayout.Use.Players" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="QueryLayout.Use.Limit" xml:space="preserve">
+    <value>Limit</value>
+  </data>
+  <data name="QueryLayout.Use.Player" xml:space="preserve">
+    <value>Player</value>
+  </data>
+  <data name="QueryLayout.Use.Score" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="QueryLayout.Use.Ping" xml:space="preserve">
+    <value>Ping</value>
+  </data>
+  <data name="QueryLayout.Use.Team" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="QueryLayout.Use.TeamName" xml:space="preserve">
+    <value>Team name</value>
+  </data>
+  <data name="QueryLayout.Use.TeamScore" xml:space="preserve">
+    <value>Team score</value>
+  </data>
+  <data name="QueryLayout.Use.Bot" xml:space="preserve">
+    <value>Bot</value>
+  </data>
+  <data name="QueryLayout.DialogTitle" xml:space="preserve">
+    <value>Query layout: {0}</value>
+    <comment>{0}: the game's display name</comment>
+  </data>
+  <data name="QueryLayout.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="QueryLayout.SavedDefault" xml:space="preserve">
+    <value>{0} uses the default layout</value>
+    <comment>{0}: the game's display name</comment>
+  </data>
+  <data name="QueryLayout.Saved" xml:space="preserve">
+    <value>Saved the layout for {0}</value>
+    <comment>{0}: the game's display name</comment>
+  </data>
+  <data name="QueryLayout.SaveFailed" xml:space="preserve">
+    <value>Could not save the layout for {0}</value>
+    <comment>{0}: the game's display name</comment>
+  </data>
+</root>

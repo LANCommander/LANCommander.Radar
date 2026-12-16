@@ -7,96 +7,94 @@
     The node's settings, kept in Radar's database (the standalone app's SQLite file, or LANCommander's
     database for the plugin). Reset goes back to the built-in defaults.
 *@
-<PageHeader Title="Settings" Subtitle="How this node runs" />
+<PageHeader Title="@UIStrings.Settings_Title" Subtitle="@UIStrings.Settings_Subtitle" />
 
 <PageContent>
     <Flex Vertical Gap="Gap.Large">
         @if (Radar.PendingRestart.Count > 0)
         {
-            <Alert Warning Title="Restart to apply">
-                Some saved changes take effect after Radar restarts: @string.Join(", ", Radar.PendingRestart.Select(SectionLabel)).
+            <Alert Warning Title="@UIStrings.Settings_PendingRestart_Title">
+                @string.Format(UIStrings.Settings_PendingRestart_Text, string.Join(", ", Radar.PendingRestart.Select(SectionLabel)))
             </Alert>
         }
 
-        <Alert Info Title="Where settings are saved">
-            Settings are kept in Radar's database, <Typography Code>@Radar.Store.Location</Typography>, which is
-            the only place they're read from. Reset puts a setting back to its built-in default. Game lists, group
-            rooms, GameSpy Arcade and messages of the day have no editor here yet, so they keep the values the
-            database started with.
+        @{ var savedWhere = UIStrings.Settings_SavedWhere_Text.Split("{0}"); }
+        <Alert Info Title="@UIStrings.Settings_SavedWhere_Title">
+            @savedWhere[0]<Typography Code>@Radar.Store.Location</Typography>@(savedWhere.Length > 1 ? savedWhere[1] : "")
         </Alert>
 
         <ListenerSettings />
 
         <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
             <Column Xs="24" Lg="12">
-                <SettingsCard TSettings="RadarOptions" Title="Registry" Subtitle="Listings and the queries that fill in their details"
+                <SettingsCard TSettings="RadarOptions" Title="@UIStrings.Settings_Registry_Title" Subtitle="@UIStrings.Settings_Registry_Subtitle"
                               Section="@RadarOptions.SectionName" Properties="RegistryProperties"
                               NeedsRestart="(before, after) => before.HttpCacheSeconds != after.HttpCacheSeconds"
                               Validate="ValidateRegistry">
-                    <FormItem Label="Listing lifetime (seconds)" Help="How long a server stays listed without another heartbeat">
+                    <FormItem Label="@UIStrings.Settings_Registry_ServerTtl" Help="@UIStrings.Settings_Registry_ServerTtl_Help">
                         <NumberInput TValue="int" @bind-Value="context.ServerTtlSeconds" Min="30" />
                     </FormItem>
                     <FormItem>
-                        <Checkbox @bind-Value="context.AllowUnknownGames">Accept heartbeats for games not in the catalog</Checkbox>
+                        <Checkbox @bind-Value="context.AllowUnknownGames">@UIStrings.Settings_Registry_AllowUnknownGames</Checkbox>
                     </FormItem>
-                    <FormItem Help="Upstream masters only hand out addresses; queries add the name, map and players">
-                        <Checkbox @bind-Value="context.QueryUpstreamServers">Query servers pulled from upstreams</Checkbox>
+                    <FormItem Help="@UIStrings.Settings_Registry_QueryUpstreamServers_Help">
+                        <Checkbox @bind-Value="context.QueryUpstreamServers">@UIStrings.Settings_Registry_QueryUpstreamServers</Checkbox>
                     </FormItem>
                     <Row Gap="Gap.Medium">
                         <Column Fill>
-                            <FormItem Label="Re-query every (seconds)">
+                            <FormItem Label="@UIStrings.Settings_Registry_QueryInterval">
                                 <NumberInput TValue="int" @bind-Value="context.ServerQueryIntervalSeconds" Min="30" />
                             </FormItem>
                         </Column>
                         <Column Fill>
-                            <FormItem Label="Queries at once">
+                            <FormItem Label="@UIStrings.Settings_Registry_QueryConcurrency">
                                 <NumberInput TValue="int" @bind-Value="context.ServerQueryConcurrency" Min="1" />
                             </FormItem>
                         </Column>
                         <Column Fill>
-                            <FormItem Label="Queries per round">
+                            <FormItem Label="@UIStrings.Settings_Registry_QueryBatchSize">
                                 <NumberInput TValue="int" @bind-Value="context.ServerQueryBatchSize" Min="1" />
                             </FormItem>
                         </Column>
                     </Row>
-                    <FormItem Label="Public API cache (seconds)" Help="How long /api/v1 and federation responses are cached; 0 turns it off. Applies after a restart.">
+                    <FormItem Label="@UIStrings.Settings_Registry_HttpCache" Help="@UIStrings.Settings_Registry_HttpCache_Help">
                         <NumberInput TValue="int" @bind-Value="context.HttpCacheSeconds" Min="0" />
                     </FormItem>
                 </SettingsCard>
             </Column>
             <Column Xs="24" Lg="12">
-                <SettingsCard TSettings="RadarOptions" Title="List rate limit" Subtitle="Server-list requests per client address and in total"
+                <SettingsCard TSettings="RadarOptions" Title="@UIStrings.Settings_RateLimit_Title" Subtitle="@UIStrings.Settings_RateLimit_Subtitle"
                               Section="@RadarOptions.SectionName" Properties="RateLimitProperties" RequiresRestart
                               Validate="ValidateRateLimit">
                     <FormItem>
-                        <Switch @bind-Value="context.ListRateLimit.Enabled">Limit list requests</Switch>
+                        <Switch @bind-Value="context.ListRateLimit.Enabled">@UIStrings.Settings_RateLimit_Enabled</Switch>
                     </FormItem>
                     <Row Gap="Gap.Medium">
                         <Column Fill>
-                            <FormItem Label="Per address, per second">
+                            <FormItem Label="@UIStrings.Settings_RateLimit_PerAddressPerSecond">
                                 <NumberInput TValue="double" @bind-Value="context.ListRateLimit.PerAddressPerSecond" Min="0" Step="0.5" />
                             </FormItem>
                         </Column>
                         <Column Fill>
-                            <FormItem Label="Per address, burst">
+                            <FormItem Label="@UIStrings.Settings_RateLimit_PerAddressBurst">
                                 <NumberInput TValue="double" @bind-Value="context.ListRateLimit.PerAddressBurst" Min="1" />
                             </FormItem>
                         </Column>
                     </Row>
                     <Row Gap="Gap.Medium">
                         <Column Fill>
-                            <FormItem Label="Total per second" Help="0 for no total limit">
+                            <FormItem Label="@UIStrings.Settings_RateLimit_TotalPerSecond" Help="@UIStrings.Settings_RateLimit_TotalPerSecond_Help">
                                 <NumberInput TValue="double" @bind-Value="context.ListRateLimit.TotalPerSecond" Min="0" />
                             </FormItem>
                         </Column>
                         <Column Fill>
-                            <FormItem Label="Total burst">
+                            <FormItem Label="@UIStrings.Settings_RateLimit_TotalBurst">
                                 <NumberInput TValue="double" @bind-Value="context.ListRateLimit.TotalBurst" Min="1" />
                             </FormItem>
                         </Column>
                     </Row>
-                    <FormItem Help="A LAN party browses all at once, often from one address">
-                        <Checkbox @bind-Value="context.ListRateLimit.ExemptPrivateAddresses">Don't limit private (LAN) addresses</Checkbox>
+                    <FormItem Help="@UIStrings.Settings_RateLimit_ExemptPrivate_Help">
+                        <Checkbox @bind-Value="context.ListRateLimit.ExemptPrivateAddresses">@UIStrings.Settings_RateLimit_ExemptPrivate</Checkbox>
                     </FormItem>
                 </SettingsCard>
             </Column>
@@ -104,48 +102,48 @@
 
         <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
             <Column Xs="24" Lg="12">
-                <SettingsCard TSettings="GameSpyOptions" Title="GameSpy checks" Subtitle="What a heartbeat or browser has to prove"
+                <SettingsCard TSettings="GameSpyOptions" Title="@UIStrings.Settings_GameSpyChecks_Title" Subtitle="@UIStrings.Settings_GameSpyChecks_Subtitle"
                               Section="@GameSpyOptions.SectionName" Properties="GameSpyCheckProperties" RequiresRestart>
-                    <FormItem Help="Query \status\ on the heartbeat's query port before listing">
-                        <Checkbox @bind-Value="context.VerifyQr1Heartbeats">Verify QR1 heartbeats</Checkbox>
+                    <FormItem Help="@UIStrings.Settings_GameSpyChecks_VerifyQr1_Help">
+                        <Checkbox @bind-Value="context.VerifyQr1Heartbeats">@UIStrings.Settings_GameSpyChecks_VerifyQr1</Checkbox>
                     </FormItem>
-                    <FormItem Help="Reject servers that answer the challenge with the wrong secret key">
-                        <Checkbox @bind-Value="context.EnforceQr2Challenge">Enforce the QR2 challenge</Checkbox>
+                    <FormItem Help="@UIStrings.Settings_GameSpyChecks_EnforceQr2_Help">
+                        <Checkbox @bind-Value="context.EnforceQr2Challenge">@UIStrings.Settings_GameSpyChecks_EnforceQr2</Checkbox>
                     </FormItem>
-                    <FormItem Help="Reject browsers whose \validate\ is wrong">
-                        <Checkbox @bind-Value="context.RequireClientValidation">Require client validation</Checkbox>
+                    <FormItem Help="@UIStrings.Settings_GameSpyChecks_ClientValidation_Help">
+                        <Checkbox @bind-Value="context.RequireClientValidation">@UIStrings.Settings_GameSpyChecks_ClientValidation</Checkbox>
                     </FormItem>
-                    <FormItem Help="Without group rooms set up, give every game one">
-                        <Checkbox @bind-Value="context.DefaultGroupRoom">One "Lobby" group room per game</Checkbox>
+                    <FormItem Help="@UIStrings.Settings_GameSpyChecks_DefaultGroupRoom_Help">
+                        <Checkbox @bind-Value="context.DefaultGroupRoom">@UIStrings.Settings_GameSpyChecks_DefaultGroupRoom</Checkbox>
                     </FormItem>
-                    <FormItem Label="Query timeout (ms)">
+                    <FormItem Label="@UIStrings.Settings_GameSpyChecks_QueryTimeout">
                         <NumberInput TValue="int" @bind-Value="context.QueryTimeoutMilliseconds" Min="100" />
                     </FormItem>
                 </SettingsCard>
             </Column>
             <Column Xs="24" Lg="12">
-                <SettingsCard TSettings="PresenceOptions" Title="GameSpy accounts" Subtitle="Presence (gpcm, gpsp)"
+                <SettingsCard TSettings="PresenceOptions" Title="@UIStrings.Settings_GameSpyAccounts_Title" Subtitle="@UIStrings.Settings_GameSpyAccounts_Subtitle"
                               Section="@PresenceOptions.SectionName" Properties="PresenceAccountProperties" RequiresRestart>
-                    <FormItem Help="Off: only accounts that already exist can log in">
-                        <Checkbox @bind-Value="context.AllowAccountCreation">Let games create GameSpy accounts</Checkbox>
+                    <FormItem Help="@UIStrings.Settings_GameSpyAccounts_AllowCreation_Help">
+                        <Checkbox @bind-Value="context.AllowAccountCreation">@UIStrings.Settings_GameSpyAccounts_AllowCreation</Checkbox>
                     </FormItem>
                 </SettingsCard>
             </Column>
         </Row>
 
-        <SettingsCard TSettings="FederationOptions" Title="Federation" Subtitle="Sharing verified servers with other Radar nodes"
+        <SettingsCard TSettings="FederationOptions" Title="@UIStrings.Settings_Federation_Title" Subtitle="@UIStrings.Settings_Federation_Subtitle"
                       Section="@FederationOptions.SectionName" Properties="FederationProperties"
                       NeedsRestart="(before, after) => before.Enabled != after.Enabled || before.SyncIntervalSeconds != after.SyncIntervalSeconds"
                       Validate="ValidateFederation">
             <Row Gap="Gap.Medium">
                 <Column Xs="24" Lg="12">
-                    <FormItem Help="Turning federation on or off applies after a restart">
-                        <Switch @bind-Value="context.Enabled">Federate with other nodes</Switch>
+                    <FormItem Help="@UIStrings.Settings_Federation_Enabled_Help">
+                        <Switch @bind-Value="context.Enabled">@UIStrings.Settings_Federation_Enabled</Switch>
                     </FormItem>
-                    <FormItem Label="Public URL" Help="@($"Where other nodes reach this one, e.g. {PublicUrlExample}. Leave empty to only pull from peers.")">
+                    <FormItem Label="@UIStrings.Settings_Federation_PublicUrl" Help="@string.Format(UIStrings.Settings_Federation_PublicUrl_Help, PublicUrlExample)">
                         <TextInput @bind-Value="context.PublicUrl" Placeholder="https://" />
                     </FormItem>
-                    <FormItem Label="Peers" Help="Node URLs to sync with">
+                    <FormItem Label="@UIStrings.Settings_Federation_Peers" Help="@UIStrings.Settings_Federation_Peers_Help">
                         <TagsInput TItem="string"
                                    Items="Array.Empty<string>()"
                                    Values="context.Peers.Select(p => p.Url)"
@@ -156,25 +154,25 @@
                     </FormItem>
                     <Row Gap="Gap.Medium">
                         <Column Fill>
-                            <FormItem Label="Sync every (seconds)">
+                            <FormItem Label="@UIStrings.Settings_Federation_SyncInterval">
                                 <NumberInput TValue="int" @bind-Value="context.SyncIntervalSeconds" Min="5" />
                             </FormItem>
                         </Column>
                         <Column Fill>
-                            <FormItem Label="Most peers">
+                            <FormItem Label="@UIStrings.Settings_Federation_MaxPeers">
                                 <NumberInput TValue="int" @bind-Value="context.MaxPeers" Min="1" />
                             </FormItem>
                         </Column>
                     </Row>
-                    <FormItem Help="Add peers that other nodes know about">
-                        <Checkbox @bind-Value="context.DiscoverPeers">Discover peers</Checkbox>
+                    <FormItem Help="@UIStrings.Settings_Federation_DiscoverPeers_Help">
+                        <Checkbox @bind-Value="context.DiscoverPeers">@UIStrings.Settings_Federation_DiscoverPeers</Checkbox>
                     </FormItem>
                 </Column>
                 <Column Xs="24" Lg="12">
-                    <FormItem Label="Trust" Help="Open: any signed announcement whose origin isn't blocked. Peers: only direct peers and trusted origins.">
+                    <FormItem Label="@UIStrings.Settings_Federation_Trust" Help="@UIStrings.Settings_Federation_Trust_Help">
                         <EnumSelect TEnum="TrustMode" @bind-Value="context.TrustMode" />
                     </FormItem>
-                    <FormItem Label="Trusted origins" Help="Node ids">
+                    <FormItem Label="@UIStrings.Settings_Federation_TrustedOrigins" Help="@UIStrings.Settings_Federation_TrustedOrigins_Help">
                         <TagsInput TItem="string"
                                    Items="Array.Empty<string>()"
                                    Values="context.TrustedOrigins"
@@ -182,7 +180,7 @@
                                    Text="id => id"
                                    OnCreate="id => Task.FromResult(id.Trim())" />
                     </FormItem>
-                    <FormItem Label="Blocked origins" Help="Node ids whose announcements are dropped">
+                    <FormItem Label="@UIStrings.Settings_Federation_BlockedOrigins" Help="@UIStrings.Settings_Federation_BlockedOrigins_Help">
                         <TagsInput TItem="string"
                                    Items="Array.Empty<string>()"
                                    Values="context.BlockedOrigins"
@@ -191,13 +189,13 @@
                                    OnCreate="id => Task.FromResult(id.Trim())" />
                     </FormItem>
                     <FormItem>
-                        <Checkbox @bind-Value="context.FederatePrivateAddresses">Announce servers on private addresses</Checkbox>
+                        <Checkbox @bind-Value="context.FederatePrivateAddresses">@UIStrings.Settings_Federation_PrivateAddresses</Checkbox>
                     </FormItem>
                     <FormItem>
-                        <Checkbox @bind-Value="context.ShareGameKeys">Share game secret keys with peers</Checkbox>
+                        <Checkbox @bind-Value="context.ShareGameKeys">@UIStrings.Settings_Federation_ShareGameKeys</Checkbox>
                     </FormItem>
                     <FormItem>
-                        <Checkbox @bind-Value="context.LearnGameKeys">Learn game secret keys from peers</Checkbox>
+                        <Checkbox @bind-Value="context.LearnGameKeys">@UIStrings.Settings_Federation_LearnGameKeys</Checkbox>
                     </FormItem>
                 </Column>
             </Row>
@@ -236,30 +234,30 @@
     ];
 
     static string SectionLabel(string section) =>
-        section.StartsWith($"{RadarOptions.SectionName}:", StringComparison.OrdinalIgnoreCase) ? section[(RadarOptions.SectionName.Length + 1)..] : "General";
+        section.StartsWith($"{RadarOptions.SectionName}:", StringComparison.OrdinalIgnoreCase) ? section[(RadarOptions.SectionName.Length + 1)..] : UIStrings.Settings_PendingRestart_General;
 
     static string? ValidateRegistry(RadarOptions o) =>
-        o.ServerTtlSeconds < 30 ? "Keep listings for at least 30 seconds." :
-        o.ServerQueryIntervalSeconds < 30 ? "Re-query servers at most every 30 seconds." :
-        o.ServerQueryConcurrency < 1 || o.ServerQueryBatchSize < 1 ? "Allow at least one query at a time and per round." :
-        o.HttpCacheSeconds < 0 ? "The cache time can't be negative." :
+        o.ServerTtlSeconds < 30 ? UIStrings.Settings_Registry_Error_ServerTtl :
+        o.ServerQueryIntervalSeconds < 30 ? UIStrings.Settings_Registry_Error_QueryInterval :
+        o.ServerQueryConcurrency < 1 || o.ServerQueryBatchSize < 1 ? UIStrings.Settings_Registry_Error_QueryCounts :
+        o.HttpCacheSeconds < 0 ? UIStrings.Settings_Registry_Error_HttpCache :
         null;
 
     static string? ValidateRateLimit(RadarOptions o) =>
         o.ListRateLimit is { PerAddressPerSecond: < 0 } or { TotalPerSecond: < 0 } or { PerAddressBurst: < 1 } or { TotalBurst: < 1 }
-            ? "Rates can't be negative, and bursts must be at least 1."
+            ? UIStrings.Settings_RateLimit_Error
             : null;
 
     static string? ValidateFederation(FederationOptions o)
     {
         if (!string.IsNullOrWhiteSpace(o.PublicUrl) && !IsHttpUrl(o.PublicUrl))
-            return "The public URL must be an http:// or https:// address.";
+            return UIStrings.Settings_Federation_Error_PublicUrl;
 
         if (o.Peers.FirstOrDefault(p => !IsHttpUrl(p.Url)) is { } peer)
-            return $"{peer.Url} isn't an http:// or https:// address.";
+            return string.Format(UIStrings.Settings_Federation_Error_PeerUrl, peer.Url);
 
         if (o.SyncIntervalSeconds < 5)
-            return "Sync at most every 5 seconds.";
+            return UIStrings.Settings_Federation_Error_SyncInterval;
 
         o.PublicUrl = string.IsNullOrWhiteSpace(o.PublicUrl) ? null : o.PublicUrl.Trim();
         return null;

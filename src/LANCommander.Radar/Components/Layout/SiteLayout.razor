@@ -1,0 +1,61 @@
+@inherits LayoutComponentBase
+@using Microsoft.Extensions.Options
+@inject IOptions<SiteOptions> Site
+@inject NavigationManager Navigation
+
+@* The public site's shell: a top bar, the page, a footer. Static HTML, no live connection *@
+<div class="site">
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a class="site-brand" href="@(Site.Value.Home ? "/" : Site.Value.Browser ? "/servers" : "/guides")">
+                <img src="img/radar-icon.png" alt="" />
+                <span>LANCommander Radar</span>
+            </a>
+            <nav class="site-nav" aria-label="@SiteStrings.Layout_NavLabel">
+                @if (Site.Value.Home)
+                {
+                    <a href="/" class="@Active("/", exact: true)">@SiteStrings.Layout_Home</a>
+                }
+                @if (Site.Value.Browser)
+                {
+                    <a href="/servers" class="@Active("/servers")">@SiteStrings.Layout_Servers</a>
+                }
+                @if (Site.Value.Tools)
+                {
+                    <a href="/patcher" class="@Active("/patcher")">@SiteStrings.Layout_Patcher</a>
+                    <a href="/guides" class="@Active("/guides")">@SiteStrings.Layout_Guides</a>
+                }
+            </nav>
+            @* A full page load: the admin interface is interactive and behind a sign-in *@
+            <a class="site-admin" href="/admin" data-enhance-nav="false">@SiteStrings.Layout_Admin</a>
+        </div>
+    </header>
+
+    <main class="site-main">
+        @Body
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <span>@string.Format(SiteStrings.Layout_Footer, Version)</span>
+            <span class="site-footer-links">
+                <a href="https://lancommander.app" rel="noopener">LANCommander</a>
+                <a href="https://github.com/LANCommander/LANCommander.Radar" rel="noopener">@SiteStrings.Layout_Source</a>
+                <a href="/api/v1/servers" data-enhance-nav="false">API</a>
+            </span>
+        </div>
+    </footer>
+</div>
+
+@code {
+    static readonly string Version = typeof(SiteLayout).Assembly.GetName().Version?.ToString(3) ?? "";
+
+    string? Active(string path, bool exact = false)
+    {
+        var current = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0];
+
+        return exact
+            ? current == path ? "active" : null
+            : current == path || current.StartsWith(path + "/", StringComparison.OrdinalIgnoreCase) ? "active" : null;
+    }
+}

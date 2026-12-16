@@ -4,19 +4,19 @@
 <Tooltip Title="@Hint">
     @if (Peer.LastSuccess is { } success && Time.GetUtcNow() - success < Stale && Peer.ConsecutiveFailures == 0)
     {
-        <Tag Small Success Icon="IconType.CheckCircle">Syncing</Tag>
+        <Tag Small Success Icon="IconType.CheckCircle">@UIStrings.Health_Syncing</Tag>
     }
     else if (Peer.ConsecutiveFailures > 0)
     {
-        <Tag Small Danger Icon="IconType.XCircle">Failing</Tag>
+        <Tag Small Danger Icon="IconType.XCircle">@UIStrings.Health_Failing</Tag>
     }
     else if (Peer.LastAttempt is null)
     {
-        <Tag Small Icon="IconType.Clock">Pending</Tag>
+        <Tag Small Icon="IconType.Clock">@UIStrings.Health_Pending</Tag>
     }
     else
     {
-        <Tag Small Warning Icon="IconType.Warning">Stale</Tag>
+        <Tag Small Warning Icon="IconType.Warning">@UIStrings.Health_Stale</Tag>
     }
 </Tooltip>
 
@@ -27,6 +27,6 @@
     static readonly TimeSpan Stale = TimeSpan.FromMinutes(10);
 
     string Hint => Peer.ConsecutiveFailures > 0
-        ? $"{Peer.ConsecutiveFailures} failed sync(s) in a row: {Peer.LastError}"
-        : Peer.LastSuccess is { } s ? $"Last synced {Format.Relative(s, Time.GetUtcNow())}" : "Not synced yet";
+        ? string.Format(UIStrings.Health_PeerFailedHint, Peer.ConsecutiveFailures, Peer.LastError)
+        : Peer.LastSuccess is { } s ? string.Format(UIStrings.Health_PeerLastSynced, Format.Relative(s, Time.GetUtcNow())) : UIStrings.Health_PeerNotSynced;
 }

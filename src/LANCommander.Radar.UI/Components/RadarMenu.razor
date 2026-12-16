@@ -5,12 +5,12 @@
 @* Navigation for the standalone app. Inside LANCommander the plugin contributes navigation
    extensions instead, so this is not used there. *@
 <Menu Variant="MenuVariant.Sidebar">
-    <MenuItem Href="@Links.Overview" Icon="IconType.SquaresFour" Exact>Overview</MenuItem>
-    <MenuItem Href="@Links.Servers" Icon="IconType.HardDrives" Count="@Registry.Count">Servers</MenuItem>
-    <MenuItem Href="@Links.Games" Icon="IconType.GameController">Games</MenuItem>
+    <MenuItem Href="@Links.Overview" Icon="IconType.SquaresFour" Exact>@UIStrings.Menu_Overview</MenuItem>
+    <MenuItem Href="@Links.Servers" Icon="IconType.HardDrives" Count="@Registry.Count">@UIStrings.Menu_Servers</MenuItem>
+    <MenuItem Href="@Links.Games" Icon="IconType.GameController">@UIStrings.Menu_Games</MenuItem>
     <MenuDivider />
-    <MenuItem Href="@Links.Upstreams" Icon="IconType.CloudArrowDown">Upstreams</MenuItem>
-    <MenuItem Href="@Links.Federation" Icon="IconType.ShareNetwork" Count="@(Peers.All.Count is > 0 and var n ? n : null)">Federation</MenuItem>
+    <MenuItem Href="@Links.Upstreams" Icon="IconType.CloudArrowDown">@UIStrings.Menu_Upstreams</MenuItem>
+    <MenuItem Href="@Links.Federation" Icon="IconType.ShareNetwork" Count="@(Peers.All.Count is > 0 and var n ? n : null)">@UIStrings.Menu_Federation</MenuItem>
     <MenuDivider />
-    <MenuItem Href="@Links.Settings" Icon="IconType.GearSix">Settings</MenuItem>
+    <MenuItem Href="@Links.Settings" Icon="IconType.GearSix">@UIStrings.Menu_Settings</MenuItem>
 </Menu>

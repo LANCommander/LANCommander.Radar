@@ -11,59 +11,59 @@
 @inject ClientActivity Activity
 
 @* What this node is serving right now, who is asking for it, and whether the things feeding it are healthy *@
-<PageHeader Title="Overview" Subtitle="Servers this node lists, where they come from, and the clients browsing them" />
+<PageHeader Title="@UIStrings.Overview_Title" Subtitle="@UIStrings.Overview_Subtitle" />
 
 <PageContent>
     <Flex Vertical Gap="Gap.Large">
         <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
             <Column Xs="24" Sm="12" Lg="6">
                 <Card>
-                    <Statistic Title="Servers listed" Value="@Format.Count(_servers.Count)" Delta="@($"{_gamesWithServers} games")" />
+                    <Statistic Title="@UIStrings.Overview_ServersListed" Value="@Format.Count(_servers.Count)" Delta="@string.Format(UIStrings.Overview_ServersListed_Games, _gamesWithServers)" />
                 </Card>
             </Column>
             <Column Xs="24" Sm="12" Lg="6">
                 <Card>
-                    <Statistic Title="From heartbeats" Value="@Format.Count(CountOf(ServerSource.Local))" Delta="Servers reporting to this node" Success="@(CountOf(ServerSource.Local) > 0)" />
+                    <Statistic Title="@UIStrings.Overview_FromHeartbeats" Value="@Format.Count(CountOf(ServerSource.Local))" Delta="@UIStrings.Overview_FromHeartbeats_Delta" Success="@(CountOf(ServerSource.Local) > 0)" />
                 </Card>
             </Column>
             <Column Xs="24" Sm="12" Lg="6">
                 <Card>
-                    <Statistic Title="From peers" Value="@Format.Count(CountOf(ServerSource.Peer))" Delta="@PeersDelta" Warning="@(_peers.Count > 0 && _healthyPeers == 0)" />
+                    <Statistic Title="@UIStrings.Overview_FromPeers" Value="@Format.Count(CountOf(ServerSource.Peer))" Delta="@PeersDelta" Warning="@(_peers.Count > 0 && _healthyPeers == 0)" />
                 </Card>
             </Column>
             <Column Xs="24" Sm="12" Lg="6">
                 <Card>
-                    <Statistic Title="From upstreams" Value="@Format.Count(CountOf(ServerSource.Upstream))" Delta="@UpstreamsDelta" Warning="@(_failingUpstreams > 0)" />
+                    <Statistic Title="@UIStrings.Overview_FromUpstreams" Value="@Format.Count(CountOf(ServerSource.Upstream))" Delta="@UpstreamsDelta" Warning="@(_failingUpstreams > 0)" />
                 </Card>
             </Column>
         </Row>
 
         <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
             <Column Xs="24" Lg="16">
-                <Card Title="Busiest games" Subtitle="by servers listed">
+                <Card Title="@UIStrings.Overview_BusiestGames" Subtitle="@UIStrings.Overview_BusiestGames_Subtitle">
                     <BarChart Items="_topGames"
                               Label="g => g.Label"
                               Value="g => g.Servers"
                               ValueFormat="FormatCount"
-                              ValueTitle="Servers"
+                              ValueTitle="@UIStrings.Overview_Chart_Servers"
                               CategoryFormat="Abbreviate"
                               Horizontal
                               SingleColor
                               BarRadius="2"
                               Height="300"
-                              EmptyText="No servers listed yet" />
+                              EmptyText="@UIStrings.Overview_NoServers" />
                 </Card>
             </Column>
             <Column Xs="24" Lg="8">
-                <Card Title="Sources">
+                <Card Title="@UIStrings.Overview_Sources">
                     <PieChart Items="_sources"
                               Label="s => s.Label"
                               Value="s => s.Servers"
                               ValueFormat="FormatCount"
-                              ValueTitle="Servers"
+                              ValueTitle="@UIStrings.Overview_Chart_Servers"
                               Donut
                               Height="300"
-                              EmptyText="No servers listed yet" />
+                              EmptyText="@UIStrings.Overview_NoServers" />
                 </Card>
             </Column>
         </Row>
@@ -72,71 +72,71 @@
         <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
             <Column Xs="24" Sm="12" Lg="6">
                 <Card>
-                    <Statistic Title="Clients, last 15 minutes" Value="@Format.Count(_recent.Clients)" Delta="Browsing right now" Success="@(_recent.Clients > 0)" />
+                    <Statistic Title="@UIStrings.Overview_ClientsRecent" Value="@Format.Count(_recent.Clients)" Delta="@UIStrings.Overview_ClientsRecent_Delta" Success="@(_recent.Clients > 0)" />
                 </Card>
             </Column>
             <Column Xs="24" Sm="12" Lg="6">
                 <Card>
-                    <Statistic Title="Clients, last hour" Value="@Format.Count(_hour.Clients)" Delta="@($"{Format.Count(_day.Clients)} in the last 24 hours")" />
+                    <Statistic Title="@UIStrings.Overview_ClientsHour" Value="@Format.Count(_hour.Clients)" Delta="@string.Format(UIStrings.Overview_Last24Hours, Format.Count(_day.Clients))" />
                 </Card>
             </Column>
             <Column Xs="24" Sm="12" Lg="6">
                 <Card>
-                    <Statistic Title="List requests, last hour" Value="@Format.Count(_hour.Requests)" Delta="@($"{Format.Count(_day.Requests)} in the last 24 hours")" />
+                    <Statistic Title="@UIStrings.Overview_RequestsHour" Value="@Format.Count(_hour.Requests)" Delta="@string.Format(UIStrings.Overview_Last24Hours, Format.Count(_day.Requests))" />
                 </Card>
             </Column>
             <Column Xs="24" Sm="12" Lg="6">
                 <Card>
-                    <Statistic Title="Dropped, last hour" Value="@Format.Count(_hour.Dropped)" Delta="@DroppedDelta" Warning="@(_hour.Dropped > 0)" />
+                    <Statistic Title="@UIStrings.Overview_DroppedHour" Value="@Format.Count(_hour.Dropped)" Delta="@DroppedDelta" Warning="@(_hour.Dropped > 0)" />
                 </Card>
             </Column>
         </Row>
 
         <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
             <Column Xs="24" Lg="16">
-                <Card Title="List requests" Subtitle="per hour, last 24 hours">
+                <Card Title="@UIStrings.Overview_ListRequests" Subtitle="@UIStrings.Overview_ListRequests_Subtitle">
                     <BarChart Items="_requestsByHour"
                               Label="p => p.Label"
                               Value="p => p.Value"
                               ValueFormat="FormatCount"
-                              ValueTitle="Requests"
+                              ValueTitle="@UIStrings.Overview_Chart_Requests"
                               CategoryFormat="HourOnly"
                               SingleColor
                               BarRadius="2"
                               Height="300"
-                              EmptyText="No list requests yet" />
+                              EmptyText="@UIStrings.Overview_NoListRequests" />
                 </Card>
             </Column>
             <Column Xs="24" Lg="8">
-                <Card Title="Clients by protocol" Subtitle="last 24 hours">
+                <Card Title="@UIStrings.Overview_ClientsByProtocol" Subtitle="@UIStrings.Overview_ClientsByProtocol_Subtitle">
                     <PieChart Items="_clientsByProtocol"
                               Label="p => p.Label"
                               Value="p => p.Value"
                               ValueFormat="FormatCount"
-                              ValueTitle="Clients"
+                              ValueTitle="@UIStrings.Overview_Chart_Clients"
                               Donut
                               Height="300"
-                              EmptyText="No clients yet" />
+                              EmptyText="@UIStrings.Overview_NoClients" />
                 </Card>
             </Column>
         </Row>
 
         <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
             <Column Xs="24" Lg="12">
-                <Card Panel Title="Upstreams" Count="@_upstreams.Count">
-                    <Extra><Button Text Small Href="@Links.Upstreams">View all</Button></Extra>
+                <Card Panel Title="@UIStrings.Overview_Upstreams" Count="@_upstreams.Count">
+                    <Extra><Button Text Small Href="@Links.Upstreams">@UIStrings.Overview_ViewAll</Button></Extra>
                     <ChildContent>
                         @if (_upstreams.Count == 0)
                         {
-                            <Empty Small Title="No upstreams configured" Description="Upstreams pull server lists from other master servers." />
+                            <Empty Small Title="@UIStrings.Overview_NoUpstreams" Description="@UIStrings.Overview_NoUpstreams_Description" />
                         }
                         else
                         {
                             <Table TItem="UpstreamDefinition" Items="_upstreams" NoPaging Small Frameless Key="u => u.Name">
                                 <Columns>
-                                    <BoundColumn Property="u => u.Name" Title="Name" />
-                                    <BoundColumn Property="u => u.Protocol" Title="Protocol" />
-                                    <TemplateColumn TItem="UpstreamDefinition" Title="Status" Width="140px">
+                                    <BoundColumn Property="u => u.Name" Title="@UIStrings.Overview_Column_Name" />
+                                    <BoundColumn Property="u => u.Protocol" Title="@UIStrings.Overview_Column_Protocol" />
+                                    <TemplateColumn TItem="UpstreamDefinition" Title="@UIStrings.Overview_Column_Status" Width="140px">
                                         <UpstreamHealthTag Upstream="context" Results="UpstreamStatus.ForUpstream(context.Name)" />
                                     </TemplateColumn>
                                 </Columns>
@@ -146,23 +146,23 @@
                 </Card>
             </Column>
             <Column Xs="24" Lg="12">
-                <Card Panel Title="Federation" Count="@_peers.Count">
-                    <Extra><Button Text Small Href="@Links.Federation">View all</Button></Extra>
+                <Card Panel Title="@UIStrings.Overview_Federation" Count="@_peers.Count">
+                    <Extra><Button Text Small Href="@Links.Federation">@UIStrings.Overview_ViewAll</Button></Extra>
                     <ChildContent>
                         @if (!FederationOptions.CurrentValue.Enabled)
                         {
-                            <Empty Small Title="Federation is off" Description="This node neither shares its servers nor receives other nodes'." />
+                            <Empty Small Title="@UIStrings.Overview_FederationOff" Description="@UIStrings.Overview_FederationOff_Description" />
                         }
                         else if (_peers.Count == 0)
                         {
-                            <Empty Small Title="No peers yet" Description="@($"Node {Format.ShortNodeId(Identity.NodeId)} has no peers. Add one in configuration to join a network.")" />
+                            <Empty Small Title="@UIStrings.Overview_NoPeers" Description="@string.Format(UIStrings.Overview_NoPeers_Description, Format.ShortNodeId(Identity.NodeId))" />
                         }
                         else
                         {
                             <Table TItem="PeerState" Items="_peers" NoPaging Small Frameless Key="p => p.Url">
                                 <Columns>
-                                    <BoundColumn Property="p => p.Url" Title="Peer" />
-                                    <TemplateColumn TItem="PeerState" Title="Status" Width="140px">
+                                    <BoundColumn Property="p => p.Url" Title="@UIStrings.Overview_Column_Peer" />
+                                    <TemplateColumn TItem="PeerState" Title="@UIStrings.Overview_Column_Status" Width="140px">
                                         <PeerHealthTag Peer="context" />
                                     </TemplateColumn>
                                 </Columns>
@@ -199,15 +199,15 @@
 
     sealed record Point(string Label, double Value);
 
-    string DroppedDelta => _hour.Dropped > 0 ? "Rate-limited or refused" : "Every request answered";
+    string DroppedDelta => _hour.Dropped > 0 ? UIStrings.Overview_Dropped_Some : UIStrings.Overview_Dropped_None;
 
     int CountOf(ServerSource source) => _servers.Count(s => s.Source == source);
 
-    string PeersDelta => _peers.Count == 0 ? "No peers" : $"{_healthyPeers} of {_peers.Count} peers syncing";
+    string PeersDelta => _peers.Count == 0 ? UIStrings.Overview_Peers_None : string.Format(UIStrings.Overview_Peers_Syncing, _healthyPeers, _peers.Count);
 
     string UpstreamsDelta => _upstreams.Count == 0
-        ? "None configured"
-        : _failingUpstreams > 0 ? $"{_failingUpstreams} failing" : $"{_upstreams.Count(u => u.Enabled)} enabled";
+        ? UIStrings.Overview_Upstreams_None
+        : _failingUpstreams > 0 ? string.Format(UIStrings.Overview_Upstreams_Failing, _failingUpstreams) : string.Format(UIStrings.Overview_Upstreams_Enabled, _upstreams.Count(u => u.Enabled));
 
     static string FormatCount(double value) => value.ToString("N0");
 

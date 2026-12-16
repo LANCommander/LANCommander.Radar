@@ -1,0 +1,32 @@
+@* The frame every guide sits in: the guide list beside it, its title and how far it's been tested *@
+<PageTitle>@string.Format(SiteStrings.Guide_PageTitle, Info.Title)</PageTitle>
+
+<div class="guide-layout">
+    <nav class="guide-nav" aria-label="@SiteStrings.Guide_NavLabel">
+        <p class="guide-nav-title">@SiteStrings.Guide_NavTitle</p>
+        <a href="/guides">@SiteStrings.Guide_AllGuides</a>
+        @foreach (var guide in GuideCatalog.All)
+        {
+            <a href="@($"/guides/{guide.Slug}")" class="@(guide.Slug == Slug ? "active" : null)">@guide.Title</a>
+        }
+    </nav>
+
+    <article class="guide">
+        <h1 class="site-page-title">@Info.Title</h1>
+        <div class="guide-meta">
+            <span class="site-tag">@Info.Method</span>
+            <span class="site-tag @GuideCatalog.StatusClass(Info.Status)">@GuideCatalog.StatusLabel(Info.Status)</span>
+        </div>
+        @ChildContent
+        <div class="callout" style="margin-top: 36px;">
+            <p>@((MarkupString)SiteStrings.Guide_ReportProblem)</p>
+        </div>
+    </article>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Slug { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    GuideInfo Info => GuideCatalog.Get(Slug);
+}

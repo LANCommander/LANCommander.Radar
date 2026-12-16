@@ -1,0 +1,39 @@
+@page "/guides/call-of-duty"
+@inherits GuideBase
+@using System.Net
+
+<GuideArticle Slug="call-of-duty">
+    <p>@SiteStrings.Guide_CallOfDuty_Intro</p>
+
+    <table>
+        <thead><tr><th>@SiteStrings.Guide_CallOfDuty_TableHostname</th><th>@SiteStrings.Guide_CallOfDuty_TablePort</th><th>@SiteStrings.Guide_CallOfDuty_TableUsedBy</th></tr></thead>
+        <tbody>
+            <tr><td><code>codmaster.activision.com</code></td><td>20510</td><td>@SiteStrings.Guide_CallOfDuty_RowCodMaster</td></tr>
+            <tr><td><code>coduomaster.activision.com</code></td><td>20610</td><td>@SiteStrings.Guide_CallOfDuty_RowCodUoMaster</td></tr>
+            <tr><td><code>codauthorize.activision.com</code></td><td>20500</td><td>@SiteStrings.Guide_CallOfDuty_RowCodAuthorize</td></tr>
+            <tr><td><code>coduoauthorize.activision.com</code></td><td>20600</td><td>@SiteStrings.Guide_CallOfDuty_RowCodUoAuthorize</td></tr>
+        </tbody>
+    </table>
+
+    <h2>@SiteStrings.Guide_CallOfDuty_PatchingHeading</h2>
+    <ol>
+        <li>@((MarkupString)SiteStrings.Guide_CallOfDuty_PatchStep1)</li>
+        <li>@((MarkupString)string.Format(SiteStrings.Guide_CallOfDuty_PatchStep2, WebUtility.HtmlEncode(Domain)))</li>
+        <li>@SiteStrings.Guide_CallOfDuty_PatchStep3</li>
+    </ol>
+    <p>
+        @((MarkupString)string.Format(SiteStrings.Guide_CallOfDuty_PatchedNames, WebUtility.HtmlEncode(Domain)))
+        @if (!HasDomain)
+        {
+            <span>@SiteStrings.Guide_CallOfDuty_Wildcard</span>
+        }
+    </p>
+
+    <div class="callout">
+        <p>@SiteStrings.Guide_CallOfDuty_AuthorizeCallout</p>
+    </div>
+
+    <h2>@SiteStrings.Guide_CallOfDuty_WithoutPatchingHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_CallOfDuty_WithoutPatching)</p>
+    <p class="site-muted">@SiteStrings.Guide_CallOfDuty_LaterGames</p>
+</GuideArticle>

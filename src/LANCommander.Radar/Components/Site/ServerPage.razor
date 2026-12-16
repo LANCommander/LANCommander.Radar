@@ -1,0 +1,173 @@
+@page "/servers/{Protocol}/{Game}/{EndPoint}"
+@inject IOptions<SiteOptions> Site
+@inject PublicDirectory Directory
+@inject NavigationManager Navigation
+@inject TimeProvider Time
+
+@* One server's public details: what it reports, its players, read with its game's query layout *@
+@if (_server is null)
+{
+    <PageTitle>@SiteStrings.Server_NotFoundPageTitle</PageTitle>
+    <a class="back-link" href="/servers">@SiteStrings.Server_AllServers</a>
+    <h1 class="site-page-title">@SiteStrings.Server_NotFound</h1>
+    <p class="site-lede">@SiteStrings.Server_NotFoundText</p>
+}
+else
+{
+    var server = _server;
+
+    <PageTitle>@string.Format(SiteStrings.Server_PageTitle, server.Hostname ?? server.Address, server.GameLabel)</PageTitle>
+    <a class="back-link" href="@($"/servers?game={Uri.EscapeDataString($"{server.Record.Protocol}/{server.Record.Game}")}")">@string.Format(SiteStrings.Server_GameServers, server.GameLabel)</a>
+    <h1 class="site-page-title">@(server.Hostname ?? server.Address)</h1>
+    <div class="address-line">
+        <span>@server.GameLabel</span>
+        <span>·</span>
+        <code>@server.Address</code>
+        <button class="site-button copy-button" type="button" data-copy="@server.Address" data-copied="@SiteStrings.Server_Copied" data-label="@SiteStrings.Server_CopyAddress"
+                onclick="navigator.clipboard?.writeText(this.dataset.copy).then(() => { this.textContent = this.dataset.copied; setTimeout(() => this.textContent = this.dataset.label, 1500); })">@SiteStrings.Server_CopyAddress</button>
+    </div>
+
+    <div class="details-grid">
+        <section class="site-panel">
+            <h2>@SiteStrings.Server_ServerHeading</h2>
+            <dl class="kv">
+                <dt>@SiteStrings.Server_Map</dt>
+                <dd>@(server.Map ?? "–")</dd>
+                <dt>@SiteStrings.Server_Players</dt>
+                <dd>@(server.Players ?? "–")</dd>
+                @if (Format.Teams(server.Record.Properties, _layout) is { } teams)
+                {
+                    <dt>@SiteStrings.Server_Teams</dt>
+                    <dd>@teams</dd>
+                }
+                @foreach (var (title, value) in Format.ServerFields(server.Record.Properties, _layout))
+                {
+                    <dt>@title</dt>
+                    <dd>@value</dd>
+                }
+                <dt>@SiteStrings.Server_Updated</dt>
+                <dd>@Format.Relative(server.Record.LastSeen, Time.GetUtcNow())</dd>
+                @if (server.Mirrors.Count > 0)
+                {
+                    <dt>@SiteStrings.Server_AlsoAt</dt>
+                    <dd><code>@string.Join(", ", server.Mirrors.Select(m => Format.EndPoint(m.EndPoint)))</code></dd>
+                }
+            </dl>
+        </section>
+
+        <section class="site-panel">
+            <h2>@string.Format(SiteStrings.Server_PlayersHeading, Format.PlayerCountText(_players))</h2>
+            @if (_players.Count == 0)
+            {
+                <p class="site-muted">@(server.PlayerCount > 0 ? SiteStrings.Server_PlayersUnknown : SiteStrings.Server_NoPlayers)</p>
+            }
+            else
+            {
+                <div class="site-table-wrap">
+                    <table class="site-table">
+                        <thead>
+                            <tr>
+                                <th>@SiteStrings.Server_ColumnName</th>
+                                <th class="num">@SiteStrings.Server_ColumnScore</th>
+                                @foreach (var column in _columns)
+                                {
+                                    <th class="num">@Format.ColumnTitle(column)</th>
+                                }
+                                <th class="num">@SiteStrings.Server_ColumnPing</th>
+                                @if (_hasTeams)
+                                {
+                                    <th>@SiteStrings.Server_ColumnTeam</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var player in _players)
+                            {
+                                <tr>
+                                    <td>
+                                        @player.Name
+                                        @if (player.Bot)
+                                        {
+                                            <span class="site-tag" style="margin-left: 6px;">@SiteStrings.Server_Bot</span>
+                                        }
+                                    </td>
+                                    <td class="num">@player.Score</td>
+                                    @for (var i = 0; i < _columns.Count; i++)
+                                    {
+                                        <td class="num">@(i < player.Extra.Count ? player.Extra[i] : null)</td>
+                                    }
+                                    <td class="num">@player.Ping</td>
+                                    @if (_hasTeams)
+                                    {
+                                        <td>@player.Team</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+
+    @if (_properties.Count > 0)
+    {
+        <section class="site-panel" style="margin-top: 20px;">
+            <h2>@SiteStrings.Server_PropertiesHeading</h2>
+            <div class="site-table-wrap">
+                <table class="site-table">
+                    <tbody>
+                        @foreach (var (key, value) in _properties)
+                        {
+                            <tr>
+                                <td class="mono" style="width: 1%;">@key</td>
+                                <td style="overflow-wrap: anywhere;">@value</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+
+    @foreach (var credit in Directory.Credits([server]))
+    {
+        <p class="site-credits">@credit</p>
+    }
+}
+
+@code {
+    [Parameter] public string Protocol { get; set; } = "";
+    [Parameter] public string Game { get; set; } = "";
+    [Parameter] public string EndPoint { get; set; } = "";
+
+    PublicServer? _server;
+    QueryLayout _layout = QueryLayout.Default;
+    IReadOnlyList<PlayerRow> _players = [];
+    IReadOnlyList<QueryLayoutColumn> _columns = [];
+    IReadOnlyList<KeyValuePair<string, string>> _properties = [];
+    bool _hasTeams;
+
+    protected override void OnInitialized()
+    {
+        if (!Site.Value.Browser)
+        {
+            Navigation.NavigateTo("/admin/servers");
+            return;
+        }
+
+        if (!PublicDirectory.TryParseKey(Protocol, Game, EndPoint, out var key) || !Directory.TryFind(key, out var server))
+            return;
+
+        _server = server;
+        _layout = Directory.LayoutFor(server.Record);
+        _players = Format.PlayerList(server.Record.Properties, _layout);
+        _columns = Format.PlayerColumns(_layout);
+        _hasTeams = _players.Any(p => p.Team is not null);
+        _properties = server.Record.Properties
+            .Where(p => !Format.IsPlayerKey(p.Key) && !Format.IsHiddenKey(p.Key))
+            .OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(p => new KeyValuePair<string, string>(p.Key, Format.Text(p.Value)))
+            .ToList();
+    }
+}

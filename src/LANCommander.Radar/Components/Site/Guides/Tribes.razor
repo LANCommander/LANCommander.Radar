@@ -1,0 +1,16 @@
+@page "/guides/tribes"
+@inherits GuideBase
+@using System.Net
+
+<GuideArticle Slug="tribes">
+    <p>@SiteStrings.Guide_Tribes_Intro</p>
+
+    <h2>Starsiege: Tribes</h2>
+    <p>@((MarkupString)string.Format(SiteStrings.Guide_Tribes_StarsiegeTribes, WebUtility.HtmlEncode(Master)))</p>
+
+    <h2>Starsiege</h2>
+    <p>@((MarkupString)string.Format(SiteStrings.Guide_Tribes_Starsiege, WebUtility.HtmlEncode(Master)))</p>
+
+    <h2>@SiteStrings.Guide_Tribes_TribesNextHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_Tribes_TribesNext)</p>
+</GuideArticle>

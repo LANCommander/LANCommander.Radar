@@ -1,0 +1,22 @@
+@page "/guides/doom3-quake4"
+@inherits GuideBase
+
+<GuideArticle Slug="doom3-quake4">
+    <p>@SiteStrings.Guide_IdTech4_Intro</p>
+
+    <h2>@SiteStrings.Guide_IdTech4_ServersHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_IdTech4_Servers)</p>
+    <pre><code>+set net_master1 "@Master"</code></pre>
+
+    <h2>@SiteStrings.Guide_IdTech4_BrowserHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_IdTech4_Browser)</p>
+    <table>
+        <thead><tr><th>@SiteStrings.Guide_IdTech4_TableGame</th><th>@SiteStrings.Guide_IdTech4_TableBuiltIn</th><th>@SiteStrings.Guide_IdTech4_TablePatchedTo</th></tr></thead>
+        <tbody>
+            <tr><td>Doom 3 (1.3.1)</td><td><code>idnet.ua-corp.com</code></td><td><code>idnet.@Domain</code></td></tr>
+            <tr><td>Quake 4 (1.4.2)</td><td><code>q4master.idsoftware.com</code></td><td><code>q4master.@Domain</code></td></tr>
+        </tbody>
+    </table>
+    <p>@SiteStrings.Guide_IdTech4_Versions</p>
+    <p class="site-muted">@SiteStrings.Guide_IdTech4_Prey</p>
+</GuideArticle>

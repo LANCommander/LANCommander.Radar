@@ -16,11 +16,12 @@ public static class RadarDefaults
 
     /// <summary>
     /// Settings that named files before Radar had a database, and the standalone app's own
-    /// <c>Admin</c> section, none of which belong in it.
+    /// <c>Admin</c> and <c>Site</c> sections, none of which belong in it.
     /// </summary>
     private static readonly string[][] NotSettings =
     [
         ["Admin"],
+        ["Site"],
         ["SettingsPath"],
         ["UpstreamCachePath"],
         ["GameSpy", "StatsPath"],

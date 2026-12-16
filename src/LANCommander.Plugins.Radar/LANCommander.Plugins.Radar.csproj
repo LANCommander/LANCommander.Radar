@@ -3,6 +3,8 @@
   <PropertyGroup>
     <Description>Runs a Radar master server node inside LANCommander: the game masters, upstream polling, federation and the admin pages.</Description>
     <Title>Radar</Title>
+    <!-- The plugin's own text: Resources/PluginStrings.resx (see Directory.Build.targets) -->
+    <LocalizedStrings>PluginStrings</LocalizedStrings>
     <PackageTags>lancommander;lancommander-plugin;master-server;gamespy</PackageTags>
     <!-- An unresolved component tag silently renders as a raw HTML element; fail the build instead -->
     <WarningsAsErrors>$(WarningsAsErrors);RZ10012</WarningsAsErrors>
@@ -68,14 +70,20 @@
   <Target Name="KeepOnlyPluginFiles" AfterTargets="CopyFilesToOutputDirectory">
     <PropertyGroup>
       <_PluginAssemblyNames>;@(PluginAssembly);</_PluginAssemblyNames>
+      <_PluginSatelliteNames>;@(PluginAssembly->'%(Identity).resources');</_PluginSatelliteNames>
     </PropertyGroup>
     <ItemGroup>
       <_PluginOutputFile Include="$(OutDir)**\*" />
-      <_PluginStrayFile Include="@(_PluginOutputFile)" Condition="'%(RecursiveDir)' != '' or !$(_PluginAssemblyNames.Contains(';%(Filename);'))" />
+      <!-- Translations: <culture>\<plugin assembly>.resources.dll, built from Resources\*.<culture>.resx -->
+      <_PluginSatelliteFile Include="@(_PluginOutputFile)" Condition="'%(RecursiveDir)' != '' and '%(Extension)' == '.dll' and $(_PluginSatelliteNames.Contains(';%(Filename);'))" />
+      <_PluginStrayFile Include="@(_PluginOutputFile)" Exclude="@(_PluginSatelliteFile)" Condition="'%(RecursiveDir)' != '' or !$(_PluginAssemblyNames.Contains(';%(Filename);'))" />
+      <_PluginKeptDirectory Include="@(_PluginSatelliteFile->'%(RootDir)%(Directory)'->TrimEnd('\')->Distinct())" />
+      <_PluginOutputDirectory Include="$([System.IO.Directory]::GetDirectories('$(OutDir)'))" />
+      <_PluginStrayDirectory Include="@(_PluginOutputDirectory->'%(FullPath)')" Exclude="@(_PluginKeptDirectory)" />
     </ItemGroup>
     <Delete Files="@(_PluginStrayFile)" />
-    <!-- The plugin ships nothing in subdirectories, so they all go. -->
-    <RemoveDir Directories="$([System.IO.Directory]::GetDirectories('$(OutDir)'))" />
+    <!-- Subdirectories other than the translations' (the host's satellites, runtimes\...) all go. -->
+    <RemoveDir Directories="@(_PluginStrayDirectory)" />
 
     <ItemGroup>
       <_PluginUnexpectedAssembly Include="$(OutDir)*.dll" Exclude="@(PluginAssembly->'$(OutDir)%(Identity).dll')" />
@@ -92,7 +100,7 @@
   <!-- dotnet build -t:Deploy copies the plugin into the host's Plugins folder. -->
   <Target Name="Deploy" DependsOnTargets="Build">
     <ItemGroup>
-      <_PluginFile Include="$(OutDir)*" />
+      <_PluginFile Include="$(OutDir)**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(_PluginFile)" DestinationFiles="@(_PluginFile->'$(PluginDeployDirectory)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
     <Message Importance="high" Text="Deployed $(AssemblyName) to $(PluginDeployDirectory)" />

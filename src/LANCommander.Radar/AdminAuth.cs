@@ -136,14 +136,14 @@ public static class AdminAuthExtensions
             switch (admin.Check(context.Connection.RemoteIpAddress, password))
             {
                 case AdminPassword.Result.LockedOut:
-                    return LoginPage(context, antiforgery, returnUrl, "Too many wrong passwords. Try again in a minute.", StatusCodes.Status429TooManyRequests);
+                    return LoginPage(context, antiforgery, returnUrl, SiteStrings.Login_TooManyAttempts, StatusCodes.Status429TooManyRequests);
                 case AdminPassword.Result.Wrong:
-                    return LoginPage(context, antiforgery, returnUrl, "Wrong password.", StatusCodes.Status401Unauthorized);
+                    return LoginPage(context, antiforgery, returnUrl, SiteStrings.Login_WrongPassword, StatusCodes.Status401Unauthorized);
             }
 
             var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, "admin")], CookieAuthenticationDefaults.AuthenticationScheme);
             await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
-            return Results.LocalRedirect(IsLocal(returnUrl) ? returnUrl! : "/");
+            return Results.LocalRedirect(IsLocal(returnUrl) ? returnUrl! : "/admin");
         });
 
         endpoints.MapGet("/logout", async (HttpContext context) =>
@@ -162,11 +162,11 @@ public static class AdminAuthExtensions
         static string encode(string? text) => WebUtility.HtmlEncode(text) ?? "";
         var html = $$"""
             <!DOCTYPE html>
-            <html lang="en">
+            <html lang="{{encode(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)}}">
             <head>
             <meta charset="utf-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-            <title>Sign in - LANCommander Radar</title>
+            <title>{{encode(SiteStrings.Login_PageTitle)}}</title>
             <style>
               body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #141414; color: #e6e6e6; font: 15px system-ui, sans-serif; }
               form { width: 300px; padding: 28px; background: #1f1f1f; border: 1px solid #303030; border-radius: 8px; }
@@ -180,11 +180,11 @@ public static class AdminAuthExtensions
             <form method="post" action="/login">
               <h1>LANCommander Radar</h1>
               {{(error is null ? "" : $"<p class=\"error\">{encode(error)}</p>")}}
-              <label for="password">Password</label>
+              <label for="password">{{encode(SiteStrings.Login_Password)}}</label>
               <input id="password" name="password" type="password" autocomplete="current-password" autofocus required />
-              <input type="hidden" name="returnUrl" value="{{encode(returnUrl ?? "/")}}" />
+              <input type="hidden" name="returnUrl" value="{{encode(returnUrl ?? "/admin")}}" />
               <input type="hidden" name="{{encode(tokens.FormFieldName)}}" value="{{encode(tokens.RequestToken ?? "")}}" />
-              <button type="submit">Sign in</button>
+              <button type="submit">{{encode(SiteStrings.Login_SignIn)}}</button>
             </form>
             </body>
             </html>

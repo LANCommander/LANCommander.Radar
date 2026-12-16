@@ -9,10 +9,10 @@
 @inject IOptionsMonitor<RadarOptions> Options
 
 @* Every listing in the registry, whatever its source. Read-only: listings expire on their own *@
-<PageHeader Title="Servers" Subtitle="Listings this node hands to game browsers">
+<PageHeader Title="@UIStrings.Servers_Title" Subtitle="@UIStrings.Servers_Subtitle">
     <Extra>
         <Flex Gap="Gap.Small" Align="Align.Center">
-            <Switch Value="Live" ValueChanged="SetLive">Live</Switch>
+            <Switch Value="Live" ValueChanged="SetLive">@UIStrings.Servers_Live</Switch>
         </Flex>
     </Extra>
 </PageHeader>
@@ -24,7 +24,7 @@
                Items="_rows"
                Key="r => r.Key"
                Searchable
-               SearchPlaceholder="Search game, name, address or map"
+               SearchPlaceholder="@UIStrings.Servers_SearchPlaceholder"
                SearchText="r => r.SearchText"
                ShowTotal
                PageSize="50"
@@ -35,25 +35,25 @@
             <LeftToolbar>
                 <Flex Gap="Gap.Small" Align="Align.Center" Wrap>
                     <Segmented TValue="ServerSourceFilter" Items="SourceItems" Value="_source" ValueChanged="SetSource" Small />
-                    <Select TValue="string" Items="_protocolItems" Value="_protocol" ValueChanged="SetProtocol" Placeholder="All protocols" Clearable Small Style="width: 180px" />
+                    <Select TValue="string" Items="_protocolItems" Value="_protocol" ValueChanged="SetProtocol" Placeholder="@UIStrings.Servers_AllProtocols" Clearable Small Style="width: 180px" />
                     @if (!string.IsNullOrEmpty(_game))
                     {
-                        <Tag OnClose="ClearGame" CloseLabel="Show all games">@GameLabel(_protocol, _game)</Tag>
+                        <Tag OnClose="ClearGame" CloseLabel="@UIStrings.Servers_ShowAllGames">@GameLabel(_protocol, _game)</Tag>
                     }
                     @if (!string.IsNullOrEmpty(_origin))
                     {
-                        <Tag OnClose="ClearOrigin" CloseLabel="Show all origins">@_origin</Tag>
+                        <Tag OnClose="ClearOrigin" CloseLabel="@UIStrings.Servers_ShowAllOrigins">@_origin</Tag>
                     }
                 </Flex>
             </LeftToolbar>
             <Columns>
-                <BoundColumn Property="r => r.GameLabel" Title="Game" Sortable>
+                <BoundColumn Property="r => r.GameLabel" Title="@UIStrings.Servers_Column_Game" Sortable>
                     <Flex Vertical Align="Align.Start">
                         <span>@context.GameLabel</span>
                         <Typography Secondary Small Code>@context.Record.Game</Typography>
                     </Flex>
                 </BoundColumn>
-                <BoundColumn Property="r => r.Hostname" Title="Name" Sortable>
+                <BoundColumn Property="r => r.Hostname" Title="@UIStrings.Servers_Column_Name" Sortable>
                     @if (context.Hostname is { } hostname)
                     {
                         @hostname
@@ -63,7 +63,7 @@
                         <Typography Secondary>@NoNameText(context)</Typography>
                     }
                 </BoundColumn>
-                <BoundColumn Property="r => r.Address" Title="Address" Sortable>
+                <BoundColumn Property="r => r.Address" Title="@UIStrings.Servers_Column_Address" Sortable>
                     <Flex Vertical Align="Align.Start">
                         <Typography Code>@context.Address</Typography>
                         @if (context.Mirrors.Count > 0)
@@ -72,16 +72,16 @@
                         }
                     </Flex>
                 </BoundColumn>
-                <BoundColumn Property="r => r.Map" Title="Map" Sortable>
+                <BoundColumn Property="r => r.Map" Title="@UIStrings.Servers_Column_Map" Sortable>
                     @(context.Map ?? "–")
                 </BoundColumn>
-                <BoundColumn Property="r => r.PlayerCount" Title="Players" AlignEnd Sortable Width="90px">
+                <BoundColumn Property="r => r.PlayerCount" Title="@UIStrings.Servers_Column_Players" AlignEnd Sortable Width="90px">
                     @(context.Players ?? "–")
                 </BoundColumn>
-                <BoundColumn Property="r => r.Record.Source" Title="Source" Sortable Width="120px">
+                <BoundColumn Property="r => r.Record.Source" Title="@UIStrings.Servers_Column_Source" Sortable Width="120px">
                     <SourceTag Source="context.Record.Source" Origin="@context.Record.Origin" />
                 </BoundColumn>
-                <BoundColumn Property="r => r.Record.LastSeen" Title="Last seen" Sortable DefaultSort="ColumnSort.Descending" Width="140px">
+                <BoundColumn Property="r => r.Record.LastSeen" Title="@UIStrings.Servers_Column_LastSeen" Sortable DefaultSort="ColumnSort.Descending" Width="140px">
                     <LocalTime Value="context.Record.LastSeen.UtcDateTime" Relative />
                 </BoundColumn>
             </Columns>
@@ -109,12 +109,12 @@
     // Null forces the next Load to rebuild the rows: an empty result has an empty signature.
     string? _signature;
 
-    static readonly IReadOnlyList<SelectItem<ServerSourceFilter>> SourceItems =
+    static IReadOnlyList<SelectItem<ServerSourceFilter>> SourceItems =>
     [
-        new(ServerSourceFilter.All, "All", false, null!, default, null!),
-        new(ServerSourceFilter.Local, "Heartbeats", false, null!, default, null!),
-        new(ServerSourceFilter.Peer, "Peers", false, null!, default, null!),
-        new(ServerSourceFilter.Upstream, "Upstreams", false, null!, default, null!),
+        new(ServerSourceFilter.All, UIStrings.Servers_Filter_All, false, null!, default, null!),
+        new(ServerSourceFilter.Local, UIStrings.Servers_Filter_Heartbeats, false, null!, default, null!),
+        new(ServerSourceFilter.Peer, UIStrings.Servers_Filter_Peers, false, null!, default, null!),
+        new(ServerSourceFilter.Upstream, UIStrings.Servers_Filter_Upstreams, false, null!, default, null!),
     ];
 
     /// <param name="Mirrors">Other addresses of the same server (see <see cref="ServerMirrors"/>), shown in this one row.</param>
@@ -125,11 +125,11 @@
         public string SearchText => $"{GameLabel} {Record.Game} {Address} {Hostname} {Map} {Record.Origin} {string.Join(' ', Mirrors.Select(m => Format.EndPoint(m.EndPoint)))}";
     }
 
-    static string MirrorsText(int count) => count == 1 ? "+1 mirror" : $"+{count} mirrors";
+    static string MirrorsText(int count) => count == 1 ? UIStrings.Servers_Mirrors_One : string.Format(UIStrings.Servers_Mirrors_Other, count);
 
     string EmptyText => _source == ServerSourceFilter.All && _protocol is null && _game is null && _origin is null
-        ? "No servers listed yet. Servers appear when they send a heartbeat, a peer announces them, or an upstream lists them."
-        : "No servers match these filters";
+        ? UIStrings.Servers_Empty
+        : UIStrings.Servers_EmptyFiltered;
 
     protected override void OnInitialized()
     {
@@ -155,14 +155,15 @@
 
         // Rebuild rows only when the listing set changed, so the table keeps its page and sort.
         // Query results replace a record without touching LastSeen, so compare the record instances too.
-        var signature = string.Join('|', records.Select(r => $"{r.Key}@{r.LastSeen.UtcTicks}:{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(r)}:{Queries.Get(r.Key)?.ConsecutiveFailures}").Order(StringComparer.Ordinal));
+        // A saved settings change (a game's query layout) brings a new options instance.
+        var signature = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(Options.CurrentValue) + "#" + string.Join('|', records.Select(r => $"{r.Key}@{r.LastSeen.UtcTicks}:{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(r)}:{Queries.Get(r.Key)?.ConsecutiveFailures}").Order(StringComparer.Ordinal));
 
         if (signature != _signature)
         {
             _signature = signature;
             // Refilled in place: a new list would make the table reload with its loading indicator.
             _rows.Clear();
-            _rows.AddRange(ServerMirrors.Collapse(records).Select(ToRow));
+            _rows.AddRange(ServerMirrors.Collapse(records, Layout).Select(ToRow));
             _refresh = true;
 
             if (_selected is not null)
@@ -195,9 +196,9 @@
         ? "–"
         : Queries.Get(row.Record.Key) switch
         {
-            null => "Querying…",
+            null => UIStrings.Servers_Querying,
             { Responding: true } => "–",
-            _ => "No response",
+            _ => UIStrings.Servers_NoResponse,
         };
 
     string? Credit(string? upstream) =>
@@ -205,10 +206,10 @@
 
     static string QueryText(ServerQueryState? state, DateTimeOffset now) => state switch
     {
-        null => "Not queried yet",
-        { Responding: true } => $"Answered {Format.Relative(state.LastAttempt, now)}",
-        { LastResponse: { } last } => $"No answer to the last {state.ConsecutiveFailures} queries; last answered {Format.Relative(last, now)}",
-        _ => $"Never answered ({state.ConsecutiveFailures} queries)",
+        null => UIStrings.Servers_Query_NotQueried,
+        { Responding: true } => string.Format(UIStrings.Servers_Query_Answered, Format.Relative(state.LastAttempt, now)),
+        { LastResponse: { } last } => string.Format(UIStrings.Servers_Query_NoAnswerSince, state.ConsecutiveFailures, Format.Relative(last, now)),
+        _ => string.Format(UIStrings.Servers_Query_NeverAnswered, state.ConsecutiveFailures),
     };
 
     ServerRow ToRow(ServerMirrors.Group group) => ToRow(group.Primary, group.Mirrors);
@@ -218,10 +219,12 @@
         mirrors,
         GameLabel(record.Protocol, record.Game),
         Format.EndPoint(record.EndPoint),
-        Format.Hostname(record.Properties),
-        Format.Map(record.Properties),
-        Format.Players(record.Properties),
-        Format.PlayerCount(record.Properties));
+        Format.Hostname(record.Properties, Layout(record)),
+        Format.Map(record.Properties, Layout(record)),
+        Format.Players(record.Properties, Layout(record)),
+        Format.PlayerCount(record.Properties, Layout(record)));
+
+    QueryLayout Layout(GameServerRecord record) => Options.CurrentValue.QueryLayoutFor(record.Protocol, record.Game);
 
     string GameLabel(string? protocol, string game) =>
         (protocol is null ? Catalog.All.FirstOrDefault(d => string.Equals(d.Name, game, StringComparison.OrdinalIgnoreCase)) : Catalog.Find(protocol, game))
@@ -231,28 +234,28 @@
     {
         var now = Time.GetUtcNow();
 
-        yield return new("Address", row.Address);
+        yield return new(UIStrings.Servers_Summary_Address, row.Address);
 
         if (row.Mirrors.Count > 0)
-            yield return new($"Mirrors ({row.Mirrors.Count})", string.Join(", ", row.Mirrors.Select(m => Format.EndPoint(m.EndPoint))));
-        yield return new("Protocol", row.Record.Protocol);
-        yield return new("Game", row.Record.Game);
-        yield return new("Source", Format.SourceLabel(row.Record.Source));
+            yield return new(string.Format(UIStrings.Servers_Summary_Mirrors, row.Mirrors.Count), string.Join(", ", row.Mirrors.Select(m => Format.EndPoint(m.EndPoint))));
+        yield return new(UIStrings.Servers_Summary_Protocol, row.Record.Protocol);
+        yield return new(UIStrings.Servers_Summary_Game, row.Record.Game);
+        yield return new(UIStrings.Servers_Summary_Source, Format.SourceLabel(row.Record.Source));
 
         if (row.Record.Origin is { } origin)
-            yield return new(row.Record.Source == ServerSource.Peer ? "Origin node" : "Origin", origin);
+            yield return new(row.Record.Source == ServerSource.Peer ? UIStrings.Servers_Summary_OriginNode : UIStrings.Servers_Summary_Origin, origin);
 
         if (row.Record.Source == ServerSource.Upstream && Credit(row.Record.Origin) is { } credit)
-            yield return new("Credit", credit);
+            yield return new(UIStrings.Servers_Summary_Credit, credit);
 
-        yield return new("Last seen", Format.Relative(row.Record.LastSeen, now));
-        yield return new("Expires", Format.Relative(row.Record.ExpiresAt, now));
+        yield return new(UIStrings.Servers_Summary_LastSeen, Format.Relative(row.Record.LastSeen, now));
+        yield return new(UIStrings.Servers_Summary_Expires, Format.Relative(row.Record.ExpiresAt, now));
 
-        if (Format.Teams(row.Record.Properties) is { } teams)
-            yield return new("Teams", teams);
+        if (Format.Teams(row.Record.Properties, Layout(row.Record)) is { } teams)
+            yield return new(UIStrings.Servers_Summary_Teams, teams);
 
         if (row.Record.Source == ServerSource.Upstream)
-            yield return new("Query", QueryText(Queries.Get(row.Record.Key), now));
+            yield return new(UIStrings.Servers_Summary_Query, QueryText(Queries.Get(row.Record.Key), now));
     }
 
     async Task Select(ServerRow row)
@@ -264,7 +267,7 @@
         {
             await Dialogs.OpenAsync<ServerDetailsDialog, ServerDetails, bool>(
                 row.Hostname ?? row.Address,
-                new ServerDetails(row.Record, Summary(row).ToList()),
+                new ServerDetails(row.Record, Summary(row).ToList(), row.GameLabel),
                 new DialogSettings { Size = DialogSize.Large, Subtitle = $"{row.GameLabel} · {row.Record.Protocol}", NoFooter = true });
         }
         finally

@@ -1,0 +1,15 @@
+@* Everything in this folder is the public site: no sign-in, plain HTML (no live connection),
+   cached for Radar:Site:CacheSeconds and limited per address *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.OutputCaching
+@using Microsoft.AspNetCore.RateLimiting
+@using Microsoft.Extensions.Options
+@using LANCommander.Radar.Core
+@using LANCommander.Radar.Components.Site
+@using LANCommander.Radar.Components.Site.Guides
+@attribute [AllowAnonymous]
+@attribute [PublicPage]
+@attribute [ExcludeFromInteractiveRouting]
+@attribute [OutputCache(PolicyName = SitePolicies.Cache)]
+@attribute [EnableRateLimiting(SitePolicies.RateLimit)]
+@layout SiteLayout

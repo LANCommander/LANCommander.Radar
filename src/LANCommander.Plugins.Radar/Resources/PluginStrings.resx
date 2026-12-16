@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Neutral (English) UI text. Each entry becomes a property of the generated class of the same
+    name as this file. Values with {0}, {1}... are format strings: the comment says what goes in
+    them. Translate by copying this file to <name>.<culture>.resx (e.g. .de.resx) and changing the
+    values; keep the names.
+  -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Plugin.FederationPageTitle" xml:space="preserve">
+    <value>Federation · Radar</value>
+  </data>
+  <data name="Plugin.GamesPageTitle" xml:space="preserve">
+    <value>Games · Radar</value>
+  </data>
+  <data name="Plugin.OverviewPageTitle" xml:space="preserve">
+    <value>Overview · Radar</value>
+  </data>
+  <data name="Plugin.ServersPageTitle" xml:space="preserve">
+    <value>Servers · Radar</value>
+  </data>
+  <data name="Plugin.SettingsPageTitle" xml:space="preserve">
+    <value>Settings · Radar</value>
+  </data>
+  <data name="Plugin.UpstreamsPageTitle" xml:space="preserve">
+    <value>Upstreams · Radar</value>
+  </data>
+  <data name="Plugin.NotRunningTitle" xml:space="preserve">
+    <value>Radar isn't running</value>
+  </data>
+  <data name="Plugin.NotRunningText" xml:space="preserve">
+    <value>Radar starts once LANCommander has set up its data. On a new server that happens after first-time setup; otherwise check Radar's status on the Plugins page.</value>
+  </data>
+</root>

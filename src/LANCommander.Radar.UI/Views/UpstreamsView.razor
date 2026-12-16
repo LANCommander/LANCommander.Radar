@@ -10,13 +10,13 @@
 @inject NotificationService Notifications
 
 @* External master servers this node pulls lists from. Pull only: heartbeats are never forwarded *@
-<PageHeader Title="Upstreams" Subtitle="Other master servers this node pulls server lists from">
+<PageHeader Title="@UIStrings.Upstreams_Title" Subtitle="@UIStrings.Upstreams_Subtitle">
     <Extra>
         @if (_customized)
         {
-            <Button Text OnClick="ResetAsync">Reset to defaults</Button>
+            <Button Text OnClick="ResetAsync">@UIStrings.Upstreams_ResetToDefaults</Button>
         }
-        <Button Primary Icon="IconType.Plus" OnClick="AddAsync">Add upstream</Button>
+        <Button Primary Icon="IconType.Plus" OnClick="AddAsync">@UIStrings.Upstreams_Add</Button>
     </Extra>
 </PageHeader>
 
@@ -26,10 +26,10 @@
                Items="_upstreams"
                Key="u => u.Name"
                NoPaging
-               EmptyText="No upstreams configured."
+               EmptyText="@UIStrings.Upstreams_Empty"
                SettingsKey="radar-upstreams">
             <Columns>
-                <BoundColumn Property="u => u.Name" Title="Name" Sortable>
+                <BoundColumn Property="u => u.Name" Title="@UIStrings.Upstreams_Column_Name" Sortable>
                     <Flex Vertical Align="Align.Start">
                         <span>@context.Name</span>
                         @if (!string.IsNullOrWhiteSpace(context.Attribution))
@@ -38,11 +38,11 @@
                         }
                     </Flex>
                 </BoundColumn>
-                <BoundColumn Property="u => u.Protocol" Title="Protocol" Sortable Width="120px" />
-                <BoundColumn Property="u => u.Host" Title="Address">
+                <BoundColumn Property="u => u.Protocol" Title="@UIStrings.Upstreams_Column_Protocol" Sortable Width="120px" />
+                <BoundColumn Property="u => u.Host" Title="@UIStrings.Upstreams_Column_Address">
                     <Typography Code>@context.Host:@context.Port</Typography>
                 </BoundColumn>
-                <TemplateColumn TItem="UpstreamDefinition" Title="Games">
+                <TemplateColumn TItem="UpstreamDefinition" Title="@UIStrings.Upstreams_Column_Games">
                     <Flex Gap="Gap.Small" Wrap>
                         @foreach (var game in context.Games)
                         {
@@ -50,10 +50,10 @@
                         }
                     </Flex>
                 </TemplateColumn>
-                <BoundColumn Property="u => u.IntervalSeconds" Title="Every" AlignEnd Width="90px">
+                <BoundColumn Property="u => u.IntervalSeconds" Title="@UIStrings.Upstreams_Column_Every" AlignEnd Width="90px">
                     @Format.Span(TimeSpan.FromSeconds(context.IntervalSeconds))
                 </BoundColumn>
-                <TemplateColumn TItem="UpstreamDefinition" Title="Next poll" Width="110px">
+                <TemplateColumn TItem="UpstreamDefinition" Title="@UIStrings.Upstreams_Column_NextPoll" Width="110px">
                     @if (context.Enabled && Status.NextPoll(context.Name) is { } next)
                     {
                         @Format.Relative(next, Time.GetUtcNow())
@@ -63,7 +63,7 @@
                         <Typography Secondary>–</Typography>
                     }
                 </TemplateColumn>
-                <TemplateColumn TItem="UpstreamDefinition" Title="Listed" Width="90px">
+                <TemplateColumn TItem="UpstreamDefinition" Title="@UIStrings.Upstreams_Column_Listed" Width="90px">
                     @{ var listed = Registry.Query(source: ServerSource.Upstream).Count(r => r.Origin == context.Name); }
                     @if (listed > 0)
                     {
@@ -74,43 +74,43 @@
                         <Typography Secondary>0</Typography>
                     }
                 </TemplateColumn>
-                <TemplateColumn TItem="UpstreamDefinition" Title="Status" Width="120px">
+                <TemplateColumn TItem="UpstreamDefinition" Title="@UIStrings.Upstreams_Column_Status" Width="120px">
                     <UpstreamHealthTag Upstream="context" Results="Status.ForUpstream(context.Name)" />
                 </TemplateColumn>
                 <ActionsColumn TItem="UpstreamDefinition" Width="150px">
-                    <Tooltip Title="@(context.Enabled ? "Stop polling" : "Start polling")">
-                        <Switch Value="context.Enabled" ValueChanged="(bool enabled) => SetEnabled(context, enabled)" aria-label="@($"Poll {context.Name}")" />
+                    <Tooltip Title="@(context.Enabled ? UIStrings.Upstreams_StopPolling : UIStrings.Upstreams_StartPolling)">
+                        <Switch Value="context.Enabled" ValueChanged="(bool enabled) => SetEnabled(context, enabled)" aria-label="@string.Format(UIStrings.Upstreams_PollLabel, context.Name)" />
                     </Tooltip>
-                    <Button Text Icon="IconType.PencilSimple" aria-label="@($"Edit {context.Name}")" OnClick="() => EditAsync(context)" />
-                    <Button Text Danger Icon="IconType.Trash" aria-label="@($"Remove {context.Name}")" OnClick="() => RemoveAsync(context)" />
+                    <Button Text Icon="IconType.PencilSimple" aria-label="@string.Format(UIStrings.Upstreams_EditLabel, context.Name)" OnClick="() => EditAsync(context)" />
+                    <Button Text Danger Icon="IconType.Trash" aria-label="@string.Format(UIStrings.Upstreams_RemoveLabel, context.Name)" OnClick="() => RemoveAsync(context)" />
                 </ActionsColumn>
             </Columns>
         </Table>
 
-        <Card Panel Title="Latest polls" Subtitle="The most recent pull of each game from each upstream">
+        <Card Panel Title="@UIStrings.Upstreams_Polls_Title" Subtitle="@UIStrings.Upstreams_Polls_Subtitle">
             <Table TItem="UpstreamPollResult"
                    Items="_polls"
                    Key="p => p.Upstream + '/' + p.Game"
                    NoPaging Small Frameless
-                   EmptyText="Nothing polled yet">
+                   EmptyText="@UIStrings.Upstreams_Polls_Empty">
                 <Columns>
-                    <BoundColumn Property="p => p.Upstream" Title="Upstream" Sortable />
-                    <BoundColumn Property="p => p.Game" Title="Game" Sortable>
+                    <BoundColumn Property="p => p.Upstream" Title="@UIStrings.Upstreams_Polls_Column_Upstream" Sortable />
+                    <BoundColumn Property="p => p.Game" Title="@UIStrings.Upstreams_Polls_Column_Game" Sortable>
                         <Typography Code>@context.Game</Typography>
                     </BoundColumn>
-                    <BoundColumn Property="p => p.At" Title="When" Sortable DefaultSort="ColumnSort.Descending" Width="140px">
+                    <BoundColumn Property="p => p.At" Title="@UIStrings.Upstreams_Polls_Column_When" Sortable DefaultSort="ColumnSort.Descending" Width="140px">
                         <LocalTime Value="context.At.UtcDateTime" Relative />
                     </BoundColumn>
-                    <BoundColumn Property="p => p.Duration" Title="Took" AlignEnd Width="80px">
+                    <BoundColumn Property="p => p.Duration" Title="@UIStrings.Upstreams_Polls_Column_Took" AlignEnd Width="80px">
                         @Format.Span(context.Duration)
                     </BoundColumn>
-                    <BoundColumn Property="p => p.ServerCount" Title="Servers" AlignEnd Width="90px">
+                    <BoundColumn Property="p => p.ServerCount" Title="@UIStrings.Upstreams_Polls_Column_Servers" AlignEnd Width="90px">
                         @(context.ServerCount?.ToString("N0") ?? "–")
                     </BoundColumn>
-                    <TemplateColumn TItem="UpstreamPollResult" Title="Result">
+                    <TemplateColumn TItem="UpstreamPollResult" Title="@UIStrings.Upstreams_Polls_Column_Result">
                         @if (context.Succeeded)
                         {
-                            <Tag Small Success>OK</Tag>
+                            <Tag Small Success>@UIStrings.Upstreams_Polls_Ok</Tag>
                         }
                         else
                         {
@@ -158,7 +158,7 @@
     {
         var blank = new UpstreamDefinition { Protocol = "gamespy", Port = 28900 };
         var added = await Dialogs.OpenAsync<UpstreamEditorDialog, UpstreamEditorOptions, UpstreamDefinition>(
-            "Add upstream", new UpstreamEditorOptions(blank, _upstreams.Select(u => u.Name).ToList()), new DialogSettings { OkText = "Add" });
+            UIStrings.Upstreams_AddDialog_Title, new UpstreamEditorOptions(blank, _upstreams.Select(u => u.Name).ToList()), new DialogSettings { OkText = UIStrings.Upstreams_AddDialog_Ok });
 
         if (added is null)
             return;
@@ -166,11 +166,11 @@
         try
         {
             Change(list => list.Add(added));
-            Notifications.Success($"Added {added.Name}", added.Enabled ? "It's polled within a few seconds." : null);
+            Notifications.Success(string.Format(UIStrings.Upstreams_Added, added.Name), added.Enabled ? UIStrings.Upstreams_Added_Detail : null);
         }
         catch (Exception ex)
         {
-            Notifications.Error(ex, $"Could not add {added.Name}");
+            Notifications.Error(ex, string.Format(UIStrings.Upstreams_AddFailed, added.Name));
         }
     }
 
@@ -178,7 +178,7 @@
     {
         var others = _upstreams.Where(u => !ReferenceEquals(u, upstream)).Select(u => u.Name).ToList();
         var edited = await Dialogs.OpenAsync<UpstreamEditorDialog, UpstreamEditorOptions, UpstreamDefinition>(
-            $"Edit {upstream.Name}", new UpstreamEditorOptions(upstream, others), new DialogSettings { OkText = "Save" });
+            string.Format(UIStrings.Upstreams_EditDialog_Title, upstream.Name), new UpstreamEditorOptions(upstream, others), new DialogSettings { OkText = UIStrings.Upstreams_EditDialog_Ok });
 
         if (edited is null)
             return;
@@ -190,16 +190,16 @@
                 var index = IndexOf(list, upstream.Name);
 
                 if (index < 0)
-                    throw new InvalidOperationException($"{upstream.Name} was removed meanwhile.");
+                    throw new InvalidOperationException(string.Format(UIStrings.Upstreams_RemovedMeanwhile, upstream.Name));
 
                 list[index] = edited;
             });
 
-            Notifications.Success($"Saved {edited.Name}");
+            Notifications.Success(string.Format(UIStrings.Upstreams_Saved, edited.Name));
         }
         catch (Exception ex)
         {
-            Notifications.Error(ex, $"Could not save {upstream.Name}");
+            Notifications.Error(ex, string.Format(UIStrings.Upstreams_SaveFailed, upstream.Name));
         }
     }
 
@@ -215,13 +215,13 @@
         }
         catch (Exception ex)
         {
-            Notifications.Error(ex, $"Could not change {upstream.Name}");
+            Notifications.Error(ex, string.Format(UIStrings.Upstreams_ChangeFailed, upstream.Name));
         }
     }
 
     async Task RemoveAsync(UpstreamDefinition upstream)
     {
-        if (!await Alerts.ConfirmAsync($"Stop pulling from {upstream.Name} and remove it? Servers already pulled from it stay listed until they expire.", "Remove upstream", "Remove", danger: true))
+        if (!await Alerts.ConfirmAsync(string.Format(UIStrings.Upstreams_RemoveConfirm_Text, upstream.Name), UIStrings.Upstreams_RemoveConfirm_Title, UIStrings.Upstreams_RemoveConfirm_Ok, danger: true))
             return;
 
         try
@@ -232,28 +232,28 @@
                     list.RemoveAt(index);
             });
 
-            Notifications.Success($"Removed {upstream.Name}");
+            Notifications.Success(string.Format(UIStrings.Upstreams_Removed, upstream.Name));
         }
         catch (Exception ex)
         {
-            Notifications.Error(ex, $"Could not remove {upstream.Name}");
+            Notifications.Error(ex, string.Format(UIStrings.Upstreams_RemoveFailed, upstream.Name));
         }
     }
 
     async Task ResetAsync()
     {
-        if (!await Alerts.ConfirmAsync("Go back to the built-in upstreams? Upstreams added, changed or removed here are forgotten.", "Reset upstreams", "Reset", danger: true))
+        if (!await Alerts.ConfirmAsync(UIStrings.Upstreams_ResetConfirm_Text, UIStrings.Upstreams_ResetConfirm_Title, UIStrings.Upstreams_ResetConfirm_Ok, danger: true))
             return;
 
         try
         {
             Radar.Reset<RadarOptions>(RadarOptions.SectionName, UpstreamsProperty);
             Reload();
-            Notifications.Success("Upstreams reset");
+            Notifications.Success(UIStrings.Upstreams_ResetDone);
         }
         catch (Exception ex)
         {
-            Notifications.Error(ex, "Could not reset the upstreams");
+            Notifications.Error(ex, UIStrings.Upstreams_ResetFailed);
         }
     }
 }

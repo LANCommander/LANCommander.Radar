@@ -1,0 +1,36 @@
+@page "/guides"
+@inject IOptions<SiteOptions> Site
+@inject NavigationManager Navigation
+
+<PageTitle>@SiteStrings.Guide_Index_PageTitle</PageTitle>
+
+<h1 class="site-page-title">@SiteStrings.Guide_Index_Heading</h1>
+<p class="site-lede">
+    @((MarkupString)SiteStrings.Guide_Index_Lede)
+    @if (Site.Value.PatchDomain is { } domain)
+    {
+        <span>@((MarkupString)string.Format(SiteStrings.Guide_Index_AnswersAs, System.Net.WebUtility.HtmlEncode(domain)))</span>
+    }
+</p>
+
+<div class="card-grid">
+    @foreach (var guide in GuideCatalog.All)
+    {
+        <a class="site-card site-card-link" href="@($"/guides/{guide.Slug}")">
+            <h3>@guide.Title</h3>
+            <p>@guide.Summary</p>
+            <div class="guide-meta" style="margin: 12px 0 0;">
+                <span class="site-tag">@guide.Method</span>
+                <span class="site-tag @GuideCatalog.StatusClass(guide.Status)">@GuideCatalog.StatusLabel(guide.Status)</span>
+            </div>
+        </a>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (!Site.Value.Tools)
+            Navigation.NavigateTo("/admin");
+    }
+}

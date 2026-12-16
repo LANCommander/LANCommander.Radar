@@ -1,0 +1,34 @@
+using System.Text.Json;
+
+namespace LANCommander.Radar;
+
+/// <summary>A domain the patcher replaces with <see cref="SiteOptions.Domain"/>.</summary>
+/// <param name="Find">The domain as the game has it, matched only as a whole domain.</param>
+/// <param name="Enabled">Whether it's ticked when the patcher opens.</param>
+public sealed record PatchRule(string Id, string Find, string Label, string Note, bool Enabled);
+
+/// <summary>
+/// What the browser patcher (<c>wwwroot/js/patcher.js</c>) looks for. Each is a domain whose master
+/// hostnames Radar answers for once they resolve to a node: the subdomain is kept
+/// (<c>bfield1942.master.gamespy.com</c> becomes <c>bfield1942.master.&lt;domain&gt;</c>), so a
+/// wildcard DNS record covers every game.
+/// </summary>
+public static class PatchRules
+{
+    /// <summary>Built on each read: the notes are in the request's language.</summary>
+    public static IReadOnlyList<PatchRule> All =>
+    [
+        new("gamespy", "gamespy.com", "GameSpy", SiteStrings.Patcher_Rule_GameSpy, true),
+        new("openspy", "openspy.net", "OpenSpy", SiteStrings.Patcher_Rule_OpenSpy, true),
+        new("activision", "activision.com", "Activision", SiteStrings.Patcher_Rule_Activision, true),
+        new("idsoftware", "idsoftware.com", "id Software", SiteStrings.Patcher_Rule_IdSoftware, true),
+        new("quake3arena", "quake3arena.com", "Quake III Arena", SiteStrings.Patcher_Rule_Quake3Arena, true),
+        new("uacorp", "ua-corp.com", "Doom 3", SiteStrings.Patcher_Rule_UaCorp, true),
+        new("epicgames", "epicgames.com", "Epic Games", SiteStrings.Patcher_Rule_EpicGames, false),
+    ];
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    /// <summary>The rules as the <c>&lt;radar-patcher data-rules&gt;</c> attribute takes them.</summary>
+    public static string ToJson() => JsonSerializer.Serialize(All, Json);
+}

@@ -1,0 +1,28 @@
+@page "/guides/battlefield-1942"
+@inherits GuideBase
+@using System.Net
+
+<GuideArticle Slug="battlefield-1942">
+    <p>@((MarkupString)SiteStrings.Guide_Battlefield1942_Intro)</p>
+
+    <h2>@SiteStrings.Guide_Battlefield1942_ClientHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_Battlefield1942_ClientIntro)</p>
+    <ul>
+        <li>
+            @((MarkupString)string.Format(SiteStrings.Guide_Battlefield1942_PatchedInstalls, WebUtility.HtmlEncode(Domain)))
+            <pre><code>game.masterServer "@Master"</code></pre>
+        </li>
+        <li>@((MarkupString)SiteStrings.Guide_Battlefield1942_NoPatch)</li>
+    </ul>
+
+    <h2>@SiteStrings.Guide_Battlefield1942_ServerHeading</h2>
+    <ol>
+        <li>@((MarkupString)string.Format(SiteStrings.Guide_Battlefield1942_ServerPatch, WebUtility.HtmlEncode(Domain)))</li>
+        <li>
+            @((MarkupString)SiteStrings.Guide_Battlefield1942_ServerInternet)
+            <pre><code>game.serverInternet 1</code></pre>
+        </li>
+        <li>@SiteStrings.Guide_Battlefield1942_ServerFirewall</li>
+    </ol>
+    <p>@SiteStrings.Guide_Battlefield1942_ClientPatchNote</p>
+</GuideArticle>

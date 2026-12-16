@@ -1,0 +1,206 @@
+@page "/servers"
+@inject IOptions<SiteOptions> Site
+@inject PublicDirectory Directory
+@inject NavigationManager Navigation
+
+@* The public server browser. Filters are a GET form, so every view is a plain, cacheable URL *@
+<PageTitle>@(_game is { } g ? string.Format(SiteStrings.Browse_GamePageTitle, g.Label) : SiteStrings.Browse_PageTitle)</PageTitle>
+
+<h1 class="site-page-title">@(_game?.Label ?? SiteStrings.Browse_Heading)</h1>
+<p class="site-lede">
+    @if (_game is { } game)
+    {
+        <span>@string.Format(SiteStrings.Browse_GameSummary, ServersText(game.Servers), PlayersText(game.Players))</span>
+    }
+    else
+    {
+        <span>@string.Format(SiteStrings.Browse_Summary, ServersText(_snapshot.Servers.Count), GamesText(_snapshot.Games.Count), PlayersText(_snapshot.TotalPlayers))</span>
+    }
+</p>
+
+<form class="browse-filters" method="get" action="/servers" role="search">
+    <input type="search" name="q" value="@Q" placeholder="@SiteStrings.Browse_SearchPlaceholder" aria-label="@SiteStrings.Browse_SearchLabel" />
+    <select name="game" aria-label="@SiteStrings.Browse_GameLabel" onchange="this.form.submit()">
+        <option value="">@SiteStrings.Browse_AllGames</option>
+        @foreach (var option in _snapshot.Games.OrderBy(g => g.Label, StringComparer.OrdinalIgnoreCase))
+        {
+            <option value="@option.Id" selected="@(option.Id == _game?.Id)">@option.Label (@option.Servers)</option>
+        }
+    </select>
+    <select name="sort" aria-label="@SiteStrings.Browse_SortLabel" onchange="this.form.submit()">
+        <option value="" selected="@(_sort == "players")">@SiteStrings.Browse_SortPlayers</option>
+        <option value="name" selected="@(_sort == "name")">@SiteStrings.Browse_SortName</option>
+        <option value="game" selected="@(_sort == "game")">@SiteStrings.Browse_SortGame</option>
+    </select>
+    <label class="site-check">
+        <input type="checkbox" name="players" value="1" checked="@_withPlayers" onchange="this.form.submit()" />
+        @SiteStrings.Browse_WithPlayers
+    </label>
+    <button class="site-button" type="submit">@SiteStrings.Browse_SearchButton</button>
+</form>
+
+@if (_page.Count == 0)
+{
+    <div class="site-table-wrap">
+        <div class="site-empty">
+            @if (_snapshot.Servers.Count == 0)
+            {
+                <span>@SiteStrings.Browse_EmptyNone</span>
+            }
+            else
+            {
+                <span>@SiteStrings.Browse_EmptyNoMatch <a href="/servers">@SiteStrings.Browse_ShowAll</a></span>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <p class="browse-summary">
+        @string.Format(SiteStrings.Browse_Showing, _offset + 1, _offset + _page.Count, _matches.Count.ToString("N0"))
+        @if (_snapshot.Hidden > 0 && _game is null && string.IsNullOrEmpty(Q))
+        {
+            <span> · @Plural(_snapshot.Hidden, SiteStrings.Browse_Hidden_One, SiteStrings.Browse_Hidden_Other)</span>
+        }
+    </p>
+
+    <div class="site-table-wrap">
+        <table class="site-table">
+            <thead>
+                <tr>
+                    <th>@SiteStrings.Browse_ColumnServer</th>
+                    @if (_game is null)
+                    {
+                        <th>@SiteStrings.Browse_ColumnGame</th>
+                    }
+                    <th>@SiteStrings.Browse_ColumnMap</th>
+                    <th class="num">@SiteStrings.Browse_ColumnPlayers</th>
+                    <th>@SiteStrings.Browse_ColumnAddress</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var server in _page)
+                {
+                    <tr>
+                        <td>
+                            <a class="row-link" href="@server.DetailsUrl">@server.Hostname</a>
+                            @if (server.Mirrors.Count > 0)
+                            {
+                                <span class="sub">@Plural(server.Mirrors.Count, SiteStrings.Browse_AlsoAt_One, SiteStrings.Browse_AlsoAt_Other)</span>
+                            }
+                        </td>
+                        @if (_game is null)
+                        {
+                            <td>@server.GameLabel</td>
+                        }
+                        <td>@(server.Map ?? "–")</td>
+                        <td class="num @PlayersClass(server)">@(server.Players ?? "–")</td>
+                        <td class="mono">@server.Address</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (_pages > 1)
+    {
+        <nav class="pager" aria-label="@SiteStrings.Browse_PagesLabel">
+            <span>@string.Format(SiteStrings.Browse_PageOf, _pageNumber, _pages)</span>
+            <span class="pager-links">
+                @if (_pageNumber > 1)
+                {
+                    <a class="site-button" href="@PageUrl(_pageNumber - 1)">@SiteStrings.Browse_Previous</a>
+                }
+                @if (_pageNumber < _pages)
+                {
+                    <a class="site-button" href="@PageUrl(_pageNumber + 1)">@SiteStrings.Browse_Next</a>
+                }
+            </span>
+        </nav>
+    }
+}
+
+@foreach (var credit in _credits)
+{
+    <p class="site-credits">@credit</p>
+}
+
+@code {
+    const int PageSize = 50;
+
+    [SupplyParameterFromQuery] public string? Q { get; set; }
+    [SupplyParameterFromQuery(Name = "game")] public string? GameId { get; set; }
+    [SupplyParameterFromQuery] public string? Sort { get; set; }
+    [SupplyParameterFromQuery] public string? Players { get; set; }
+    [SupplyParameterFromQuery(Name = "page")] public int? PageNumber { get; set; }
+
+    PublicSnapshot _snapshot = default!;
+    PublicGame? _game;
+    string _sort = "players";
+    bool _withPlayers;
+    List<PublicServer> _matches = [];
+    List<PublicServer> _page = [];
+    IReadOnlyList<string> _credits = [];
+    int _offset;
+    int _pageNumber = 1;
+    int _pages = 1;
+
+    protected override void OnInitialized()
+    {
+        if (!Site.Value.Browser)
+        {
+            Navigation.NavigateTo("/admin/servers");
+            return;
+        }
+
+        _snapshot = Directory.Current;
+        _game = _snapshot.Games.FirstOrDefault(g => string.Equals(g.Id, GameId, StringComparison.OrdinalIgnoreCase));
+        _sort = Sort is "name" or "game" ? Sort : "players";
+        _withPlayers = Players == "1";
+
+        // Searches are capped in length: they're matched against every listing.
+        var query = Q?.Trim() is { Length: > 0 } q ? q[..Math.Min(q.Length, 100)] : null;
+
+        IEnumerable<PublicServer> matches = _snapshot.Servers;
+
+        if (_game is not null)
+            matches = matches.Where(s => string.Equals(s.Record.Protocol, _game.Protocol, StringComparison.OrdinalIgnoreCase) && string.Equals(s.Record.Game, _game.Game, StringComparison.OrdinalIgnoreCase));
+
+        if (_withPlayers)
+            matches = matches.Where(s => s.PlayerCount > 0);
+
+        if (query is not null)
+            matches = matches.Where(s => s.SearchText.Contains(query, StringComparison.OrdinalIgnoreCase));
+
+        // The snapshot is already sorted by players.
+        matches = _sort switch
+        {
+            "name" => matches.OrderBy(s => s.Hostname, StringComparer.OrdinalIgnoreCase),
+            "game" => matches.OrderBy(s => s.GameLabel, StringComparer.OrdinalIgnoreCase).ThenByDescending(s => s.PlayerCount),
+            _ => matches,
+        };
+
+        _matches = matches.ToList();
+        _pages = Math.Max(1, (_matches.Count + PageSize - 1) / PageSize);
+        _pageNumber = Math.Clamp(PageNumber ?? 1, 1, _pages);
+        _offset = (_pageNumber - 1) * PageSize;
+        _page = _matches.Skip(_offset).Take(PageSize).ToList();
+        _credits = Directory.Credits(_page);
+    }
+
+    static string ServersText(int count) => Plural(count, SiteStrings.Browse_Servers_One, SiteStrings.Browse_Servers_Other);
+
+    static string GamesText(int count) => Plural(count, SiteStrings.Browse_Games_One, SiteStrings.Browse_Games_Other);
+
+    static string PlayersText(int count) => Plural(count, SiteStrings.Browse_Players_One, SiteStrings.Browse_Players_Other);
+
+    /// <summary>A count with its noun, from a pair of "{0} thing" / "{0} things" strings.</summary>
+    static string Plural(int count, string one, string other) => string.Format(count == 1 ? one : other, count.ToString("N0"));
+
+    static string? PlayersClass(PublicServer server) =>
+        server.PlayerCount == 0 ? null
+        : server.MaxPlayers is { } max && server.PlayerCount >= max ? "players-full"
+        : "players-some";
+
+    string PageUrl(int page) => Navigation.GetUriWithQueryParameter("page", page == 1 ? null : page);
+}

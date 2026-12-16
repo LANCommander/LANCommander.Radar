@@ -1,0 +1,46 @@
+@page "/patcher"
+@inject IOptions<SiteOptions> Site
+@inject NavigationManager Navigation
+
+@* The executable patcher. The work is all in wwwroot/js/patcher.js, in the visitor's browser *@
+<PageTitle>@SiteStrings.Patcher_PageTitle</PageTitle>
+
+<h1 class="site-page-title">@SiteStrings.Patcher_Heading</h1>
+<p class="site-lede">
+    @((MarkupString)string.Format(SiteStrings.Patcher_Lede, Html(Site.Value.PatchDomain ?? SiteStrings.Patcher_LedeNoDomain)))
+</p>
+
+<radar-patcher data-domain="@Site.Value.PatchDomain" data-rules="@PatchRules.ToJson()" data-guides-url="/guides"></radar-patcher>
+<noscript><p class="callout warning">@SiteStrings.Patcher_NeedsJavaScript</p></noscript>
+
+<div class="details-grid" style="margin-top: 32px;">
+    <section class="site-panel">
+        <h2>@SiteStrings.Patcher_ChangesHeading</h2>
+        <p class="site-muted site-small">
+            @((MarkupString)string.Format(SiteStrings.Patcher_ChangesText, Html(SiteHosts.Domain(Site.Value))))
+        </p>
+        <p class="site-muted site-small">
+            @SiteStrings.Patcher_ChecksumText
+        </p>
+    </section>
+    <section class="site-panel">
+        <h2>@SiteStrings.Patcher_BeforeHeading</h2>
+        <ul class="site-muted site-small" style="margin: 0; padding-left: 18px; line-height: 1.7;">
+            <li>@SiteStrings.Patcher_BeforeKeepCopy</li>
+            <li>@((MarkupString)SiteStrings.Patcher_BeforeWhichFiles)</li>
+            <li>@((MarkupString)SiteStrings.Patcher_BeforeCopyProtection)</li>
+            <li>@(Site.Value.PatchDomain is { } d ? string.Format(SiteStrings.Patcher_BeforeDnsDomain, d) : SiteStrings.Patcher_BeforeDnsNoDomain)</li>
+            <li>@SiteStrings.Patcher_BeforeAntivirus</li>
+        </ul>
+    </section>
+</div>
+
+@code {
+    static string Html(string text) => System.Net.WebUtility.HtmlEncode(text);
+
+    protected override void OnInitialized()
+    {
+        if (!Site.Value.Tools)
+            Navigation.NavigateTo("/admin");
+    }
+}

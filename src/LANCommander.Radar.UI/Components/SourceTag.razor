@@ -11,9 +11,9 @@
 
     string Hint => Source switch
     {
-        ServerSource.Local => "Sent a heartbeat to this node",
-        ServerSource.Peer => $"Announced by node {Origin}",
-        ServerSource.Upstream => $"Pulled from upstream {Origin}",
+        ServerSource.Local => UIStrings.Source_LocalHint,
+        ServerSource.Peer => string.Format(UIStrings.Source_PeerHint, Origin),
+        ServerSource.Upstream => string.Format(UIStrings.Source_UpstreamHint, Origin),
         _ => "",
     };
 }

@@ -22,8 +22,16 @@
     <ProjectReference Include="..\LANCommander.Radar.Protocols.Doom\LANCommander.Radar.Protocols.Doom.csproj" />
     <ProjectReference Include="..\LANCommander.Radar.Protocols.Tribes\LANCommander.Radar.Protocols.Tribes.csproj" />
     <ProjectReference Include="..\LANCommander.Radar.Protocols.Quake3\LANCommander.Radar.Protocols.Quake3.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.OpenRCT2\LANCommander.Radar.Protocols.OpenRCT2.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.Tes3mp\LANCommander.Radar.Protocols.Tes3mp.csproj" />
   </ItemGroup>
+  <PropertyGroup>
+    <!-- The admin views' text: Resources/UIStrings.resx (see Directory.Build.targets) -->
+    <LocalizedStrings>UIStrings</LocalizedStrings>
+  </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="LANCommander.Radar.Tests" />
+    <!-- The standalone app's public pages format listings the way the admin views do. -->
+    <InternalsVisibleTo Include="LANCommander.Radar" />
   </ItemGroup>
 </Project>

@@ -1,24 +1,54 @@
+@using Microsoft.AspNetCore.Http
 @{ var v = typeof(App).Assembly.GetName().Version?.ToString() ?? "0"; }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
-    <HeadOutlet @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    <HeadOutlet @rendermode="_renderMode" />
 
     <Theme />
     <link rel="stylesheet" href="_content/LANCommander.Server.UI/ui.css?v=@v" />
     <link rel="stylesheet" href="css/app.css?v=@v" />
+    @if (_renderMode is null)
+    {
+        <link rel="stylesheet" href="css/site.css?v=@v" />
+        <link rel="stylesheet" href="css/patcher.css?v=@v" />
+        <link rel="icon" type="image/png" href="img/radar-icon.png" />
+    }
 </head>
 <body data-theme="dark">
-    <ComponentHost @rendermode="InteractiveServer" />
-    <LocalTimeInitializer @rendermode="InteractiveServer" />
+    @if (_renderMode is not null)
+    {
+        <ComponentHost @rendermode="InteractiveServer" />
+        <LocalTimeInitializer @rendermode="InteractiveServer" />
+    }
 
-    <Routes @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    <Routes @rendermode="_renderMode" />
 
     <script src="_framework/blazor.web.js"></script>
     <ThemeScripts />
-    <script type="module" src="@LANCommander.Server.UI.UIAssets.BundleUrl"></script>
+    @if (_renderMode is not null)
+    {
+        <script type="module" src="@LANCommander.Server.UI.UIAssets.BundleUrl"></script>
+    }
+    else
+    {
+        @* Defines <radar-patcher>; custom elements upgrade whenever enhanced navigation inserts one *@
+        <script type="module" src="js/patcher.js?v=@v"></script>
+    }
 </body>
 </html>
+
+@code {
+    [CascadingParameter] HttpContext HttpContext { get; set; } = default!;
+
+    // The admin pages are interactive (Blazor Server). The public pages opt out with
+    // [ExcludeFromInteractiveRouting]: they render as plain HTML, so a visitor costs one cached
+    // request rather than a live connection.
+    IComponentRenderMode? _renderMode;
+
+    protected override void OnParametersSet() =>
+        _renderMode = HttpContext.AcceptsInteractiveRouting() ? new InteractiveServerRenderMode(prerender: false) : null;
+}

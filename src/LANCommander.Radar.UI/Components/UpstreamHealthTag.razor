@@ -4,23 +4,23 @@
 <Tooltip Title="@Hint">
     @if (!Upstream.Enabled)
     {
-        <Tag Small>Disabled</Tag>
+        <Tag Small>@UIStrings.Health_Disabled</Tag>
     }
     else if (Results.Count == 0)
     {
-        <Tag Small Icon="IconType.Clock">Pending</Tag>
+        <Tag Small Icon="IconType.Clock">@UIStrings.Health_Pending</Tag>
     }
     else if (Results.All(r => r.Succeeded))
     {
-        <Tag Small Success Icon="IconType.CheckCircle">OK</Tag>
+        <Tag Small Success Icon="IconType.CheckCircle">@UIStrings.Health_Ok</Tag>
     }
     else if (Results.Any(r => r.Succeeded))
     {
-        <Tag Small Warning Icon="IconType.Warning">Partial</Tag>
+        <Tag Small Warning Icon="IconType.Warning">@UIStrings.Health_Partial</Tag>
     }
     else
     {
-        <Tag Small Danger Icon="IconType.XCircle">Failing</Tag>
+        <Tag Small Danger Icon="IconType.XCircle">@UIStrings.Health_Failing</Tag>
     }
 </Tooltip>
 
@@ -38,8 +38,8 @@
                 return string.Join("; ", failed.Select(r => $"{r.Game}: {r.Error}"));
 
             return Results.Count == 0
-                ? "Not polled yet"
-                : $"Last polled {Format.Relative(Results.Max(r => r.At), Time.GetUtcNow())}";
+                ? UIStrings.Health_UpstreamNotPolled
+                : string.Format(UIStrings.Health_UpstreamLastPolled, Format.Relative(Results.Max(r => r.At), Time.GetUtcNow()));
         }
     }
 }

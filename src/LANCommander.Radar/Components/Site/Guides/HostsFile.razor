@@ -1,0 +1,101 @@
+@page "/guides/hosts-file"
+@inherits GuideBase
+@using System.Net
+@inject IGameCatalog Catalog
+@inject PublicDirectory Directory
+
+<GuideArticle Slug="hosts-file">
+    <p>@((MarkupString)SiteStrings.Guide_HostsFile_Intro)</p>
+    <p>@((MarkupString)SiteStrings.Guide_HostsFile_Catch)</p>
+
+    <h2>@SiteStrings.Guide_HostsFile_EditingHeading</h2>
+    <ul>
+        <li>@((MarkupString)SiteStrings.Guide_HostsFile_Windows)</li>
+        <li>@((MarkupString)SiteStrings.Guide_HostsFile_LinuxMac)</li>
+    </ul>
+    <p>@SiteStrings.Guide_HostsFile_SaveCopy</p>
+
+    <h2>@SiteStrings.Guide_HostsFile_GameSpyHeading</h2>
+    <form method="get" action="/guides/hosts-file" class="browse-filters">
+        <input type="text" name="game" value="@_game" list="gamespy-games" placeholder="@SiteStrings.Guide_HostsFile_GameNamePlaceholder" aria-label="@SiteStrings.Guide_HostsFile_GameNameLabel" style="flex: 1; min-width: 220px;" />
+        <datalist id="gamespy-games">
+            @foreach (var game in _games)
+            {
+                <option value="@game.Name">@(game.DisplayName ?? game.Name)</option>
+            }
+        </datalist>
+        <button class="site-button" type="submit">@SiteStrings.Guide_HostsFile_ShowLines</button>
+    </form>
+    <p class="site-muted site-small">
+        @((MarkupString)SiteStrings.Guide_HostsFile_GameNameHelp)
+        @if (_display is { } display)
+        {
+            <span>@((MarkupString)string.Format(SiteStrings.Guide_HostsFile_LinesFor, WebUtility.HtmlEncode(display)))</span>
+        }
+    </p>
+    <pre><code>@HostsLines</code></pre>
+    @if (NodeAddress.StartsWith('<'))
+    {
+        <p class="callout warning">@((MarkupString)SiteStrings.Guide_HostsFile_ReplaceAddress)</p>
+    }
+
+    <h2>@SiteStrings.Guide_HostsFile_OtherHeading</h2>
+    <p>@SiteStrings.Guide_HostsFile_OtherIntro</p>
+    <table>
+        <thead><tr><th>@SiteStrings.Guide_HostsFile_TableGame</th><th>@SiteStrings.Guide_HostsFile_TableHostnames</th></tr></thead>
+        <tbody>
+            <tr><td>Call of Duty</td><td><code>codmaster.activision.com</code>, <code>codauthorize.activision.com</code></td></tr>
+            <tr><td>Call of Duty: United Offensive</td><td><code>coduomaster.activision.com</code>, <code>coduoauthorize.activision.com</code></td></tr>
+            <tr><td>Doom 3</td><td><code>idnet.ua-corp.com</code></td></tr>
+            <tr><td>Quake 4</td><td><code>q4master.idsoftware.com</code></td></tr>
+            <tr><td>Tribes 2 (TribesNext)</td><td>@((MarkupString)SiteStrings.Guide_HostsFile_TribesNextHosts)</td></tr>
+        </tbody>
+    </table>
+</GuideArticle>
+
+@code {
+    [SupplyParameterFromQuery(Name = "game")] public string? Game { get; set; }
+
+    string _game = "";
+    string? _display;
+    IReadOnlyList<GameDefinition> _games = [];
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        // Only games with servers up: the whole catalog would make the page hundreds of kilobytes.
+        _games = Directory.Current.Games
+            .Where(g => string.Equals(g.Protocol, "gamespy", StringComparison.OrdinalIgnoreCase))
+            .Select(g => Catalog.Find(g.Protocol, g.Game) ?? new GameDefinition { Protocol = g.Protocol, Name = g.Game })
+            .DistinctBy(g => g.Name, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(g => g.DisplayName ?? g.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        // Game names are short and plain; anything else isn't one.
+        var game = Game?.Trim().ToLowerInvariant();
+        _game = game is { Length: > 0 and <= 40 } && game.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-') ? game : "";
+        _display = _game.Length == 0 ? null : Catalog.Find("gamespy", _game)?.DisplayName ?? _game;
+    }
+
+    string HostsLines
+    {
+        get
+        {
+            var game = _game.Length > 0 ? _game : "<game>";
+            var names = new List<string>
+            {
+                "master.gamespy.com", "master0.gamespy.com",
+                $"{game}.master.gamespy.com", $"{game}.available.gamespy.com", $"{game}.gamestats.gamespy.com",
+                "peerchat.gamespy.com", "gpcm.gamespy.com", "gpsp.gamespy.com", "motd.gamespy.com",
+            };
+
+            names.AddRange(Enumerable.Range(1, 3).SelectMany(n => new[] { $"natneg{n}.gamespy.com", $"{game}.natneg{n}.gamespy.com" }));
+            // The SDK picks one of 20 list servers from the game name; listing them all saves working out which.
+            names.AddRange(Enumerable.Range(0, 20).Select(n => $"{game}.ms{n}.gamespy.com"));
+
+            var address = NodeAddress;
+            return string.Join('\n', names.Select(n => $"{address,-15} {n}"));
+        }
+    }
+}

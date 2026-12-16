@@ -1,0 +1,18 @@
+@page "/guides/doom-ports"
+@inherits GuideBase
+@using System.Net
+
+<GuideArticle Slug="doom-ports">
+    <p>@SiteStrings.Guide_DoomPorts_Intro</p>
+
+    <h2>@SiteStrings.Guide_DoomPorts_ZandronumHeading</h2>
+    <pre><code>masterhostname "@Master"</code></pre>
+    <p>@((MarkupString)SiteStrings.Guide_DoomPorts_ZandronumConfig)</p>
+
+    <h2>@SiteStrings.Guide_DoomPorts_OdamexHeading</h2>
+    <pre><code>sv_usemasters 1
+addmaster @Master</code></pre>
+
+    <h2>Doomseeker</h2>
+    <p>@((MarkupString)string.Format(SiteStrings.Guide_DoomPorts_Doomseeker, WebUtility.HtmlEncode(Master)))</p>
+</GuideArticle>

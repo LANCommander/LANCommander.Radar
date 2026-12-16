@@ -1,0 +1,21 @@
+@page "/guides/unreal-tournament"
+@inherits GuideBase
+@using System.Net
+
+<GuideArticle Slug="unreal-tournament">
+    <p>@((MarkupString)SiteStrings.Guide_UnrealTournament_Intro)</p>
+
+    <h2>@SiteStrings.Guide_UnrealTournament_ServersHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_UnrealTournament_Servers)</p>
+    <pre><code>[Engine.GameEngine]
+ServerActors=IpServer.UdpServerUplink MasterServerAddress=@Master MasterServerPort=27900</code></pre>
+
+    <h2>@SiteStrings.Guide_UnrealTournament_BrowserHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_UnrealTournament_Browser)</p>
+    <pre><code>[UBrowserAll]
+ListFactories[0]=UBrowser.UBrowserGSpyFact,MasterServerAddress=@Master,MasterServerTCPPort=28900,Region=0,GameName=ut
+bFallbackFactories=False</code></pre>
+
+    <h2>@SiteStrings.Guide_UnrealTournament_OtherHeading</h2>
+    <p>@((MarkupString)string.Format(SiteStrings.Guide_UnrealTournament_Other, WebUtility.HtmlEncode(Domain)))</p>
+</GuideArticle>
