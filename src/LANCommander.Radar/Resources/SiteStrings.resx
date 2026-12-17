@@ -339,7 +339,14 @@
   <data name="Server.PropertiesHeading" xml:space="preserve">
     <value>Everything it reports</value>
   </data>
-  <data name="Patcher.PageTitle" xml:space="preserve">
+  <data name="Server.EmbedMap" xml:space="preserve">
+    <value>Map: {0}</value>
+    <comment>Link preview (Discord etc.). {0}: the map.</comment>
+  </data>
+  <data name="Server.EmbedPlayers" xml:space="preserve">
+    <value>Players: {0}</value>
+    <comment>Link preview. {0}: the player count, e.g. "12/32".</comment>
+  </data>  <data name="Patcher.PageTitle" xml:space="preserve">
     <value>Patcher · LANCommander Radar</value>
   </data>
   <data name="Patcher.Heading" xml:space="preserve">

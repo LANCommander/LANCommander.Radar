@@ -17,6 +17,17 @@ else
     var server = _server;
 
     <PageTitle>@string.Format(SiteStrings.Server_PageTitle, server.Hostname ?? server.Address, server.GameLabel)</PageTitle>
+    @* Open Graph, for link previews in Discord and other chat apps. The page is static HTML, so crawlers see it *@
+    <HeadContent>
+        <meta name="description" content="@_description" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="LANCommander Radar" />
+        <meta property="og:title" content="@(server.Hostname ?? server.Address)" />
+        <meta property="og:description" content="@_description" />
+        <meta property="og:url" content="@Navigation.ToAbsoluteUri(server.DetailsUrl)" />
+        <meta property="og:image" content="@Navigation.ToAbsoluteUri("img/radar-icon.png")" />
+        <meta name="twitter:card" content="summary" />
+    </HeadContent>
     <a class="back-link" href="@($"/servers?game={Uri.EscapeDataString($"{server.Record.Protocol}/{server.Record.Game}")}")">@string.Format(SiteStrings.Server_GameServers, server.GameLabel)</a>
     <h1 class="site-page-title">@(server.Hostname ?? server.Address)</h1>
     <div class="address-line">
@@ -147,6 +158,7 @@ else
     IReadOnlyList<QueryLayoutColumn> _columns = [];
     IReadOnlyList<KeyValuePair<string, string>> _properties = [];
     bool _hasTeams;
+    string _description = "";
 
     protected override void OnInitialized()
     {
@@ -169,5 +181,23 @@ else
             .OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase)
             .Select(p => new KeyValuePair<string, string>(p.Key, Format.Text(p.Value)))
             .ToList();
+        _description = EmbedDescription(server);
+    }
+
+    // The game and address, then the map and player count. Not who's playing: chat apps cache
+    // the preview, and a stale list of names reads as wrong where a count reads as "when posted".
+    string EmbedDescription(PublicServer server)
+    {
+        var lines = new List<string> { $"{server.GameLabel} · {server.Address}" };
+
+        var status = new List<string>();
+        if (server.Map is { } map)
+            status.Add(string.Format(SiteStrings.Server_EmbedMap, map));
+        if (server.Players is { } players)
+            status.Add(string.Format(SiteStrings.Server_EmbedPlayers, players));
+        if (status.Count > 0)
+            lines.Add(string.Join(" · ", status));
+
+        return string.Join("\n", lines);
     }
 }
