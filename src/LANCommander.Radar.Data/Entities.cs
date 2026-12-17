@@ -271,3 +271,28 @@ public sealed class ArcadeUserRoom
 
     public DateTimeOffset Created { get; set; }
 }
+
+/// <summary>A Discord message the bot keeps showing a server's status (LANCommander.Radar.Discord).</summary>
+public sealed class DiscordStatusMessage
+{
+    public long Id { get; set; }
+
+    // Discord ids (snowflakes) are unsigned 64-bit numbers below 2^63, so they fit a signed column.
+    public long GuildId { get; set; }
+
+    public long ChannelId { get; set; }
+
+    public long MessageId { get; set; }
+
+    public string Protocol { get; set; } = "";
+
+    public string Game { get; set; } = "";
+
+    /// <summary>The listing's address and port, as <c>IPEndPoint.ToString</c> writes it.</summary>
+    public string EndPoint { get; set; } = "";
+
+    /// <summary>The Discord user who posted it.</summary>
+    public long CreatedBy { get; set; }
+
+    public DateTimeOffset Created { get; set; }
+}

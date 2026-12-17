@@ -3,6 +3,7 @@
     <Project Path="src/LANCommander.Radar/LANCommander.Radar.csproj" />
     <Project Path="src/LANCommander.Radar.Core/LANCommander.Radar.Core.csproj" />
     <Project Path="src/LANCommander.Radar.Federation/LANCommander.Radar.Federation.csproj" />
+    <Project Path="src/LANCommander.Radar.Discord/LANCommander.Radar.Discord.csproj" />
     <Project Path="src/LANCommander.Radar.Protocols.GameSpy/LANCommander.Radar.Protocols.GameSpy.csproj" />
     <Project Path="src/LANCommander.Radar.Protocols.Quake/LANCommander.Radar.Protocols.Quake.csproj" />
     <Project Path="src/LANCommander.Radar.Protocols.Unreal/LANCommander.Radar.Protocols.Unreal.csproj" />

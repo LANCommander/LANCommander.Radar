@@ -128,6 +128,52 @@ namespace LANCommander.Radar.Data.Migrations.Sqlite.Migrations
                     b.ToTable("Plugin_Radar_ArcadeUserRooms", (string)null);
                 });
 
+            modelBuilder.Entity("LANCommander.Radar.Data.Entities.DiscordStatusMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("ChannelId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Created")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("EndPoint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Game")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("MessageId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Protocol")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Plugin_Radar_DiscordStatusMessages");
+
+                    b.HasIndex("MessageId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Plugin_Radar_DiscordStatusMessages_MessageId");
+
+                    b.ToTable("Plugin_Radar_DiscordStatusMessages", (string)null);
+                });
+
             modelBuilder.Entity("LANCommander.Radar.Data.Entities.FederationPeer", b =>
                 {
                     b.Property<int>("Id")

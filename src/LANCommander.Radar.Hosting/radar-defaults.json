@@ -172,6 +172,14 @@
       "MaxPeers": 32
     },
 
+    "Discord": {
+      "Enabled": false,
+      "BotToken": null,
+      "UpdateIntervalSeconds": 60,
+      "MaxStatusesPerGuild": 10,
+      "ServerPageUrl": null
+    },
+
     "Games": [
       { "Protocol": "gamespy", "Name": "ut", "DisplayName": "Unreal Tournament", "SecretKey": "Z5Nfb0" },
       { "Protocol": "quake3", "Name": "Quake3Arena", "DisplayName": "Quake III Arena" },

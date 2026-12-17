@@ -14,6 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="..\LANCommander.Radar.Core\LANCommander.Radar.Core.csproj" />
     <ProjectReference Include="..\LANCommander.Radar.Federation\LANCommander.Radar.Federation.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Discord\LANCommander.Radar.Discord.csproj" />
     <ProjectReference Include="..\LANCommander.Radar.Protocols.GameSpy\LANCommander.Radar.Protocols.GameSpy.csproj" />
   </ItemGroup>
   <ItemGroup>

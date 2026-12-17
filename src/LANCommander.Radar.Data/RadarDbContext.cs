@@ -54,6 +54,7 @@ public sealed class RadarDbContext(DbContextOptions options) : PluginDbContext(o
     public DbSet<ArcadeServiceFile> ArcadeServiceFiles => Set<ArcadeServiceFile>();
     public DbSet<ArcadeImage> ArcadeImages => Set<ArcadeImage>();
     public DbSet<ArcadeUserRoom> ArcadeUserRooms => Set<ArcadeUserRoom>();
+    public DbSet<DiscordStatusMessage> DiscordStatusMessages => Set<DiscordStatusMessage>();
 
     protected override void ConfigureModel(ModelBuilder model)
     {
@@ -206,6 +207,16 @@ public sealed class RadarDbContext(DbContextOptions options) : PluginDbContext(o
             e.Property(r => r.Channel).HasMaxLength(NameLength);
             e.Property(r => r.Title).HasMaxLength(NameLength);
             e.Property(r => r.Password).HasMaxLength(NameLength);
+        });
+
+        model.Entity<DiscordStatusMessage>(e =>
+        {
+            e.ToTable("DiscordStatusMessages");
+            e.Property(m => m.Protocol).HasMaxLength(NameLength);
+            e.Property(m => m.Game).HasMaxLength(NameLength);
+            // An IPv6 address with brackets and a port is at most 47 characters.
+            e.Property(m => m.EndPoint).HasMaxLength(64);
+            e.HasIndex(m => m.MessageId).IsUnique();
         });
     }
 

@@ -56,7 +56,7 @@
 
   <ItemGroup>
     <!-- The assemblies the drop-in folder carries: the plugin and Radar itself, its migrations included. Everything else, EF Core and its database providers too, is the host's. -->
-    <PluginAssembly Include="$(AssemblyName);LANCommander.Radar.Core;LANCommander.Radar.Federation;LANCommander.Radar.Hosting;LANCommander.Radar.UI" />
+    <PluginAssembly Include="$(AssemblyName);LANCommander.Radar.Core;LANCommander.Radar.Federation;LANCommander.Radar.Discord;LANCommander.Radar.Hosting;LANCommander.Radar.UI" />
     <PluginAssembly Include="LANCommander.Radar.Data;LANCommander.Radar.Data.Migrations.Sqlite;LANCommander.Radar.Data.Migrations.MySql;LANCommander.Radar.Data.Migrations.PostgreSql" />
     <PluginAssembly Include="LANCommander.Radar.Protocols.GameSpy;LANCommander.Radar.Protocols.Quake;LANCommander.Radar.Protocols.Quake3;LANCommander.Radar.Protocols.Unreal" />
     <PluginAssembly Include="LANCommander.Radar.Protocols.Tribes;LANCommander.Radar.Protocols.HalfLife;LANCommander.Radar.Protocols.IdTech4;LANCommander.Radar.Protocols.Cube;LANCommander.Radar.Protocols.Doom" />

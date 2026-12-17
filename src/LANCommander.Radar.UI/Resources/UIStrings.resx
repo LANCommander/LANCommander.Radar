@@ -1258,6 +1258,74 @@
   <data name="Settings.Federation.Error.SyncInterval" xml:space="preserve">
     <value>Sync at most every 5 seconds.</value>
   </data>
+  <data name="Settings.Discord.Title" xml:space="preserve">
+    <value>Discord bot</value>
+  </data>
+  <data name="Settings.Discord.Subtitle" xml:space="preserve">
+    <value>Live server status messages in Discord, posted with /radar status</value>
+  </data>
+  <data name="Settings.Discord.Enabled" xml:space="preserve">
+    <value>Run the bot</value>
+  </data>
+  <data name="Settings.Discord.BotToken" xml:space="preserve">
+    <value>Bot token</value>
+  </data>
+  <data name="Settings.Discord.BotToken.Help" xml:space="preserve">
+    <value>Create an application at discord.com/developers/applications, then copy its token from Bot (Reset Token). It needs no privileged intents. Anyone with the token can act as the bot.</value>
+  </data>
+  <data name="Settings.Discord.UpdateInterval" xml:space="preserve">
+    <value>Check every (seconds)</value>
+  </data>
+  <data name="Settings.Discord.UpdateInterval.Help" xml:space="preserve">
+    <value>A message is only edited when what it shows changed, or every 10 minutes.</value>
+  </data>
+  <data name="Settings.Discord.MaxStatuses" xml:space="preserve">
+    <value>Messages per Discord server</value>
+  </data>
+  <data name="Settings.Discord.MaxStatuses.Help" xml:space="preserve">
+    <value>The most status messages one Discord server may have.</value>
+  </data>
+  <data name="Settings.Discord.ServerPageUrl" xml:space="preserve">
+    <value>Server page links</value>
+  </data>
+  <data name="Settings.Discord.ServerPageUrl.Help" xml:space="preserve">
+    <value>The address of a Radar public site, e.g. https://lancmdr.app. Each message's title then links to the server's page there. Leave empty for no link.</value>
+  </data>
+  <data name="Settings.Discord.Off.Title" xml:space="preserve">
+    <value>The bot isn't running</value>
+  </data>
+  <data name="Settings.Discord.Off.Text" xml:space="preserve">
+    <value>Turn it on and give it a token. It starts as soon as you save; no restart needed.</value>
+  </data>
+  <data name="Settings.Discord.Connecting" xml:space="preserve">
+    <value>Connecting to Discord…</value>
+  </data>
+  <data name="Settings.Discord.Connected.Title" xml:space="preserve">
+    <value>Connected as {0}</value>
+    <comment>{0}: the bot's Discord username.</comment>
+  </data>
+  <data name="Settings.Discord.Connected.Text" xml:space="preserve">
+    <value>In {0} Discord servers, keeping {1} status messages up to date. In Discord, members who can manage the server post one with /radar status; deleting the message stops it.</value>
+    <comment>{0}: how many Discord servers the bot is in; {1}: how many status messages it keeps.</comment>
+  </data>
+  <data name="Settings.Discord.Invite" xml:space="preserve">
+    <value>Add the bot to a Discord server</value>
+  </data>
+  <data name="Settings.Discord.Failed.Title" xml:space="preserve">
+    <value>The bot stopped</value>
+  </data>
+  <data name="Settings.Discord.Error.Token" xml:space="preserve">
+    <value>The bot needs a token to run.</value>
+  </data>
+  <data name="Settings.Discord.Error.UpdateInterval" xml:space="preserve">
+    <value>Check at most every 15 seconds.</value>
+  </data>
+  <data name="Settings.Discord.Error.MaxStatuses" xml:space="preserve">
+    <value>The number of messages per Discord server can't be negative.</value>
+  </data>
+  <data name="Settings.Discord.Error.ServerPageUrl" xml:space="preserve">
+    <value>The server page address must be an http:// or https:// URL.</value>
+  </data>
   <data name="Settings.Card.Customized.Tooltip" xml:space="preserve">
     <value>Differs from the built-in default</value>
   </data>

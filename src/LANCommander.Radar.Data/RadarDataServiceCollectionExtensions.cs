@@ -1,4 +1,5 @@
 using LANCommander.Radar.Core;
+using LANCommander.Radar.Discord;
 using LANCommander.Radar.Federation;
 using LANCommander.Radar.Protocols.GameSpy.Arcade;
 using LANCommander.Radar.Protocols.GameSpy.Presence;
@@ -29,6 +30,7 @@ public static class RadarDataServiceCollectionExtensions
         services.AddSingleton<IGpAccountStorage, DbGpAccountStorage>();
         services.AddSingleton<IStatsStorage, DbStatsStorage>();
         services.AddSingleton<IArcadeStorage, DbArcadeStorage>();
+        services.AddSingleton<IDiscordStatusStore, DbDiscordStatusStore>();
 
         return services;
     }

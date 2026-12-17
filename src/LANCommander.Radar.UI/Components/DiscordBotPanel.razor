@@ -1,0 +1,38 @@
+@using LANCommander.Radar.Discord
+@implements IDisposable
+@inject DiscordBotState State
+@inject IDiscordStatusStore Statuses
+
+@* How the Discord bot is doing, and the link that adds it to a Discord server *@
+@switch (State.Status)
+{
+    case DiscordBotStatus.Off:
+        <Alert Info Title="@UIStrings.Settings_Discord_Off_Title">@UIStrings.Settings_Discord_Off_Text</Alert>
+        break;
+
+    case DiscordBotStatus.Connecting:
+        <Alert Info Title="@UIStrings.Settings_Discord_Connecting" />
+        break;
+
+    case DiscordBotStatus.Connected:
+        <Alert Success Title="@string.Format(UIStrings.Settings_Discord_Connected_Title, State.BotName)">
+            <div>@string.Format(UIStrings.Settings_Discord_Connected_Text, State.Guilds ?? 0, Statuses.All().Count)</div>
+            @if (State.InviteUrl is { } invite)
+            {
+                <div><a href="@invite" target="_blank" rel="noopener noreferrer">@UIStrings.Settings_Discord_Invite</a></div>
+            }
+        </Alert>
+        break;
+
+    case DiscordBotStatus.Failed:
+        <Alert Danger Title="@UIStrings.Settings_Discord_Failed_Title">@State.Error</Alert>
+        break;
+}
+
+@code {
+    protected override void OnInitialized() => State.Changed += OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => State.Changed -= OnChanged;
+}

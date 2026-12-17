@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Neutral (English) text the Discord bot posts. Each entry becomes a property of the generated
+    class of the same name as this file. Values with {0}, {1}... are format strings: the comment
+    says what goes in them. Discord renders these as markdown. Translate by copying this file to
+    <name>.<culture>.resx (e.g. .de.resx) and changing the values; keep the names.
+  -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Command.Description" xml:space="preserve">
+    <value>Live game server status from Radar</value>
+    <comment>The /radar command's description. At most 100 characters.</comment>
+  </data>
+  <data name="Command.Status" xml:space="preserve">
+    <value>Post a game server's status in this channel, kept up to date</value>
+    <comment>/radar status. At most 100 characters.</comment>
+  </data>
+  <data name="Command.Status.Server" xml:space="preserve">
+    <value>The server's name, or its address (host:port)</value>
+    <comment>/radar status's server option. At most 100 characters.</comment>
+  </data>
+  <data name="Command.List" xml:space="preserve">
+    <value>List this Discord server's status messages</value>
+    <comment>/radar list. At most 100 characters.</comment>
+  </data>
+  <data name="Status.Map" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="Status.Players" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="Status.WhoIsPlaying" xml:space="preserve">
+    <value>Who's playing</value>
+  </data>
+  <data name="Status.NoPlayers" xml:space="preserve">
+    <value>Nobody is playing right now.</value>
+  </data>
+  <data name="Status.PlayersUnknown" xml:space="preserve">
+    <value>The server doesn't say who's playing.</value>
+  </data>
+  <data name="Status.Bot" xml:space="preserve">
+    <value>bot</value>
+    <comment>After a player's name when the player is a bot.</comment>
+  </data>
+  <data name="Status.More" xml:space="preserve">
+    <value>+{0} more</value>
+    <comment>After the players listed. {0}: how many more there are.</comment>
+  </data>
+  <data name="Status.Offline" xml:space="preserve">
+    <value>**Offline.** The server isn't listed right now.</value>
+  </data>
+  <data name="Status.OfflineSince" xml:space="preserve">
+    <value>**Offline.** Last listed {0}.</value>
+    <comment>{0}: a Discord timestamp, shown as e.g. "2 hours ago".</comment>
+  </data>
+  <data name="Status.Footer" xml:space="preserve">
+    <value>LANCommander Radar</value>
+    <comment>Under every status message, before the time it was updated.</comment>
+  </data>
+  <data name="Reply.GuildOnly" xml:space="preserve">
+    <value>This only works in a Discord server.</value>
+  </data>
+  <data name="Reply.NotFound" xml:space="preserve">
+    <value>No listed server matches "{0}". Pick one of the suggestions, or give its address as host:port.</value>
+    <comment>{0}: what was typed.</comment>
+  </data>
+  <data name="Reply.Limit" xml:space="preserve">
+    <value>This Discord server already has {0} status messages, the most it may have. Delete one to post another.</value>
+    <comment>{0}: the limit.</comment>
+  </data>
+  <data name="Reply.NoAccess" xml:space="preserve">
+    <value>I can't post in this channel. I need View Channel, Send Messages and Embed Links here.</value>
+  </data>
+  <data name="Reply.Posted" xml:space="preserve">
+    <value>Posted: {1}
+It's checked every {0} seconds. Delete the message to stop it.</value>
+    <comment>{0}: the update interval in seconds; {1}: a link to the message.</comment>
+  </data>
+  <data name="Reply.Failed" xml:space="preserve">
+    <value>Posting failed: {0}</value>
+    <comment>{0}: Discord's error.</comment>
+  </data>
+  <data name="Reply.ListEmpty" xml:space="preserve">
+    <value>This Discord server has no status messages. Post one with /radar status.</value>
+  </data>
+  <data name="Reply.ListHeading" xml:space="preserve">
+    <value>Status messages here (delete one to stop it):</value>
+  </data>
+</root>

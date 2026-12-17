@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using LANCommander.Radar.Core;
 using LANCommander.Radar.Core.Settings;
 using LANCommander.Radar.Data;
+using LANCommander.Radar.Discord;
 using LANCommander.Radar.Federation;
 using LANCommander.Radar.Protocols.Cube;
 using LANCommander.Radar.Protocols.Doom;
@@ -110,6 +111,7 @@ public static class RadarHosting
         services.AddMtaProtocol(config);
         services.AddWarbandProtocol(config);
         services.AddFederation(config);
+        services.AddDiscordBot(config);
 
         return services;
     }

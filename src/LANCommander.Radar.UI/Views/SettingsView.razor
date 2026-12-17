@@ -1,5 +1,6 @@
 @using LANCommander.Radar.Protocols.GameSpy
 @using LANCommander.Radar.Protocols.GameSpy.Presence
+@using LANCommander.Radar.Discord
 @inject RadarConfiguration Radar
 @inject IOptions<RadarUIOptions> UIOptions
 
@@ -200,6 +201,38 @@
                 </Column>
             </Row>
         </SettingsCard>
+
+        <SettingsCard TSettings="DiscordOptions" Title="@UIStrings.Settings_Discord_Title" Subtitle="@UIStrings.Settings_Discord_Subtitle"
+                      Section="@DiscordOptions.SectionName" Properties="DiscordProperties" Validate="ValidateDiscord">
+            <Row Gap="Gap.Medium">
+                <Column Xs="24" Lg="12">
+                    <FormItem>
+                        <Switch @bind-Value="context.Enabled">@UIStrings.Settings_Discord_Enabled</Switch>
+                    </FormItem>
+                    <FormItem Label="@UIStrings.Settings_Discord_BotToken" Help="@UIStrings.Settings_Discord_BotToken_Help">
+                        <PasswordInput @bind-Value="context.BotToken" NewPassword />
+                    </FormItem>
+                    <Row Gap="Gap.Medium">
+                        <Column Fill>
+                            <FormItem Label="@UIStrings.Settings_Discord_UpdateInterval" Help="@UIStrings.Settings_Discord_UpdateInterval_Help">
+                                <NumberInput TValue="int" @bind-Value="context.UpdateIntervalSeconds" Min="15" />
+                            </FormItem>
+                        </Column>
+                        <Column Fill>
+                            <FormItem Label="@UIStrings.Settings_Discord_MaxStatuses" Help="@UIStrings.Settings_Discord_MaxStatuses_Help">
+                                <NumberInput TValue="int" @bind-Value="context.MaxStatusesPerGuild" Min="0" />
+                            </FormItem>
+                        </Column>
+                    </Row>
+                    <FormItem Label="@UIStrings.Settings_Discord_ServerPageUrl" Help="@UIStrings.Settings_Discord_ServerPageUrl_Help">
+                        <TextInput @bind-Value="context.ServerPageUrl" Placeholder="https://" />
+                    </FormItem>
+                </Column>
+                <Column Xs="24" Lg="12">
+                    <DiscordBotPanel />
+                </Column>
+            </Row>
+        </SettingsCard>
     </Flex>
 </PageContent>
 
@@ -232,6 +265,31 @@
         nameof(FederationOptions.TrustMode), nameof(FederationOptions.TrustedOrigins), nameof(FederationOptions.BlockedOrigins),
         nameof(FederationOptions.FederatePrivateAddresses), nameof(FederationOptions.ShareGameKeys), nameof(FederationOptions.LearnGameKeys),
     ];
+
+    static readonly string[] DiscordProperties =
+    [
+        nameof(DiscordOptions.Enabled), nameof(DiscordOptions.BotToken), nameof(DiscordOptions.UpdateIntervalSeconds),
+        nameof(DiscordOptions.MaxStatusesPerGuild), nameof(DiscordOptions.ServerPageUrl),
+    ];
+
+    static string? ValidateDiscord(DiscordOptions o)
+    {
+        if (o.Enabled && string.IsNullOrWhiteSpace(o.BotToken))
+            return UIStrings.Settings_Discord_Error_Token;
+
+        if (o.UpdateIntervalSeconds < 15)
+            return UIStrings.Settings_Discord_Error_UpdateInterval;
+
+        if (o.MaxStatusesPerGuild < 0)
+            return UIStrings.Settings_Discord_Error_MaxStatuses;
+
+        if (!string.IsNullOrWhiteSpace(o.ServerPageUrl) && !IsHttpUrl(o.ServerPageUrl))
+            return UIStrings.Settings_Discord_Error_ServerPageUrl;
+
+        o.BotToken = string.IsNullOrWhiteSpace(o.BotToken) ? null : o.BotToken.Trim();
+        o.ServerPageUrl = string.IsNullOrWhiteSpace(o.ServerPageUrl) ? null : o.ServerPageUrl.Trim().TrimEnd('/');
+        return null;
+    }
 
     static string SectionLabel(string section) =>
         section.StartsWith($"{RadarOptions.SectionName}:", StringComparison.OrdinalIgnoreCase) ? section[(RadarOptions.SectionName.Length + 1)..] : UIStrings.Settings_PendingRestart_General;

@@ -133,6 +133,54 @@ namespace LANCommander.Radar.Data.Migrations.MySql.Migrations
                     b.ToTable("Plugin_Radar_ArcadeUserRooms", (string)null);
                 });
 
+            modelBuilder.Entity("LANCommander.Radar.Data.Entities.DiscordStatusMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ChannelId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Created")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("EndPoint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Game")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<long>("GuildId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("MessageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Protocol")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Plugin_Radar_DiscordStatusMessages");
+
+                    b.HasIndex("MessageId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Plugin_Radar_DiscordStatusMessages_MessageId");
+
+                    b.ToTable("Plugin_Radar_DiscordStatusMessages", (string)null);
+                });
+
             modelBuilder.Entity("LANCommander.Radar.Data.Entities.FederationPeer", b =>
                 {
                     b.Property<int>("Id")
