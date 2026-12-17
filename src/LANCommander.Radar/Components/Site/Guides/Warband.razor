@@ -1,0 +1,24 @@
+@page "/guides/warband"
+@inherits GuideBase
+@using System.Net
+
+<GuideArticle Slug="warband">
+    <p>@((MarkupString)SiteStrings.Guide_Warband_Intro)</p>
+
+    <h2>@SiteStrings.Guide_Warband_PointingHeading</h2>
+    <ul>
+        <li>@((MarkupString)string.Format(SiteStrings.Guide_Warband_Patch, WebUtility.HtmlEncode(Domain)))</li>
+        <li>
+            @((MarkupString)SiteStrings.Guide_Warband_HostsFile)
+            <pre><code>@NodeAddress warbandmain.taleworlds.com</code></pre>
+        </li>
+    </ul>
+
+    <h2>@SiteStrings.Guide_Warband_ServersHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_Warband_ServersConfig)</p>
+    <pre><code>set_add_to_game_servers_list 1</code></pre>
+    <p>@((MarkupString)SiteStrings.Guide_Warband_ServersNote)</p>
+
+    <h2>@SiteStrings.Guide_Warband_PlayersHeading</h2>
+    <p>@((MarkupString)SiteStrings.Guide_Warband_Players)</p>
+</GuideArticle>

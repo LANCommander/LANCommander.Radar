@@ -71,6 +71,7 @@ internal static partial class Format
         "tes3mp" => "TES3MP",
         "redfaction" => "Red Faction",
         "mta" => "Multi Theft Auto",
+        "warband" => "Mount & Blade: Warband",
         _ => protocol,
     };
 

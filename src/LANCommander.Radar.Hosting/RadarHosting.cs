@@ -17,6 +17,7 @@ using LANCommander.Radar.Protocols.RedFaction;
 using LANCommander.Radar.Protocols.Tes3mp;
 using LANCommander.Radar.Protocols.Tribes;
 using LANCommander.Radar.Protocols.Unreal;
+using LANCommander.Radar.Protocols.Warband;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -53,6 +54,7 @@ public static class RadarHosting
         UnrealMasterProtocol.Protocol, DarkstarProtocol.Protocol, TorqueProtocol.Protocol, HalfLifeProtocol.Protocol,
         IdTech4Protocol.Protocol, CubeProtocol.Protocol, ZandronumProtocol.Protocol, OdamexProtocol.Protocol,
         OpenRCT2Protocol.Protocol, Tes3mpProtocol.Protocol, RedFactionProtocol.Protocol, MtaProtocol.Protocol,
+        WarbandProtocol.Protocol,
     ];
 
     /// <summary>
@@ -106,6 +108,7 @@ public static class RadarHosting
         services.AddTes3mpProtocol(config);
         services.AddRedFactionProtocol(config);
         services.AddMtaProtocol(config);
+        services.AddWarbandProtocol(config);
         services.AddFederation(config);
 
         return services;
@@ -138,6 +141,9 @@ public static class RadarHosting
 
         // MTA servers and browsers have master.multitheftauto.com built in: only its host can be pointed at a node.
         group.MapMtaEndpoints();
+
+        // Warband servers and browsers have warbandmain.taleworlds.com built in, on port 80: only its host can be pointed at a node.
+        group.MapWarbandEndpoints();
 
         var api = group.MapGroup(apiPath).WithTags("Listings");
 

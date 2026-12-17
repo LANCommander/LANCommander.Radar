@@ -43,6 +43,7 @@ public static class GuideCatalog
         new("tes3mp", SiteStrings.Guide_Tes3mp_Title, SiteStrings.Guide_Tes3mp_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Tested),
         new("red-faction", SiteStrings.Guide_RedFaction_Title, SiteStrings.Guide_RedFaction_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Partly),
         new("mta", SiteStrings.Guide_Mta_Title, SiteStrings.Guide_Mta_Summary, SiteStrings.Guide_Method_SettingsAndPatch, GuideStatus.Partly),
+        new("warband", SiteStrings.Guide_Warband_Title, SiteStrings.Guide_Warband_Summary, SiteStrings.Guide_Method_PatchOrHostsFile, GuideStatus.Partly),
         new("tribes", SiteStrings.Guide_Tribes_Title, SiteStrings.Guide_Tribes_Summary, SiteStrings.Guide_Method_SettingsOrHostsFile, GuideStatus.Partly),
     ];
 

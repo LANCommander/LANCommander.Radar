@@ -12,6 +12,7 @@
 @using LANCommander.Radar.Protocols.Tes3mp
 @using LANCommander.Radar.Protocols.RedFaction
 @using LANCommander.Radar.Protocols.Mta
+@using LANCommander.Radar.Protocols.Warband
 @inject RadarConfiguration Radar
 @inject NotificationService Notifications
 @inject AlertService Alerts
@@ -106,6 +107,7 @@
     Tes3mpOptions _tes3mp = new();
     RedFactionOptions _redFaction = new();
     MtaOptions _mta = new();
+    WarbandOptions _warband = new();
 
     List<Service> _services = [];
     bool _customized;
@@ -144,6 +146,7 @@
         _tes3mp = Radar.Get<Tes3mpOptions>(Tes3mpOptions.SectionName);
         _redFaction = Radar.Get<RedFactionOptions>(RedFactionOptions.SectionName);
         _mta = Radar.Get<MtaOptions>(MtaOptions.SectionName);
+        _warband = Radar.Get<WarbandOptions>(WarbandOptions.SectionName);
 
         _customized =
             Radar.IsCustomized<GameSpyOptions>(GameSpyOptions.SectionName, GameSpyProperties) ||
@@ -159,7 +162,8 @@
             Radar.IsCustomized<OpenRCT2Options>(OpenRCT2Options.SectionName, EnabledOnly) ||
             Radar.IsCustomized<Tes3mpOptions>(Tes3mpOptions.SectionName, EnabledAndPort) ||
             Radar.IsCustomized<RedFactionOptions>(RedFactionOptions.SectionName, EnabledAndPort) ||
-            Radar.IsCustomized<MtaOptions>(MtaOptions.SectionName, EnabledOnly);
+            Radar.IsCustomized<MtaOptions>(MtaOptions.SectionName, EnabledOnly) ||
+            Radar.IsCustomized<WarbandOptions>(WarbandOptions.SectionName, EnabledOnly);
 
         var gs = _gameSpy;
         var gp = _presence;
@@ -208,6 +212,7 @@
             Master(MasterName("TES3MP"), ServersAndBrowsersFor("RakNet"), () => _tes3mp.Enabled, v => _tes3mp.Enabled = v, () => _tes3mp.Port, v => _tes3mp.Port = v, "udp"),
             Master(MasterName("Red Faction"), ServersAndBrowsersFor("Alpine Faction, Dash Faction, Pure Faction"), () => _redFaction.Enabled, v => _redFaction.Enabled = v, () => _redFaction.Port, v => _redFaction.Port = v, "udp"),
             new(MasterName("Multi Theft Auto"), string.Format(UIStrings.Listener_Mta_Used, MtaEndpoints.AnnounceRoute, MtaEndpoints.ListRoute), () => _mta.Enabled, v => _mta.Enabled = v, []),
+            new(MasterName("Warband"), string.Format(UIStrings.Listener_Warband_Used, WarbandEndpoints.Route), () => _warband.Enabled, v => _warband.Enabled = v, []),
         ];
     }
 
@@ -258,7 +263,8 @@
                 Radar.Save(OpenRCT2Options.SectionName, _openRct2, true, EnabledOnly) |
                 Radar.Save(Tes3mpOptions.SectionName, _tes3mp, true, EnabledAndPort) |
                 Radar.Save(RedFactionOptions.SectionName, _redFaction, true, EnabledAndPort) |
-                Radar.Save(MtaOptions.SectionName, _mta, true, EnabledOnly);
+                Radar.Save(MtaOptions.SectionName, _mta, true, EnabledOnly) |
+                Radar.Save(WarbandOptions.SectionName, _warband, true, EnabledOnly);
 
             Load();
 
@@ -298,6 +304,7 @@
             Radar.Reset<Tes3mpOptions>(Tes3mpOptions.SectionName, EnabledAndPort, true);
             Radar.Reset<RedFactionOptions>(RedFactionOptions.SectionName, EnabledAndPort, true);
             Radar.Reset<MtaOptions>(MtaOptions.SectionName, EnabledOnly, true);
+            Radar.Reset<WarbandOptions>(WarbandOptions.SectionName, EnabledOnly, true);
 
             Load();
             Notifications.Success(UIStrings.Listener_ResetDone, UIStrings.Listener_RestartNeeded);

@@ -512,6 +512,12 @@
   <data name="Guide.Mta.Summary" xml:space="preserve">
     <value>Patch the master's host into the server, and change the list address in the player's coreconfig.xml.</value>
   </data>
+  <data name="Guide.Warband.Title" xml:space="preserve">
+    <value>Mount &amp; Blade: Warband</value>
+  </data>
+  <data name="Guide.Warband.Summary" xml:space="preserve">
+    <value>Patch warbandmain.taleworlds.com into the dedicated server, or point it there with the hosts file. Napoleonic Wars and Viking Conquest too.</value>
+  </data>
   <data name="Guide.Tribes.Title" xml:space="preserve">
     <value>Starsiege, Tribes and Tribes 2</value>
   </data>
@@ -590,6 +596,10 @@
   <data name="Patcher.Rule.Mta" xml:space="preserve">
     <value>MTA:SA's master, in the server's deathmatch module. The whole host becomes the domain</value>
     <comment>What the patcher's master.multitheftauto.com rule covers.</comment>
+  </data>
+  <data name="Patcher.Rule.Warband" xml:space="preserve">
+    <value>Mount &amp; Blade: Warband's master, in mb_warband_dedicated.exe. The whole host becomes the domain</value>
+    <comment>What the patcher's warbandmain.taleworlds.com rule covers.</comment>
   </data>
   <data name="Layout.NavLabel" xml:space="preserve">
     <value>Site</value>
@@ -1137,6 +1147,39 @@
   </data>
   <data name="Guide.Mta.PlayersNote" xml:space="preserve">
     <value>MTA rewrites that section when it next downloads its update settings. If the browser shows the official list again, change the address again. The node's list also has the servers it pulls from mtasa.com, the official list.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.Warband.Intro" xml:space="preserve">
+    <value>Warband, Napoleonic Wars and Viking Conquest share one master, &lt;code&gt;http://warbandmain.taleworlds.com/handlerservers.ashx&lt;/code&gt;. It's plain HTTP, and the game always connects to it on port 80 whatever the address says, so a node answers at &lt;code&gt;/handlerservers.ashx&lt;/code&gt; at the root of its web address, served over HTTP on port 80. Servers ping it every 5 minutes, and the in-game browser reads its list there. The requests were taken from the 1.174 dedicated server, and the node's upstream and server queries were checked against the official master and its servers; a game hasn't been pointed at a node yet.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.Warband.PointingHeading" xml:space="preserve">
+    <value>Pointing the game at a node</value>
+  </data>
+  <data name="Guide.Warband.Patch" xml:space="preserve">
+    <value>&lt;strong&gt;Patch.&lt;/strong&gt; Drop &lt;code&gt;mb_warband_dedicated.exe&lt;/code&gt; into the &lt;a href="/patcher"&gt;patcher&lt;/a&gt;: &lt;code&gt;warbandmain.taleworlds.com&lt;/code&gt; becomes &lt;code&gt;{0}&lt;/code&gt;. The new name can be at most 26 characters, and it has to serve the node itself on port 80 rather than redirect to it. The game and the server each have their own copy of the address, so each has to be patched (or redirected) on its own.</value>
+    <comment>HTML. {0} = the domain patched games use (HTML-encoded).</comment>
+  </data>
+  <data name="Guide.Warband.HostsFile" xml:space="preserve">
+    <value>&lt;strong&gt;Hosts file.&lt;/strong&gt; Since the master is plain HTTP, a &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt; line works too, on the server's machine and on the players':</value>
+    <comment>HTML. Followed by a hosts file line.</comment>
+  </data>
+  <data name="Guide.Warband.ServersHeading" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Guide.Warband.ServersConfig" xml:space="preserve">
+    <value>Make sure the server adds itself to the list, in its commands file:</value>
+    <comment>HTML. Followed by a config sample.</comment>
+  </data>
+  <data name="Guide.Warband.ServersNote" xml:space="preserve">
+    <value>The node lists a server once it answers the node's query: an HTTP request on its game port, so that port has to be reachable from the node over TCP as well as UDP. A server with &lt;code&gt;set_hidden 1&lt;/code&gt; keeps pinging but isn't listed. The node doesn't check players' serial keys: it never tells a server to kick anyone, and it doesn't share bans between servers.</value>
+    <comment>HTML.</comment>
+  </data>
+  <data name="Guide.Warband.PlayersHeading" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="Guide.Warband.Players" xml:space="preserve">
+    <value>The in-game browser reads the list from the same address. A node's list also has the servers it pulls from the official master. The game itself hasn't been tried against a node yet: if it checks its serial key with warbandmain.taleworlds.com too, redirecting that host may stop it from going online.</value>
     <comment>HTML.</comment>
   </data>
   <data name="Guide.Tribes.Intro" xml:space="preserve">

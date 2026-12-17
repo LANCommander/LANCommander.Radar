@@ -151,6 +151,11 @@
       "QueryTimeoutMilliseconds": 2000
     },
 
+    "Warband": {
+      "Enabled": true,
+      "QueryTimeoutMilliseconds": 3000
+    },
+
     "Doom": {
       "Zandronum": { "Enabled": true, "Port": 15300 },
       "Odamex": { "Enabled": true, "Port": 15000 },
@@ -200,7 +205,8 @@
       { "Protocol": "openrct2", "Name": "openrct2", "DisplayName": "OpenRCT2" },
       { "Protocol": "tes3mp", "Name": "tes3mp", "DisplayName": "TES3MP (Morrowind)" },
       { "Protocol": "redfaction", "Name": "redfaction", "DisplayName": "Red Faction" },
-      { "Protocol": "mta", "Name": "mta", "DisplayName": "Multi Theft Auto: San Andreas" }
+      { "Protocol": "mta", "Name": "mta", "DisplayName": "Multi Theft Auto: San Andreas" },
+      { "Protocol": "warband", "Name": "warband", "DisplayName": "Mount & Blade: Warband" }
     ],
 
     "QueryLayouts": [
@@ -233,6 +239,15 @@
         "Protocol": "mta",
         "Game": "mta",
         "ServerFields": [
+          { "Title": "Game mode", "Key": "gametype" },
+          { "Title": "Version", "Key": "version" }
+        ]
+      },
+      {
+        "Protocol": "warband",
+        "Game": "warband",
+        "ServerFields": [
+          { "Title": "Module", "Key": "module" },
           { "Title": "Game mode", "Key": "gametype" },
           { "Title": "Version", "Key": "version" }
         ]
@@ -528,6 +543,15 @@
         "Port": 443,
         "Enabled": true,
         "Games": [ "mta" ],
+        "IntervalSeconds": 300
+      },
+      {
+        "Name": "taleworlds",
+        "Protocol": "warband",
+        "Host": "warbandmain.taleworlds.com",
+        "Port": 80,
+        "Enabled": true,
+        "Games": [ "warband" ],
         "IntervalSeconds": 300
       }
     ]

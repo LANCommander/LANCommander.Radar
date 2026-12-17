@@ -5,6 +5,7 @@ using LANCommander.Radar.Federation;
 using LANCommander.Radar.Hosting;
 using LANCommander.Radar.Protocols.Mta;
 using LANCommander.Radar.Protocols.OpenRCT2;
+using LANCommander.Radar.Protocols.Warband;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -177,6 +178,8 @@ public sealed class RadarRuntime(IServiceProvider host) : IHostedService, IAsync
         typeof(IOptionsMonitor<OpenRCT2Options>),
         typeof(MtaMaster),
         typeof(IOptionsMonitor<MtaOptions>),
+        typeof(WarbandMaster),
+        typeof(IOptionsMonitor<WarbandOptions>),
     ];
 }
 
