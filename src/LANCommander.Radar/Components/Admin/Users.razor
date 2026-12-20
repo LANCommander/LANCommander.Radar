@@ -1,0 +1,152 @@
+@page "/admin/users"
+@using Microsoft.AspNetCore.Components.Authorization
+@using LANCommander.Server.UI.Services
+@inject UserStore UserStore
+@inject DialogService Dialogs
+@inject AlertService Alerts
+@inject NotificationService Notifications
+@inject NavigationManager Navigation
+
+@* Who can sign in to the standalone app. Inside LANCommander, its own users apply instead *@
+<PageTitle>@SiteStrings.Admin_UsersPageTitle</PageTitle>
+
+<PageHeader Title="@SiteStrings.Users_Title" Subtitle="@SiteStrings.Users_Subtitle">
+    <Extra>
+        <Button Primary Icon="IconType.Plus" OnClick="AddAsync">@SiteStrings.Users_Add</Button>
+    </Extra>
+</PageHeader>
+
+<PageContent>
+    <Table TItem="UserInfo"
+           Items="_users"
+           Key="u => u.Id"
+           NoPaging>
+        <Columns>
+            <BoundColumn Property="u => u.UserName" Title="@SiteStrings.Users_Column_Name" Sortable DefaultSort="ColumnSort.Ascending">
+                <Flex Gap="Gap.Small" Align="Align.Center">
+                    <span>@context.UserName</span>
+                    @if (context.Id == _me)
+                    {
+                        <Tag Small>@SiteStrings.Users_You</Tag>
+                    }
+                </Flex>
+            </BoundColumn>
+            <BoundColumn Property="u => u.IsAdmin" Title="@SiteStrings.Users_Column_Admin" Sortable Width="100px">
+                @* Nobody changes their own, and the last admin stays one (UserStore enforces both too) *@
+                <Switch Value="context.IsAdmin"
+                        ValueChanged="(bool isAdmin) => SetAdmin(context, isAdmin)"
+                        Disabled="@(context.Id == _me || (context.IsAdmin && _admins <= 1))"
+                        aria-label="@string.Format(SiteStrings.Users_AdminLabel, context.UserName)" />
+            </BoundColumn>
+            <BoundColumn Property="u => u.Created" Title="@SiteStrings.Users_Column_Created" Sortable Width="160px">
+                <LocalTime Value="context.Created.UtcDateTime" Relative />
+            </BoundColumn>
+            <BoundColumn Property="u => u.LastSignIn" Title="@SiteStrings.Users_Column_LastSignIn" Sortable Width="160px">
+                @if (context.LastSignIn is { } last)
+                {
+                    <LocalTime Value="last.UtcDateTime" Relative />
+                }
+                else
+                {
+                    <Typography Secondary>@SiteStrings.Users_Never</Typography>
+                }
+            </BoundColumn>
+            <ActionsColumn TItem="UserInfo" Width="110px">
+                <Tooltip Title="@string.Format(SiteStrings.Users_ChangePasswordLabel, context.UserName)">
+                    <Button Text Icon="IconType.Key" aria-label="@string.Format(SiteStrings.Users_ChangePasswordLabel, context.UserName)" OnClick="() => ChangePasswordAsync(context)" />
+                </Tooltip>
+                @if (context.Id != _me && !(context.IsAdmin && _admins <= 1))
+                {
+                    <Tooltip Title="@string.Format(SiteStrings.Users_DeleteLabel, context.UserName)">
+                        <Button Text Danger Icon="IconType.Trash" aria-label="@string.Format(SiteStrings.Users_DeleteLabel, context.UserName)" OnClick="() => DeleteAsync(context)" />
+                    </Tooltip>
+                }
+            </ActionsColumn>
+        </Columns>
+    </Table>
+</PageContent>
+
+@code {
+    [CascadingParameter] Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    IReadOnlyList<UserInfo> _users = [];
+    int _admins;
+    int? _me;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthenticationState is not null)
+            _me = AdminAuthExtensions.UserId((await AuthenticationState).User);
+
+        Load();
+    }
+
+    void Load()
+    {
+        _users = UserStore.List();
+        _admins = _users.Count(u => u.IsAdmin);
+    }
+
+    async Task AddAsync()
+    {
+        var added = await Dialogs.OpenAsync<UserDialog, UserDialogOptions, UserInfo>(
+            SiteStrings.Users_AddDialog_Title, new UserDialogOptions(null), new DialogSettings { OkText = SiteStrings.Users_AddDialog_Ok });
+
+        if (added is null)
+            return;
+
+        Load();
+        Notifications.Success(string.Format(SiteStrings.Users_Added, added.UserName));
+    }
+
+    async Task ChangePasswordAsync(UserInfo user)
+    {
+        var changed = await Dialogs.OpenAsync<UserDialog, UserDialogOptions, UserInfo>(
+            string.Format(SiteStrings.Users_PasswordDialog_Title, user.UserName), new UserDialogOptions(user), new DialogSettings { OkText = SiteStrings.Users_PasswordDialog_Ok });
+
+        if (changed is null)
+            return;
+
+        // A new password ends the user's sign-ins, this one included when it's their own: sign in again.
+        if (user.Id == _me)
+        {
+            Navigation.NavigateTo("/login?returnUrl=" + Uri.EscapeDataString(new Uri(Navigation.Uri).PathAndQuery), forceLoad: true);
+            return;
+        }
+
+        Load();
+        Notifications.Success(string.Format(SiteStrings.Users_PasswordChanged, user.UserName));
+    }
+
+    void SetAdmin(UserInfo user, bool isAdmin)
+    {
+        try
+        {
+            UserStore.SetAdmin(user.Id, isAdmin, _me ?? 0);
+            Notifications.Success(string.Format(isAdmin ? SiteStrings.Users_MadeAdmin : SiteStrings.Users_RemovedAdmin, user.UserName));
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, string.Format(SiteStrings.Users_ChangeFailed, user.UserName));
+        }
+
+        Load();
+    }
+
+    async Task DeleteAsync(UserInfo user)
+    {
+        if (!await Alerts.ConfirmAsync(string.Format(SiteStrings.Users_DeleteConfirm_Text, user.UserName), SiteStrings.Users_DeleteConfirm_Title, SiteStrings.Users_DeleteConfirm_Ok, danger: true))
+            return;
+
+        try
+        {
+            UserStore.Delete(user.Id, _me ?? 0);
+            Load();
+            Notifications.Success(string.Format(SiteStrings.Users_Deleted, user.UserName));
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, string.Format(SiteStrings.Users_DeleteFailed, user.UserName));
+        }
+    }
+}

@@ -1,6 +1,7 @@
 using LANCommander.Radar;
 using LANCommander.Radar.Core;
 using LANCommander.Radar.Core.Settings;
+using LANCommander.Radar.Accounts;
 using LANCommander.Radar.Data;
 using LANCommander.Radar.Data.Migrations.Sqlite;
 using LANCommander.Radar.Hosting;
@@ -20,6 +21,7 @@ var builder = WebApplication.CreateBuilder(args);
 // before anything reads it.
 var connectionString = builder.Configuration.GetConnectionString("Radar") ?? "Data Source=data/radar.db";
 var database = await RadarSqlite.OpenAsync(connectionString);
+var users = await UsersDbContext.OpenAsync(connectionString);
 
 using (var startupLogs = LoggerFactory.Create(logging => logging.AddConfiguration(builder.Configuration.GetSection("Logging")).AddConsole()))
 {
@@ -38,6 +40,7 @@ var radar = RadarConfiguration.Create(
     RadarDefaults.Seed(defaults, builder.Configuration, "data/settings.json"));
 
 builder.Services.AddSingleton<IDbContextFactory<RadarDbContext>>(database);
+builder.Services.AddSingleton(users);
 builder.Services.AddRadar(radar);
 
 // Public reads (/api/v1, /federation/v1) are cached for a short while, so many browsers or peers
@@ -94,8 +97,9 @@ builder.Services.AddRateLimiter(o =>
     });
 });
 
-// Admin interface. It needs the admin password, which gets generated into data/admin-password.txt
-// if none is configured. /api/v1, /federation/v1, /health and the game endpoints stay public.
+// Admin interface. It needs an admin (see UserStore): the first is created on first start, with a
+// generated password in data/admin-password.txt if none is configured. /api/v1, /federation/v1,
+// /health and the game endpoints stay public.
 builder.Services.AddAdminAuth(builder.Configuration);
 // An OpenAPI document of the public HTTP API (/openapi/v1.json), and Scalar's reference page for
 // it (/api/docs). Both public, like the endpoints they describe.
@@ -117,8 +121,8 @@ if (site.TrustForwardedHeaders)
 // Before anything renders text, and before the output cache, whose keys include the language.
 app.UseRequestLocalization();
 
-// Create (or load) the admin password at startup so its location is logged right away.
-_ = app.Services.GetRequiredService<AdminPassword>();
+// Create the first user at startup, so where its password is gets logged right away.
+app.Services.GetRequiredService<UserStore>().EnsureUser();
 
 await app.Services.InitializeRadarAsync(app.Lifetime.ApplicationStopping);
 
@@ -154,7 +158,7 @@ app.MapAdminLogin();
 // The admin pages were at the root before the public site.
 foreach (var path in new[] { RadarLinks.GamesPath, RadarLinks.UpstreamsPath, RadarLinks.FederationPath, RadarLinks.SettingsPath })
     app.MapGet("/" + path, () => Results.Redirect("/admin/" + path, permanent: false));
-app.MapRazorComponents<App>().AddInteractiveServerRenderMode().RequireAuthorization();
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode().RequireAuthorization(AdminAuthExtensions.AdminRole);
 
 app.Run();
 

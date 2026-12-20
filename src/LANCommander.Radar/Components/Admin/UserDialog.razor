@@ -1,0 +1,59 @@
+@inherits Dialog<UserDialogOptions, UserInfo>
+@using LANCommander.Server.UI.Services
+@inject UserStore UserStore
+
+@* Adds a user, or sets an existing user's password (Options.User). Saves on OK, so errors show here *@
+<Form Model="_model" OnSubmit="ConfirmAsync">
+    @if (Options.User is null)
+    {
+        <FormItem Label="@SiteStrings.Users_Dialog_UserName" Required>
+            <TextInput @bind-Value="_model.UserName" AutoFocus />
+        </FormItem>
+    }
+    <FormItem Label="@SiteStrings.Users_Dialog_Password" Help="@PasswordHelp" Required>
+        <PasswordInput @bind-Value="_model.Password" NewPassword AutoFocus="Options.User is not null" />
+    </FormItem>
+    <FormItem Label="@SiteStrings.Users_Dialog_Confirm" Required>
+        <PasswordInput @bind-Value="_model.Confirm" NewPassword />
+    </FormItem>
+    @if (Options.User is null)
+    {
+        <FormItem Help="@SiteStrings.Users_Dialog_Admin_Help">
+            <Checkbox @bind-Value="_model.IsAdmin">@SiteStrings.Users_Dialog_Admin</Checkbox>
+        </FormItem>
+    }
+</Form>
+
+@code {
+    sealed class UserForm
+    {
+        public string UserName { get; set; } = "";
+        public string Password { get; set; } = "";
+        public string Confirm { get; set; } = "";
+        public bool IsAdmin { get; set; } = true;
+    }
+
+    readonly UserForm _model = new();
+
+    string PasswordHelp => string.Format(
+        Options.User is null ? SiteStrings.Users_Dialog_Password_Help : SiteStrings.Users_Dialog_Password_HelpChange,
+        UserStore.MinPasswordLength);
+
+    protected override Task<bool> OnOkAsync()
+    {
+        if (_model.Password != _model.Confirm)
+            throw new InvalidOperationException(SiteStrings.Users_Error_Mismatch);
+
+        if (Options.User is { } user)
+        {
+            UserStore.SetPassword(user.Id, _model.Password);
+            Result = user;
+        }
+        else
+        {
+            Result = UserStore.Create(_model.UserName, _model.Password, _model.IsAdmin);
+        }
+
+        return Task.FromResult(true);
+    }
+}

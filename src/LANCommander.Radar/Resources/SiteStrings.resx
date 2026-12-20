@@ -686,11 +686,173 @@
   <data name="Login.SignIn" xml:space="preserve">
     <value>Sign in</value>
   </data>
+  <data name="Login.UserName" xml:space="preserve">
+    <value>User name</value>
+  </data>
   <data name="Login.WrongPassword" xml:space="preserve">
-    <value>Wrong password.</value>
+    <value>Wrong user name or password.</value>
+  </data>
+  <data name="Login.NotAdmin" xml:space="preserve">
+    <value>This user isn't an admin, so it can't use this interface.</value>
   </data>
   <data name="Login.TooManyAttempts" xml:space="preserve">
     <value>Too many wrong passwords. Try again in a minute.</value>
+  </data>
+  <data name="Layout.SignedInAs" xml:space="preserve">
+    <value>Signed in as {0}</value>
+    <comment>{0}: the user name.</comment>
+  </data>
+  <data name="Layout.Users" xml:space="preserve">
+    <value>Users</value>
+    <comment>Admin menu item.</comment>
+  </data>
+  <data name="Admin.UsersPageTitle" xml:space="preserve">
+    <value>Users · Radar</value>
+  </data>
+  <data name="Users.Title" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="Users.Subtitle" xml:space="preserve">
+    <value>Who has an account on this node. Admins can sign in to this interface, change every setting and manage users.</value>
+  </data>
+  <data name="Users.Column.Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="Users.AdminLabel" xml:space="preserve">
+    <value>{0} is an admin</value>
+    <comment>{0}: the user name. Accessible label of the admin switch.</comment>
+  </data>
+  <data name="Users.MadeAdmin" xml:space="preserve">
+    <value>{0} is now an admin</value>
+    <comment>{0}: the user name.</comment>
+  </data>
+  <data name="Users.RemovedAdmin" xml:space="preserve">
+    <value>{0} is no longer an admin, and has been signed out</value>
+    <comment>{0}: the user name.</comment>
+  </data>
+  <data name="Users.ChangeFailed" xml:space="preserve">
+    <value>Couldn't change {0}</value>
+    <comment>{0}: the user name.</comment>
+  </data>
+  <data name="Users.Dialog.Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="Users.Dialog.Admin.Help" xml:space="preserve">
+    <value>Admins can sign in to this interface, change every setting and manage users.</value>
+  </data>
+  <data name="Users.Add" xml:space="preserve">
+    <value>Add user</value>
+  </data>
+  <data name="Users.Column.Name" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="Users.Column.Created" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="Users.Column.LastSignIn" xml:space="preserve">
+    <value>Last sign-in</value>
+  </data>
+  <data name="Users.Never" xml:space="preserve">
+    <value>Never</value>
+    <comment>Shown when a user has never signed in.</comment>
+  </data>
+  <data name="Users.You" xml:space="preserve">
+    <value>you</value>
+    <comment>Tag beside the signed-in user's name.</comment>
+  </data>
+  <data name="Users.ChangePasswordLabel" xml:space="preserve">
+    <value>Change {0}'s password</value>
+    <comment>{0}: the user name. Accessible label and tooltip.</comment>
+  </data>
+  <data name="Users.DeleteLabel" xml:space="preserve">
+    <value>Delete {0}</value>
+    <comment>{0}: the user name. Accessible label and tooltip.</comment>
+  </data>
+  <data name="Users.AddDialog.Title" xml:space="preserve">
+    <value>Add user</value>
+  </data>
+  <data name="Users.AddDialog.Ok" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Users.PasswordDialog.Title" xml:space="preserve">
+    <value>Change {0}'s password</value>
+    <comment>{0}: the user name.</comment>
+  </data>
+  <data name="Users.PasswordDialog.Ok" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="Users.Dialog.UserName" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="Users.Dialog.Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Users.Dialog.Password.Help" xml:space="preserve">
+    <value>At least {0} characters.</value>
+    <comment>{0}: the minimum length.</comment>
+  </data>
+  <data name="Users.Dialog.Password.HelpChange" xml:space="preserve">
+    <value>At least {0} characters. Changing it signs the user out everywhere.</value>
+    <comment>{0}: the minimum length.</comment>
+  </data>
+  <data name="Users.Dialog.Confirm" xml:space="preserve">
+    <value>Confirm password</value>
+  </data>
+  <data name="Users.Added" xml:space="preserve">
+    <value>Added {0}</value>
+    <comment>{0}: the user name.</comment>
+  </data>
+  <data name="Users.PasswordChanged" xml:space="preserve">
+    <value>Changed {0}'s password</value>
+    <comment>{0}: the user name.</comment>
+  </data>
+  <data name="Users.DeleteConfirm.Title" xml:space="preserve">
+    <value>Delete user?</value>
+  </data>
+  <data name="Users.DeleteConfirm.Text" xml:space="preserve">
+    <value>{0} will be signed out and can no longer sign in.</value>
+    <comment>{0}: the user name.</comment>
+  </data>
+  <data name="Users.DeleteConfirm.Ok" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Users.Deleted" xml:space="preserve">
+    <value>Deleted {0}</value>
+    <comment>{0}: the user name.</comment>
+  </data>
+  <data name="Users.DeleteFailed" xml:space="preserve">
+    <value>Couldn't delete {0}</value>
+    <comment>{0}: the user name.</comment>
+  </data>
+  <data name="Users.Error.NotFound" xml:space="preserve">
+    <value>That user no longer exists.</value>
+  </data>
+  <data name="Users.Error.DeleteSelf" xml:space="preserve">
+    <value>You can't delete yourself. Sign in as another user to do that.</value>
+  </data>
+  <data name="Users.Error.LastAdmin" xml:space="preserve">
+    <value>This is the only admin. Make another user an admin first.</value>
+  </data>
+  <data name="Users.Error.ChangeOwnAdmin" xml:space="preserve">
+    <value>You can't change whether you're an admin. Ask another admin.</value>
+  </data>
+  <data name="Users.Error.Exists" xml:space="preserve">
+    <value>There is already a user named {0}.</value>
+    <comment>{0}: the user name.</comment>
+  </data>
+  <data name="Users.Error.NoName" xml:space="preserve">
+    <value>Enter a user name.</value>
+  </data>
+  <data name="Users.Error.BadName" xml:space="preserve">
+    <value>A user name can be at most {0} characters, with no control characters.</value>
+    <comment>{0}: the maximum length.</comment>
+  </data>
+  <data name="Users.Error.ShortPassword" xml:space="preserve">
+    <value>The password needs at least {0} characters.</value>
+    <comment>{0}: the minimum length.</comment>
+  </data>
+  <data name="Users.Error.Mismatch" xml:space="preserve">
+    <value>The passwords don't match.</value>
   </data>
   <data name="Guide.Battlefield1942.Intro" xml:space="preserve">
     <value>Battlefield 1942 1.61 uses GameSpy's first-generation protocols: servers send heartbeats to udp/27900, and the in-game browser downloads an encrypted list from tcp/28900. Its GameSpy name is &lt;code&gt;bfield1942&lt;/code&gt;. A 1.61 client has browsed and joined servers through a Radar node.</value>

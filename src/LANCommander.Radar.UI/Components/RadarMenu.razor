@@ -14,4 +14,10 @@
     <MenuItem Href="@Links.Relay" Icon="IconType.PlugsConnected">@UIStrings.Menu_Relay</MenuItem>
     <MenuDivider />
     <MenuItem Href="@Links.Settings" Icon="IconType.GearSix">@UIStrings.Menu_Settings</MenuItem>
+    @ChildContent
 </Menu>
+
+@code {
+    /// <summary>Items the host adds after Settings (the standalone app's Users).</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

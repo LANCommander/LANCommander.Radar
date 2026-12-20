@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
 @inject NavigationManager Navigation
 @inject LANCommander.Radar.Federation.NodeIdentity Identity
 @implements IDisposable
@@ -17,16 +18,25 @@
         </a>
 
         <div class="radar-sidebar-menu">
-            <RadarMenu />
+            <RadarMenu>
+                <MenuItem Href="/admin/users" Icon="IconType.Users">@SiteStrings.Layout_Users</MenuItem>
+            </RadarMenu>
         </div>
+
+        <AuthorizeView>
+            <div class="radar-sidebar-user">
+                <Icon Type="IconType.UserCircle" />
+                <span class="radar-sidebar-user-name" title="@string.Format(SiteStrings.Layout_SignedInAs, context.User.Identity?.Name)">@context.User.Identity?.Name</span>
+                @* A full page load: /logout is an endpoint, not a Blazor page *@
+                <a href="/logout" class="radar-sign-out" @onclick="SignOut" @onclick:preventDefault>@SiteStrings.Layout_SignOut</a>
+            </div>
+        </AuthorizeView>
 
         <div class="radar-sidebar-footer">
             <Tooltip Title="@string.Format(SiteStrings.Layout_NodeIdTooltip, Identity.NodeId)">
                 <span>@string.Format(SiteStrings.Layout_NodeId, Identity.NodeId[..8])</span>
             </Tooltip>
             <span>v@(Version)</span>
-            @* A full page load: /logout is an endpoint, not a Blazor page *@
-            <a href="/logout" class="radar-sign-out" @onclick="SignOut" @onclick:preventDefault>@SiteStrings.Layout_SignOut</a>
         </div>
     </aside>
 
