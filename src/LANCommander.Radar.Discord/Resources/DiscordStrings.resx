@@ -49,6 +49,18 @@
   <data name="Status.PlayersUnknown" xml:space="preserve">
     <value>The server doesn't say who's playing.</value>
   </data>
+  <data name="Status.ColumnName" xml:space="preserve">
+    <value>Name</value>
+    <comment>Player table header. Keep it short: the table must fit a phone.</comment>
+  </data>
+  <data name="Status.ColumnScore" xml:space="preserve">
+    <value>Score</value>
+    <comment>Player table header, at most 6 characters.</comment>
+  </data>
+  <data name="Status.ColumnTeam" xml:space="preserve">
+    <value>Team</value>
+    <comment>Player table header, at most 10 characters.</comment>
+  </data>
   <data name="Status.Bot" xml:space="preserve">
     <value>bot</value>
     <comment>After a player's name when the player is a bot.</comment>
@@ -56,6 +68,14 @@
   <data name="Status.More" xml:space="preserve">
     <value>+{0} more</value>
     <comment>After the players listed. {0}: how many more there are.</comment>
+  </data>
+  <data name="Status.TeamHeading" xml:space="preserve">
+    <value>{0} ({1})</value>
+    <comment>Heading over a team's players. {0}: the team, {1}: how many players it has.</comment>
+  </data>
+  <data name="Status.NoTeam" xml:space="preserve">
+    <value>No team</value>
+    <comment>Heading over players the server doesn't put on a team.</comment>
   </data>
   <data name="Status.Offline" xml:space="preserve">
     <value>**Offline.** The server isn't listed right now.</value>

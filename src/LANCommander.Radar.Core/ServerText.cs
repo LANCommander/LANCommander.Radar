@@ -141,10 +141,33 @@ public static partial class ServerText
             players.Add(row with { Bot = IsBot(properties, row, index, botRules) });
         }
 
-        return players
+        return WithoutRepeats(players, properties)
             .OrderByDescending(p => int.TryParse(p.Score, out var s) ? s : int.MinValue)
             .ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
+
+    /// <summary>
+    /// Some servers keep listing a player's old slots after they reconnect (Battlefield 1942 does:
+    /// the same name, team and CD key hash, with no score), so one player shows several times.
+    /// Players with the same name and team, and the same <c>keyhash_N</c> where the server reports
+    /// one, are listed once: the slot with the best score, then the lowest ping. Bots are left as
+    /// they are, since several often share a name.
+    /// </summary>
+    private static IEnumerable<PlayerRow> WithoutRepeats(List<PlayerRow> players, IReadOnlyDictionary<string, string> properties)
+    {
+        var bots = players.Where(p => p.Bot);
+
+        var people = players
+            .Where(p => !p.Bot)
+            .GroupBy(p => (p.Name, p.Team ?? "", Key: First(properties, $"keyhash_{p.Index}") ?? ""))
+            .Select(g => g
+                .OrderByDescending(p => int.TryParse(p.Score, NumberStyles.Integer, CultureInfo.InvariantCulture, out var s) ? s : int.MinValue)
+                .ThenBy(p => int.TryParse(p.Ping, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ping) ? ping : int.MaxValue)
+                .ThenBy(p => p.Index)
+                .First());
+
+        return people.Concat(bots);
     }
 
     /// <summary>Without rules of its own, a game's bots are the players whose <c>bot_N</c> is 1 (Cube 2 and Zandronum queries store that).</summary>

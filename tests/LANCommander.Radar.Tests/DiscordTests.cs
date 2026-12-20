@@ -144,7 +144,7 @@ public class DiscordStatusTests
             [
                 ("Map", @"el\_alamein"),
                 ("Players", "3/64"),
-                ("Who's playing", "Bob · 12\nAlice · 5\nBotty (bot)"),
+                ("Who's playing", "```\n" + $"{"Name",-47}  Score" + "\n" + $"{"Bob",-47}     12" + "\n" + $"{"Alice",-47}      5" + "\n" + "Botty (bot)" + "\n```"),
             ],
             fields);
         Assert.False(embed.ContainsKey("timestamp"));
@@ -161,9 +161,121 @@ public class DiscordStatusTests
         var embed = StatusEmbed.Online(Server("1.2.3.4", 23000, properties), "Battlefield 1942", QueryLayout.Default, null);
         var players = embed["fields"]![2]!["value"]!.GetValue<string>();
 
-        Assert.Equal(21, players.Split('\n').Length);
+        Assert.Equal(24, players.Split('\n').Length);
+        Assert.StartsWith("```\n" + "Name".PadRight(54) + "\nPlayer00\n", players);
+        Assert.Contains("Player19\n```\n", players);
         Assert.EndsWith("+10 more", players);
         Assert.False(embed.ContainsKey("url"));
+    }
+
+    [Fact]
+    public void The_player_table_lines_up_teams_and_keeps_server_text_inside_the_block()
+    {
+        PlayerRow Player(int index, string name, string? score, string? team) => new(index, name, score, null, team, []);
+
+        var table = StatusEmbed.PlayerTable(
+            [
+                Player(0, "A very long player name indeed, longer than a line", "1234567", "Allies"),
+                Player(1, "```inject", "-3", null),
+                Player(2, "", "0", "Axis"),
+            ],
+            3);
+
+        // A full line of 54: scores cut to 6, the score and team columns as wide as their widest cell, names the rest.
+        string Line(string name, string score, string team, bool header = false) => header ? $"{name,-38}  {score,6}  {team,-6}" : $"{name,-38}  {score,6}  {team,-6}".TrimEnd();
+
+        Assert.Equal(
+            "```\n" +
+            Line("Name", "Score", "Team", header: true) + "\n" +
+            Line("A very long player name indeed, longer than a line"[..37] + "…", "12345…", "Allies") + "\n" +
+            Line("'''inject", "-3", "") + "\n" +
+            Line("?", "0", "Axis") + "\n" +
+            "```",
+            table);
+    }
+
+    [Fact]
+    public void Players_are_split_by_team()
+    {
+        PlayerRow Player(int index, string name, string? score, string? team, bool bot = false) => new(index, name, score, null, team, [], bot);
+
+        var fields = StatusEmbed.PlayerFields(
+            [
+                Player(0, "alexsis", "20", "Axis"),
+                Player(1, "Nighthawk", "11", "Allies"),
+                Player(2, "Roundeye", "6", "Axis"),
+                Player(3, "Spectator", null, null),
+                Player(4, "Botty", "1", "Allies", bot: true),
+            ],
+            5);
+
+        // The same column widths in every team's table.
+        string Line(string name, string score) => $"{name,-47}  {score,5}".TrimEnd();
+        var header = $"{"Name",-47}  Score";
+
+        Assert.Equal(
+            [
+                ("Allies (2)", "```\n" + header + "\n" + Line("Nighthawk", "11") + "\n" + Line("Botty (bot)", "1") + "\n```"),
+                ("Axis (2)", "```\n" + header + "\n" + Line("alexsis", "20") + "\n" + Line("Roundeye", "6") + "\n```"),
+                ("No team (1)", "```\n" + header + "\n" + Line("Spectator", "") + "\n```"),
+            ],
+            fields);
+
+        // Without teams, one table as before.
+        Assert.Equal(["Who's playing"], StatusEmbed.PlayerFields([Player(0, "Alice", "5", null)], 1).Select(f => f.Name));
+    }
+
+    [Fact]
+    public void A_teams_long_list_is_cut_short()
+    {
+        var players = Enumerable.Range(0, 60)
+            .Select(i => new PlayerRow(i, $"Player{i:00}", null, null, i % 2 == 0 ? "Axis" : "Allies", []))
+            .ToList();
+
+        var fields = StatusEmbed.PlayerFields(players, 60);
+
+        Assert.Equal(["Allies (30)", "Axis (30)"], fields.Select(f => f.Name));
+        Assert.All(fields, f => Assert.EndsWith("```\n+10 more", f.Value));
+        Assert.All(fields, f => Assert.Equal(20 + 3 + 1, f.Value.Split('\n').Length));
+    }
+
+    [Fact]
+    public void A_players_leftover_slots_are_listed_once()
+    {
+        // Slots as a Battlefield 1942 server reported them: "Uriel 212" four times and "BFSoldier"
+        // twice under the same CD key hash, the leftovers with no score.
+        var properties = new Dictionary<string, string>();
+
+        void Slot(int index, string name, string score, string team, string ping, string keyhash)
+        {
+            properties[$"playername_{index}"] = name;
+            properties[$"score_{index}"] = score;
+            properties[$"team_{index}"] = team;
+            properties[$"ping_{index}"] = ping;
+            properties[$"keyhash_{index}"] = keyhash;
+        }
+
+        Slot(11, "BFSoldier", "10", "1", "307", "1272");
+        Slot(12, "Uriel 212", "6", "2", "144", "a30f");
+        Slot(14, "Uriel 212", "0", "2", "535", "a30f");
+        Slot(15, "Uriel 212", "0", "2", "373", "a30f");
+        Slot(17, "BFSoldier", "0", "1", "231", "1272");
+        // Same name, another player (a different key): both stay.
+        Slot(20, "Player", "3", "1", "50", "aaaa");
+        Slot(21, "Player", "1", "1", "60", "bbbb");
+        // Bots often share a name: all of them stay.
+        properties["playername_30"] = "Bot";
+        properties["bot_30"] = "1";
+        properties["playername_31"] = "Bot";
+        properties["bot_31"] = "1";
+
+        var players = ServerText.PlayerList(properties);
+
+        Assert.Equal(2, players.Count(p => p.Bot));
+
+        Assert.Equal(
+            [("BFSoldier", "10"), ("Uriel 212", "6"), ("Player", "3"), ("Player", "1")],
+            players.Where(p => !p.Bot).Select(p => (p.Name, p.Score!)));
     }
 
     [Fact]

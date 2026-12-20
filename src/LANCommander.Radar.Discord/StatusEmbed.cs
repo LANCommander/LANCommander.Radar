@@ -36,7 +36,8 @@ internal static class StatusEmbed
         if (ServerText.Players(properties, layout) is { } playersText)
             fields.Add(Field(DiscordStrings.Status_Players, playersText, inline: true));
 
-        fields.Add(Field(DiscordStrings.Status_WhoIsPlaying, PlayerLines(players, count), inline: false));
+        foreach (var (name, value) in PlayerFields(players, count))
+            fields.Add(Field(name, value, inline: false));
 
         var embed = new JsonObject
         {
@@ -99,36 +100,149 @@ internal static class StatusEmbed
         return $"{site.ToString().TrimEnd('/')}/servers/{Uri.EscapeDataString(key.Protocol)}/{Uri.EscapeDataString(key.Game)}/{Uri.EscapeDataString(key.EndPoint.ToString())}";
     }
 
-    /// <summary>Players by score, one a line, bots last and marked; within Discord's field limit.</summary>
-    private static string PlayerLines(IReadOnlyList<PlayerRow> players, int count)
+    // Every line of a player table is this wide, so the code block fills a desktop embed: names
+    // on the left, scores (and teams) against the right edge. Narrower screens wrap the lines.
+    private const int LineWidth = 54;
+    private const int ScoreWidth = 6;
+    private const int TeamWidth = 10;
+
+    // Split by team: up to this many teams, each with its share of this many rows (at least the minimum).
+    private const int MaxTeamFields = 6;
+    private const int MaxPlayersListedByTeam = 40;
+    private const int MinPlayersPerTeam = 5;
+
+    /// <summary>
+    /// The fields listing who's playing: one per team, each named for the team with its player count,
+    /// when the server reports teams; otherwise one "Who's playing" field with
+    /// <see cref="PlayerTable"/>. Teams in alphabetical order, players without one last.
+    /// </summary>
+    internal static IReadOnlyList<(string Name, string Value)> PlayerFields(IReadOnlyList<PlayerRow> players, int count)
+    {
+        var teams = players
+            .GroupBy(p => p.Team?.Trim() ?? "")
+            .OrderBy(g => g.Key.Length == 0)
+            .ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (teams.All(t => t.Key.Length == 0) || teams.Count > MaxTeamFields)
+            return [(DiscordStrings.Status_WhoIsPlaying, PlayerTable(players, count))];
+
+        var perTeam = Math.Max(MinPlayersPerTeam, MaxPlayersListedByTeam / teams.Count);
+        var ordered = teams.Select(t => Ordered(t.ToList())).ToList();
+        var rows = ordered.Select(t => Rows(t.Take(perTeam))).ToList();
+
+        // One set of columns for every team, so their tables line up.
+        var columns = Columns(rows.SelectMany(r => r).ToList(), teams: false);
+
+        return teams
+            .Select((team, i) => (
+                Truncate(string.Format(DiscordStrings.Status_TeamHeading, team.Key.Length == 0 ? DiscordStrings.Status_NoTeam : Escape(team.Key), team.Count()), TitleLength),
+                Table(rows[i], ordered[i].Count, columns)))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Players as a table in a code block, whose fixed-width font lines the columns up: name, then
+    /// score and team when the server reports them. By score, bots last and marked; within
+    /// Discord's field limit, with "+n more" under the table for the rest.
+    /// </summary>
+    internal static string PlayerTable(IReadOnlyList<PlayerRow> players, int count)
     {
         if (players.Count == 0)
             return count > 0 ? DiscordStrings.Status_PlayersUnknown : DiscordStrings.Status_NoPlayers;
 
-        var ordered = players.Where(p => !p.Bot).Concat(players.Where(p => p.Bot)).ToList();
-        var text = new StringBuilder();
+        var ordered = Ordered(players);
+        var rows = Rows(ordered.Take(MaxPlayersListed));
+
+        return Table(rows, ordered.Count, Columns(rows, teams: true));
+    }
+
+    // Players as the list has them (by score), bots after.
+    private static List<PlayerRow> Ordered(IReadOnlyList<PlayerRow> players) =>
+        players.Where(p => !p.Bot).Concat(players.Where(p => p.Bot)).ToList();
+
+    private sealed record TableRow(string Name, bool Bot, string Score, string Team);
+
+    private sealed record TableColumns(int Name, int? Score, int? Team);
+
+    private static List<TableRow> Rows(IEnumerable<PlayerRow> players) =>
+        players
+            .Select(p => new TableRow(
+                Cell(p.Name, int.MaxValue) is { Length: > 0 } name ? name : "?",
+                p.Bot,
+                Cell(p.Score, ScoreWidth),
+                Cell(p.Team, TeamWidth)))
+            .ToList();
+
+    private static TableRow Header() =>
+        new(Cell(DiscordStrings.Status_ColumnName, LineWidth), false, Cell(DiscordStrings.Status_ColumnScore, ScoreWidth), Cell(DiscordStrings.Status_ColumnTeam, TeamWidth));
+
+    /// <summary>The score and team columns as wide as their widest cell (when shown), the name column the rest of the line.</summary>
+    private static TableColumns Columns(IReadOnlyList<TableRow> rows, bool teams)
+    {
+        var header = Header();
+        int? score = rows.Any(r => r.Score.Length > 0) ? rows.Append(header).Max(r => r.Score.Length) : null;
+        int? team = teams && rows.Any(r => r.Team.Length > 0) ? rows.Append(header).Max(r => r.Team.Length) : null;
+
+        return new TableColumns(LineWidth - (score + 2 ?? 0) - (team + 2 ?? 0), score, team);
+    }
+
+    /// <param name="total">How many players there are, listed or not, for "+n more".</param>
+    private static string Table(IReadOnlyList<TableRow> rows, int total, TableColumns columns)
+    {
+        // The header keeps its trailing spaces, which make the block full width; rows don't need them.
+        string Row(TableRow row, bool header = false)
+        {
+            var name = row.Bot
+                ? $"{Cell(row.Name, columns.Name - DiscordStrings.Status_Bot.Length - 3)} ({DiscordStrings.Status_Bot})"
+                : Cell(row.Name, columns.Name);
+            var line = name.PadRight(columns.Name);
+
+            if (columns.Score is { } score)
+                line += "  " + row.Score.PadLeft(score);
+
+            if (columns.Team is { } team)
+                line += "  " + row.Team.PadRight(team);
+
+            return header ? line : line.TrimEnd();
+        }
+
+        var more = string.Format(DiscordStrings.Status_More, 0).Length + 6;
+        var table = new StringBuilder("```\n").Append(Row(Header(), header: true)).Append('\n');
         var listed = 0;
 
-        foreach (var player in ordered.Take(MaxPlayersListed))
+        foreach (var row in rows)
         {
-            var name = string.IsNullOrWhiteSpace(player.Name) ? "?" : Escape(player.Name);
-            var line = player.Score is { Length: > 0 } score ? $"{name} · {score}" : name;
+            var line = Row(row);
 
-            if (player.Bot)
-                line += $" ({DiscordStrings.Status_Bot})";
-
-            // Room for this line and a "+n more" after it.
-            if (text.Length + line.Length + 1 > FieldLength - 20)
+            // Room for this row, the closing fence and a "+n more" after it.
+            if (table.Length + line.Length + 1 + 4 + more > FieldLength)
                 break;
 
-            text.Append(line).Append('\n');
+            table.Append(line).Append('\n');
             listed++;
         }
 
-        if (listed < ordered.Count)
-            text.Append(string.Format(DiscordStrings.Status_More, ordered.Count - listed));
+        table.Append("```");
 
-        return text.ToString().TrimEnd('\n');
+        if (listed < total)
+            table.Append('\n').Append(string.Format(DiscordStrings.Status_More, total - listed));
+
+        return table.ToString();
+    }
+
+    /// <summary>
+    /// Server text for a code block: shortened to <paramref name="width"/>, without control
+    /// characters, and with backticks swapped for quotes so they can't close the block.
+    /// </summary>
+    private static string Cell(string? text, int width)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return "";
+
+        var clean = new string(text.Where(c => !char.IsControl(c)).Select(c => c == '`' ? '\'' : c).ToArray()).Trim();
+
+        return clean.Length <= width ? clean : clean[..(width - 1)] + "…";
     }
 
     private static JsonObject Field(string name, string value, bool inline) => new()
