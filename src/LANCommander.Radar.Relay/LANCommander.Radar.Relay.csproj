@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Hosts the LANCommander Interposer's network relay on a node: games running under the Interposer
+    join a virtual LAN through it, as they do through a LANCommander server's Relay plugin.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\LANCommander.Radar.Core\LANCommander.Radar.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="LANCommander.Interposer.Relay" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LANCommander.Radar.Tests" />
+  </ItemGroup>
+</Project>

@@ -64,6 +64,31 @@
       "AuthorizePorts": [ 20500, 20600 ]
     },
 
+    "HydroThunder": {
+      "Enabled": true,
+      "Port": 27950,
+      "MaxLobbies": 256,
+      "LobbiesPerAddress": 4,
+      "ListLobbies": true
+    },
+
+    "Relay": {
+      "Enabled": false,
+      "Port": 41300,
+      "Udp": true,
+      "Direct": true,
+      "Access": "Open",
+      "Password": "",
+      "MaxClientsPerNetwork": 32,
+      "MaxClientsPerAddress": 8,
+      "MaxNetworks": 500,
+      "MaxKilobytesPerSecondPerClient": 1024,
+      "MaxKilobytesPerSecondPerNetwork": 0,
+      "MaxKilobytesPerSecond": 0,
+      "MaxConnectionsPerMinutePerAddress": 60,
+      "TrustedIssuers": []
+    },
+
     "Quake": {
       "QuakeWorld": { "Enabled": true, "Port": 27000 },
       "Quake2": { "Enabled": true, "Port": 27900 }
@@ -214,7 +239,8 @@
       { "Protocol": "tes3mp", "Name": "tes3mp", "DisplayName": "TES3MP (Morrowind)" },
       { "Protocol": "redfaction", "Name": "redfaction", "DisplayName": "Red Faction" },
       { "Protocol": "mta", "Name": "mta", "DisplayName": "Multi Theft Auto: San Andreas" },
-      { "Protocol": "warband", "Name": "warband", "DisplayName": "Mount & Blade: Warband" }
+      { "Protocol": "warband", "Name": "warband", "DisplayName": "Mount & Blade: Warband" },
+      { "Protocol": "hydrothunder", "Name": "hydrothunder", "DisplayName": "Hydro Thunder" }
     ],
 
     "QueryLayouts": [
@@ -258,6 +284,16 @@
           { "Title": "Module", "Key": "module" },
           { "Title": "Game mode", "Key": "gametype" },
           { "Title": "Version", "Key": "version" }
+        ]
+      },
+      {
+        "Protocol": "hydrothunder",
+        "Game": "hydrothunder",
+        "ServerFields": [
+          { "Title": "Lobby", "Key": "lobby" },
+          { "Title": "Password", "Key": "password" },
+          { "Title": "Input delay", "Key": "delay" },
+          { "Title": "Races started", "Key": "races" }
         ]
       }
     ],

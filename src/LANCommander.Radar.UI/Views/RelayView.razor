@@ -1,0 +1,370 @@
+@inherits LiveView
+@using LANCommander.Interposer.Relay
+@using LANCommander.Radar.Protocols.HydroThunder
+@using LANCommander.Radar.Relay
+@using Microsoft.Extensions.Logging
+@inject RadarRelay Relay
+@inject IEnumerable<HydroThunderMaster> HydroThunderMasters
+@inject IOptionsMonitor<RelayOptions> RelayOptionsMonitor
+@inject NotificationService Notifications
+@inject AlertService Alerts
+@inject NavigationManager Navigation
+
+@* The node's relays: the Interposer relay games join a virtual LAN through, and the lobbies of the
+   games whose own master relays their traffic (Hydro Thunder) *@
+<PageHeader Title="@UIStrings.Relay_Title" Subtitle="@UIStrings.Relay_Subtitle">
+    <Tags>
+        @switch (Relay.State)
+        {
+            case RelayState.Running:
+                <Tag Success Small>@UIStrings.Relay_State_Running</Tag>
+                break;
+            case RelayState.Faulted:
+                <Tag Small>@UIStrings.Relay_State_Faulted</Tag>
+                break;
+            default:
+                <Tag Small>@UIStrings.Relay_State_Stopped</Tag>
+                break;
+        }
+    </Tags>
+</PageHeader>
+
+<PageContent>
+    <Flex Vertical Gap="Gap.Large">
+        @if (Relay.State == RelayState.Faulted)
+        {
+            <Alert Danger Title="@UIStrings.Relay_Faulted_Title">@Relay.Error</Alert>
+        }
+        else if (Relay.State == RelayState.Stopped)
+        {
+            <Alert Info Title="@UIStrings.Relay_Off_Title">@UIStrings.Relay_Off_Text</Alert>
+        }
+
+        <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card><Statistic Title="@UIStrings.Relay_Stat_Players" Value="@Format.Count(_clients.Count)" Delta="@string.Format(UIStrings.Relay_Stat_Players_Peak, Format.Count(_stats.PeakClients))" /></Card>
+            </Column>
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card><Statistic Title="@UIStrings.Relay_Stat_Networks" Value="@Format.Count(_networks)" Delta="@string.Format(UIStrings.Relay_Stat_Networks_Sessions, Format.Count(_stats.Sessions))" /></Card>
+            </Column>
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card><Statistic Title="@UIStrings.Relay_Stat_Traffic" Value="@Bytes(_stats.BytesReceived + _stats.BytesSent)" Delta="@string.Format(UIStrings.Relay_Stat_Traffic_Detail, Bytes(_stats.BytesReceived), Bytes(_stats.BytesSent), Format.Count(_stats.DatagramsDroppedByLimit))" /></Card>
+            </Column>
+            <Column Xs="24" Sm="12" Lg="6">
+                <Card><Statistic Title="@UIStrings.Relay_Stat_Refused" Value="@Format.Count(Refused)" Delta="@UIStrings.Relay_Stat_Refused_Detail" Warning="@(Refused > 0)" /></Card>
+            </Column>
+        </Row>
+
+        <Card Panel Title="@UIStrings.Relay_Clients_Title" Count="@_clients.Count" Subtitle="@UIStrings.Relay_Clients_Subtitle">
+            <Table TItem="RelayClientInfo" Items="_clients" Key="c => c.ClientId" NoPaging Small Frameless EmptyText="@UIStrings.Relay_Clients_Empty">
+                <Columns>
+                    <BoundColumn Property="c => c.PlayerName" Title="@UIStrings.Relay_Clients_Column_Player" Sortable />
+                    <BoundColumn Property="c => c.Network" Title="@UIStrings.Relay_Clients_Column_Network" Sortable>
+                        <Typography Code Ellipsis>@context.Network</Typography>
+                    </BoundColumn>
+                    <BoundColumn Property="c => c.VirtualAddress" Title="@UIStrings.Relay_Clients_Column_Address" Width="120px">
+                        <Typography Code>@context.VirtualAddress</Typography>
+                    </BoundColumn>
+                    <BoundColumn Property="c => c.RemoteEndPoint" Title="@UIStrings.Relay_Clients_Column_From" Width="170px">
+                        <Typography Code>@context.RemoteEndPoint</Typography>
+                    </BoundColumn>
+                    <TemplateColumn TItem="RelayClientInfo" Title="@UIStrings.Relay_Clients_Column_Path" Width="70px">
+                        <Tag Small Success="@context.UdpActive">@(context.UdpActive ? "UDP" : "TCP")</Tag>
+                    </TemplateColumn>
+                    <TemplateColumn TItem="RelayClientInfo" Title="@UIStrings.Relay_Clients_Column_Account">
+                        @if (context.State is RelayMember { UserName: { } user, Issuer: { } issuer })
+                        {
+                            <Tooltip Title="@issuer"><span>@user</span></Tooltip>
+                        }
+                        else
+                        {
+                            <Typography Secondary>@UIStrings.Relay_Clients_Anonymous</Typography>
+                        }
+                    </TemplateColumn>
+                    <TemplateColumn TItem="RelayClientInfo" Title="@UIStrings.Relay_Clients_Column_Traffic" Width="110px">
+                        @if (context.DatagramsDropped > 0)
+                        {
+                            <Tooltip Title="@string.Format(UIStrings.Relay_Clients_Dropped, Format.Count(context.DatagramsDropped))"><Typography Warning>@Bytes(context.BytesReceived + context.BytesSent)</Typography></Tooltip>
+                        }
+                        else
+                        {
+                            @Bytes(context.BytesReceived + context.BytesSent)
+                        }
+                    </TemplateColumn>
+                    <BoundColumn Property="c => c.ConnectedAt" Title="@UIStrings.Relay_Clients_Column_Connected" Sortable Width="130px">
+                        <LocalTime Value="context.ConnectedAt.UtcDateTime" Relative />
+                    </BoundColumn>
+                    <ActionsColumn TItem="RelayClientInfo" Width="60px">
+                        <Button Text Danger Icon="IconType.Prohibit" aria-label="@string.Format(UIStrings.Relay_Clients_Kick, context.PlayerName)" OnClick="() => KickAsync(context)" />
+                    </ActionsColumn>
+                </Columns>
+            </Table>
+        </Card>
+
+        <Row Gap="Gap.Medium" VerticalGap="Gap.Medium">
+            <Column Xs="24" Xl="14">
+                <SettingsCard TSettings="RelayOptions" Title="@UIStrings.Relay_Settings_Title" Subtitle="@UIStrings.Relay_Settings_Subtitle"
+                              Section="@RelayOptions.SectionName" Validate="Validate">
+                    <FormItem Help="@UIStrings.Relay_Settings_Enabled_Help">
+                        <Switch @bind-Value="context.Enabled">@UIStrings.Relay_Settings_Enabled</Switch>
+                    </FormItem>
+                    <Row Gap="Gap.Medium">
+                        <Column Fill>
+                            <FormItem Label="@UIStrings.Relay_Settings_Port" Help="@UIStrings.Relay_Settings_Port_Help">
+                                <NumberInput TValue="int" @bind-Value="context.Port" Min="1" Max="65535" />
+                            </FormItem>
+                        </Column>
+                        <Column Fill>
+                            <FormItem Label="@UIStrings.Relay_Settings_Access" Help="@AccessHelp(context.Access)">
+                                <Select TValue="RelayAccess" Items="AccessItems" @bind-Value="context.Access" />
+                            </FormItem>
+                        </Column>
+                    </Row>
+                    @if (context.Access == RelayAccess.Password)
+                    {
+                        <FormItem Label="@UIStrings.Relay_Settings_Password" Help="@UIStrings.Relay_Settings_Password_Help">
+                            <PasswordInput @bind-Value="context.Password" NewPassword />
+                        </FormItem>
+                    }
+                    <FormItem Help="@UIStrings.Relay_Settings_Udp_Help">
+                        <Switch @bind-Value="context.Udp">@UIStrings.Relay_Settings_Udp</Switch>
+                    </FormItem>
+                    <FormItem Help="@UIStrings.Relay_Settings_Direct_Help">
+                        <Switch @bind-Value="context.Direct">@UIStrings.Relay_Settings_Direct</Switch>
+                    </FormItem>
+                    <Row Gap="Gap.Medium">
+                        <Column Fill>
+                            <FormItem Label="@UIStrings.Relay_Settings_PerNetwork">
+                                <NumberInput TValue="int" @bind-Value="context.MaxClientsPerNetwork" Min="2" Max="250" />
+                            </FormItem>
+                        </Column>
+                        <Column Fill>
+                            <FormItem Label="@UIStrings.Relay_Settings_PerAddress" Help="@UIStrings.Relay_Settings_NoLimit_Help">
+                                <NumberInput TValue="int" @bind-Value="context.MaxClientsPerAddress" Min="0" />
+                            </FormItem>
+                        </Column>
+                        <Column Fill>
+                            <FormItem Label="@UIStrings.Relay_Settings_Networks" Help="@UIStrings.Relay_Settings_NoLimit_Help">
+                                <NumberInput TValue="int" @bind-Value="context.MaxNetworks" Min="0" />
+                            </FormItem>
+                        </Column>
+                    </Row>
+                    <Row Gap="Gap.Medium">
+                        <Column Fill>
+                            <FormItem Label="@UIStrings.Relay_Settings_Bandwidth_Client">
+                                <NumberInput TValue="int" @bind-Value="context.MaxKilobytesPerSecondPerClient" Min="0" />
+                            </FormItem>
+                        </Column>
+                        <Column Fill>
+                            <FormItem Label="@UIStrings.Relay_Settings_Bandwidth_Network">
+                                <NumberInput TValue="int" @bind-Value="context.MaxKilobytesPerSecondPerNetwork" Min="0" />
+                            </FormItem>
+                        </Column>
+                        <Column Fill>
+                            <FormItem Label="@UIStrings.Relay_Settings_Bandwidth_Total">
+                                <NumberInput TValue="int" @bind-Value="context.MaxKilobytesPerSecond" Min="0" />
+                            </FormItem>
+                        </Column>
+                    </Row>
+                    <div style="margin: -8px 0 16px;"><Typography Secondary Small>@UIStrings.Relay_Settings_Bandwidth_Help</Typography></div>
+                    <FormItem Label="@UIStrings.Relay_Settings_ConnectionsPerMinute" Help="@UIStrings.Relay_Settings_ConnectionsPerMinute_Help">
+                        <NumberInput TValue="int" @bind-Value="context.MaxConnectionsPerMinutePerAddress" Min="0" />
+                    </FormItem>
+                    <FormItem Label="@UIStrings.Relay_Settings_Issuers" Help="@UIStrings.Relay_Settings_Issuers_Help">
+                        <Flex Vertical Gap="Gap.Small">
+                            @foreach (var issuer in context.TrustedIssuers)
+                            {
+                                <Flex Gap="Gap.Small" Align="Align.Center">
+                                    <div style="width: 140px; flex-shrink: 0;"><TextInput @bind-Value="issuer.Name" Placeholder="@UIStrings.Relay_Settings_Issuer_Name" Immediate Small /></div>
+                                    <div style="flex: 1;"><TextInput @bind-Value="issuer.PublicKey" Placeholder="@UIStrings.Relay_Settings_Issuer_Key" Immediate Small /></div>
+                                    <div style="width: 120px; flex-shrink: 0;"><TextInput @bind-Value="issuer.NetworkPrefix" Placeholder="@UIStrings.Relay_Settings_Issuer_Prefix" Immediate Small /></div>
+                                    <div style="width: 100px; flex-shrink: 0;" title="@UIStrings.Relay_Settings_Issuer_Bandwidth"><NumberInput TValue="int" @bind-Value="issuer.MaxKilobytesPerSecond" Min="0" aria-label="@UIStrings.Relay_Settings_Issuer_Bandwidth" /></div>
+                                    <Button Text Danger Icon="IconType.Trash" aria-label="@UIStrings.Relay_Settings_Issuer_Remove" OnClick="() => context.TrustedIssuers.Remove(issuer)" />
+                                </Flex>
+                            }
+                            <div><Button Text Icon="IconType.Plus" OnClick="() => context.TrustedIssuers.Add(new RelayIssuer())">@UIStrings.Relay_Settings_Issuer_Add</Button></div>
+                        </Flex>
+                    </FormItem>
+                </SettingsCard>
+            </Column>
+            <Column Xs="24" Xl="10">
+                <Card Title="@UIStrings.Relay_Connect_Title" Subtitle="@UIStrings.Relay_Connect_Subtitle">
+                    <Flex Vertical Gap="Gap.Small">
+                        <div>@UIStrings.Relay_Connect_Config</div>
+                        <pre style="margin: 0;"><code>@ConfigSample</code></pre>
+                        <Typography Secondary>@ConnectNote</Typography>
+                    </Flex>
+                </Card>
+            </Column>
+        </Row>
+
+        @foreach (var master in HydroThunderMasters)
+        {
+            <Card Panel Title="@UIStrings.Relay_Lobbies_Title" Count="@_lobbies.Count" Subtitle="@string.Format(UIStrings.Relay_Lobbies_Subtitle, master.Port, Format.Count(master.Server.PacketsRelayed))">
+                <Table TItem="LobbySnapshot" Items="_lobbies" Key="l => l.Id" NoPaging Small Frameless EmptyText="@UIStrings.Relay_Lobbies_Empty">
+                    <Columns>
+                        <BoundColumn Property="l => l.Name" Title="@UIStrings.Relay_Lobbies_Column_Name" Sortable />
+                        <BoundColumn Property="l => l.Id" Title="@UIStrings.Relay_Lobbies_Column_Id" Width="90px" />
+                        <TemplateColumn TItem="LobbySnapshot" Title="@UIStrings.Relay_Lobbies_Column_Players">
+                            @(context.Members.Count)/@(context.MaxPlayers):
+                            @foreach (var member in context.Members)
+                            {
+                                <Tooltip Title="@member.EndPoint.ToString()"><Tag Small Info="@member.Owner">@(member.Name.Length > 0 ? member.Name : $"unit:{member.Unit + 1}")</Tag></Tooltip>
+                            }
+                        </TemplateColumn>
+                        <TemplateColumn TItem="LobbySnapshot" Title="@UIStrings.Relay_Lobbies_Column_Password" Width="90px">
+                            @if (context.Password)
+                            {
+                                <Icon Type="IconType.LockSimple" />
+                            }
+                        </TemplateColumn>
+                        <BoundColumn Property="l => l.Starts" Title="@UIStrings.Relay_Lobbies_Column_Races" AlignEnd Width="80px" />
+                        <BoundColumn Property="l => l.CreatedAt" Title="@UIStrings.Relay_Lobbies_Column_Created" Sortable Width="130px">
+                            <LocalTime Value="context.CreatedAt.UtcDateTime" Relative />
+                        </BoundColumn>
+                        <ActionsColumn TItem="LobbySnapshot" Width="60px">
+                            <Button Text Danger Icon="IconType.XCircle" aria-label="@string.Format(UIStrings.Relay_Lobbies_Close, context.Name)" OnClick="() => CloseLobbyAsync(master, context)" />
+                        </ActionsColumn>
+                    </Columns>
+                </Table>
+            </Card>
+        }
+
+        <Card Panel Title="@UIStrings.Relay_Activity_Title" Subtitle="@UIStrings.Relay_Activity_Subtitle">
+            <Table TItem="RelayActivity" Items="_activity" Key="a => a" Small Frameless EmptyText="@UIStrings.Relay_Activity_Empty">
+                <Columns>
+                    <BoundColumn Property="a => a.At" Title="@UIStrings.Relay_Activity_Column_When" Width="130px">
+                        <LocalTime Value="context.At.UtcDateTime" Relative />
+                    </BoundColumn>
+                    <BoundColumn Property="a => a.Message" Title="@UIStrings.Relay_Activity_Column_What">
+                        @if (context.Level >= LogLevel.Warning)
+                        {
+                            <Typography Danger>@context.Message</Typography>
+                        }
+                        else
+                        {
+                            @context.Message
+                        }
+                    </BoundColumn>
+                </Columns>
+            </Table>
+        </Card>
+    </Flex>
+</PageContent>
+
+@code {
+    IReadOnlyList<RelayClientInfo> _clients = [];
+    IReadOnlyList<LobbySnapshot> _lobbies = [];
+    IReadOnlyList<RelayActivity> _activity = [];
+    RelayServerStatistics _stats = new();
+    int _networks;
+
+    // Every way a game or a connection was turned away: by the access setting, the limits, or at accept.
+    long Refused => _stats.Refusals.Values.Sum() + _stats.ConnectionsRefused + _stats.ConnectionsThrottled;
+
+    // Per instance, not static: the labels are in the circuit's culture.
+    IReadOnlyList<SelectItem<RelayAccess>> AccessItems =>
+    [
+        new(RelayAccess.Open, UIStrings.Relay_Access_Open, false, null!, default, null!),
+        new(RelayAccess.Password, UIStrings.Relay_Access_Password, false, null!, default, null!),
+        new(RelayAccess.TrustedIssuers, UIStrings.Relay_Access_TrustedIssuers, false, null!, default, null!),
+    ];
+
+    protected override TimeSpan RefreshInterval => TimeSpan.FromSeconds(3);
+
+    protected override void OnInitialized()
+    {
+        Relay.Changed += OnRelayChanged;
+        base.OnInitialized();
+    }
+
+    protected override void Load()
+    {
+        var clients = Relay.GetClients().OrderBy(c => c.Network, StringComparer.Ordinal).ThenBy(c => c.VirtualAddress.ToString()).ToList();
+
+        if (!clients.Select(c => (c.ClientId, c.BytesReceived, c.BytesSent, c.UdpActive, c.DatagramsDropped)).SequenceEqual(_clients.Select(c => (c.ClientId, c.BytesReceived, c.BytesSent, c.UdpActive, c.DatagramsDropped))))
+            _clients = clients;
+
+        _networks = Relay.GetNetworks().Count;
+        _stats = Relay.GetStatistics();
+        _activity = Relay.GetActivity();
+        _lobbies = HydroThunderMasters.SelectMany(m => m.Server.GetLobbies()).OrderBy(l => l.CreatedAt).ToList();
+    }
+
+    void OnRelayChanged() => _ = InvokeAsync(Reload);
+
+    public override void Dispose()
+    {
+        Relay.Changed -= OnRelayChanged;
+        base.Dispose();
+    }
+
+    string ConfigSample
+    {
+        get
+        {
+            var options = RelayOptionsMonitor.CurrentValue;
+            var host = new Uri(Navigation.BaseUri).Host;
+            var server = options.Port == 41300 ? host : $"{host}:{options.Port}";
+            var ticket = options.Access == RelayAccess.Password ? "\n  Ticket: '<the relay password>'" : "";
+            return $"NetworkRelay:\n  Enabled: true\n  Server: '{server}'\n  Network: 'friday-night'{ticket}";
+        }
+    }
+
+    string ConnectNote => RelayOptionsMonitor.CurrentValue.Access == RelayAccess.TrustedIssuers
+        ? UIStrings.Relay_Connect_Note_Issuers
+        : UIStrings.Relay_Connect_Note;
+
+    static string AccessHelp(RelayAccess access) => access switch
+    {
+        RelayAccess.Password => UIStrings.Relay_Access_Password_Help,
+        RelayAccess.TrustedIssuers => UIStrings.Relay_Access_TrustedIssuers_Help,
+        _ => UIStrings.Relay_Access_Open_Help,
+    };
+
+    static string? Validate(RelayOptions o)
+    {
+        if (o.Port is < 1 or > 65535)
+            return UIStrings.Relay_Error_Port;
+
+        if (o.Access == RelayAccess.Password && string.IsNullOrEmpty(o.Password))
+            return UIStrings.Relay_Error_Password;
+
+        if (o.TrustedIssuers.FirstOrDefault(i => RelayTickets.ImportPublicKey(i.PublicKey) is null) is { } bad)
+            return string.Format(UIStrings.Relay_Error_IssuerKey, bad.Name.Length > 0 ? bad.Name : "?");
+
+        if (o.Access == RelayAccess.TrustedIssuers && o.TrustedIssuers.Count == 0)
+            return UIStrings.Relay_Error_NoIssuers;
+
+        return null;
+    }
+
+    async Task KickAsync(RelayClientInfo client)
+    {
+        if (!await Alerts.ConfirmAsync(string.Format(UIStrings.Relay_Kick_Confirm_Text, client.PlayerName), UIStrings.Relay_Kick_Confirm_Title, UIStrings.Relay_Kick_Confirm_Ok, danger: true))
+            return;
+
+        if (Relay.Kick(client.ClientId))
+            Notifications.Success(string.Format(UIStrings.Relay_Kicked, client.PlayerName));
+
+        Reload();
+    }
+
+    async Task CloseLobbyAsync(HydroThunderMaster master, LobbySnapshot lobby)
+    {
+        if (!await Alerts.ConfirmAsync(string.Format(UIStrings.Relay_Lobbies_Close_Confirm_Text, lobby.Name), UIStrings.Relay_Lobbies_Close_Confirm_Title, UIStrings.Relay_Lobbies_Close_Confirm_Ok, danger: true))
+            return;
+
+        await master.CloseLobbyAsync(lobby.Id);
+        Notifications.Success(string.Format(UIStrings.Relay_Lobbies_Closed, lobby.Name));
+        Reload();
+    }
+
+    static string Bytes(long bytes) => bytes switch
+    {
+        < 1024 => $"{bytes} B",
+        < 1024 * 1024 => $"{bytes / 1024.0:N1} KB",
+        < 1024L * 1024 * 1024 => $"{bytes / (1024.0 * 1024):N1} MB",
+        _ => $"{bytes / (1024.0 * 1024 * 1024):N2} GB",
+    };
+}

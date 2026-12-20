@@ -9,6 +9,7 @@ using LANCommander.Radar.Protocols.Cube;
 using LANCommander.Radar.Protocols.Doom;
 using LANCommander.Radar.Protocols.GameSpy;
 using LANCommander.Radar.Protocols.HalfLife;
+using LANCommander.Radar.Protocols.HydroThunder;
 using LANCommander.Radar.Protocols.IdTech4;
 using LANCommander.Radar.Protocols.Mta;
 using LANCommander.Radar.Protocols.OpenRCT2;
@@ -19,6 +20,7 @@ using LANCommander.Radar.Protocols.Tes3mp;
 using LANCommander.Radar.Protocols.Tribes;
 using LANCommander.Radar.Protocols.Unreal;
 using LANCommander.Radar.Protocols.Warband;
+using LANCommander.Radar.Relay;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -55,7 +57,7 @@ public static class RadarHosting
         UnrealMasterProtocol.Protocol, DarkstarProtocol.Protocol, TorqueProtocol.Protocol, HalfLifeProtocol.Protocol,
         IdTech4Protocol.Protocol, CubeProtocol.Protocol, ZandronumProtocol.Protocol, OdamexProtocol.Protocol,
         OpenRCT2Protocol.Protocol, Tes3mpProtocol.Protocol, RedFactionProtocol.Protocol, MtaProtocol.Protocol,
-        WarbandProtocol.Protocol,
+        WarbandProtocol.Protocol, HydroThunderProtocol.Protocol,
     ];
 
     /// <summary>
@@ -110,6 +112,8 @@ public static class RadarHosting
         services.AddRedFactionProtocol(config);
         services.AddMtaProtocol(config);
         services.AddWarbandProtocol(config);
+        services.AddHydroThunderProtocol(config);
+        services.AddRadarRelay(config);
         services.AddFederation(config);
         services.AddDiscordBot(config);
 

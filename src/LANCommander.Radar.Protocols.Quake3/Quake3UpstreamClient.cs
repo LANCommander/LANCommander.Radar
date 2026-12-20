@@ -84,6 +84,8 @@ public static class ServiceCollectionExtensions
 
         if (section.GetValue(nameof(Quake3Options.Enabled), true))
         {
+            // The main listener hands the packets of other protocols on its port (Hydro Thunder's) to them.
+            services.AddSingleton(new SharedUdpPortClaim(section.GetValue(nameof(Quake3Options.Port), new Quake3Options().Port)));
             services.AddHostedService<Quake3MasterServer>();
             services.AddHostedService<Quake3AuthorizeServer>();
         }

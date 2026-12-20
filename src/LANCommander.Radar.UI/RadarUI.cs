@@ -31,6 +31,7 @@ public sealed class RadarLinks(IOptions<RadarUIOptions> options)
     public const string GamesPath = "games";
     public const string UpstreamsPath = "upstreams";
     public const string FederationPath = "federation";
+    public const string RelayPath = "relay";
     public const string SettingsPath = "settings";
 
     private string Base => options.Value.BasePath.TrimEnd('/');
@@ -40,6 +41,7 @@ public sealed class RadarLinks(IOptions<RadarUIOptions> options)
     public string Games => $"{Base}/{GamesPath}";
     public string Upstreams => $"{Base}/{UpstreamsPath}";
     public string Federation => $"{Base}/{FederationPath}";
+    public string Relay => $"{Base}/{RelayPath}";
     public string Settings => $"{Base}/{SettingsPath}";
 
     public string ServersFor(string? protocol = null, string? game = null, ServerSourceFilter? source = null, string? origin = null)

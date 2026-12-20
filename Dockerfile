@@ -22,7 +22,7 @@ EXPOSE 29901/tcp
 EXPOSE 29920/tcp
 # QuakeWorld master (Quake II shares 27900/udp above)
 EXPOSE 27000/udp
-# Quake 3 / dpmaster
+# Quake 3 / dpmaster, and the Hydro Thunder lobby master and relay on the same socket
 EXPOSE 27950/udp
 # Call of Duty / United Offensive: master, then CD-key authorize stand-in
 EXPOSE 20510/udp 20610/udp 20500/udp 20600/udp
@@ -42,6 +42,8 @@ EXPOSE 15300/udp 15000/udp
 EXPOSE 25561/udp
 # Red Faction game tracker
 EXPOSE 18444/udp
+# LANCommander Interposer relay (off until turned on in the admin UI): games connect over TCP, datagrams use UDP
+EXPOSE 41300/tcp 41300/udp
 
 # Holds radar.db (settings, node identity key, game lists, cached upstream lists, GameSpy accounts and stats, GameSpy Arcade data) and the web interface password. Mount a volume so they survive upgrades.
 VOLUME /app/data

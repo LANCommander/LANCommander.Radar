@@ -33,9 +33,17 @@ else
     <div class="address-line">
         <span>@server.GameLabel</span>
         <span>·</span>
-        <code>@server.Address</code>
-        <button class="site-button copy-button" type="button" data-copy="@server.Address" data-copied="@SiteStrings.Server_Copied" data-label="@SiteStrings.Server_CopyAddress"
-                onclick="navigator.clipboard?.writeText(this.dataset.copy).then(() => { this.textContent = this.dataset.copied; setTimeout(() => this.textContent = this.dataset.label, 1500); })">@SiteStrings.Server_CopyAddress</button>
+        @if (server.Record.EndPoint.Address.GetAddressBytes()[0] == 0)
+        {
+            @* A lobby held by the node (Hydro Thunder): its address is a placeholder, so there's nothing to copy *@
+            <span>@SiteStrings.Server_LobbyOnNode</span>
+        }
+        else
+        {
+            <code>@server.Address</code>
+            <button class="site-button copy-button" type="button" data-copy="@server.Address" data-copied="@SiteStrings.Server_Copied" data-label="@SiteStrings.Server_CopyAddress"
+                    onclick="navigator.clipboard?.writeText(this.dataset.copy).then(() => { this.textContent = this.dataset.copied; setTimeout(() => this.textContent = this.dataset.label, 1500); })">@SiteStrings.Server_CopyAddress</button>
+        }
     </div>
 
     <div class="details-grid">

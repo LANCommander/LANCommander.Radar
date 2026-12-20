@@ -154,7 +154,7 @@ public sealed class PluginTests
         var group = Assert.Single(provider.GetServices<IServerNavigationGroupExtension>());
         var links = provider.GetServices<IServerNavigationExtension>().ToList();
 
-        Assert.Equal(6, links.Count);
+        Assert.Equal(7, links.Count);
         Assert.All(links, l => Assert.Equal(group.Id, l.Section));
         Assert.All(links, l => Assert.StartsWith("/Plugins/", l.Href));
         Assert.Equal(links.Count, links.Select(l => l.Id).Distinct().Count());
@@ -219,12 +219,12 @@ public sealed class PluginTests
 
         Assert.All(routes, r => Assert.StartsWith(RadarRoutes.Base, r, StringComparison.Ordinal));
 
-        string[] expected = [RadarRoutes.Overview, RadarRoutes.Servers, RadarRoutes.Games, RadarRoutes.Upstreams, RadarRoutes.Federation, RadarRoutes.Settings];
+        string[] expected = [RadarRoutes.Overview, RadarRoutes.Servers, RadarRoutes.Games, RadarRoutes.Upstreams, RadarRoutes.Federation, RadarRoutes.Relay, RadarRoutes.Settings];
         Assert.Equal(expected.Order(), routes.Order());
 
         // The views link to each other through RadarLinks; those links must land on these pages.
         var links = new RadarLinks(Options.Create(new RadarUIOptions { BasePath = RadarRoutes.Base }));
-        Assert.Equal<string>(expected, [links.Overview, links.Servers, links.Games, links.Upstreams, links.Federation, links.Settings]);
+        Assert.Equal<string>(expected, [links.Overview, links.Servers, links.Games, links.Upstreams, links.Federation, links.Relay, links.Settings]);
     }
 
     /// <summary>

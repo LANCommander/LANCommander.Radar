@@ -51,5 +51,8 @@
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.0.1" />
     <PackageVersion Include="coverlet.collector" Version="6.0.4" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
+
+    <!-- The Interposer's relay server (LANCommander.Interposer repository), hosted by LANCommander.Radar.Relay. -->
+    <PackageVersion Include="LANCommander.Interposer.Relay" Version="1.7.0" />
   </ItemGroup>
 </Project>

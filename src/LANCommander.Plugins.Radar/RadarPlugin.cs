@@ -102,7 +102,8 @@ public sealed class RadarPlugin : IPlugin
         AddLink(services, "games", "Games", RadarRoutes.Games, "GameController", 2);
         AddLink(services, "upstreams", "Upstreams", RadarRoutes.Upstreams, "CloudArrowDown", 3);
         AddLink(services, "federation", "Federation", RadarRoutes.Federation, "ShareNetwork", 4);
-        AddLink(services, "settings", "Settings", RadarRoutes.Settings, "GearSix", 5);
+        AddLink(services, "relay", "Relay", RadarRoutes.Relay, "PlugsConnected", 5);
+        AddLink(services, "settings", "Settings", RadarRoutes.Settings, "GearSix", 6);
     }
 
     internal const string NavigationGroupId = $"{PluginId}.menu";
@@ -178,6 +179,7 @@ public static class RadarRoutes
     public const string Games = $"{Base}/{RadarLinks.GamesPath}";
     public const string Upstreams = $"{Base}/{RadarLinks.UpstreamsPath}";
     public const string Federation = $"{Base}/{RadarLinks.FederationPath}";
+    public const string Relay = $"{Base}/{RadarLinks.RelayPath}";
     public const string Settings = $"{Base}/{RadarLinks.SettingsPath}";
 
     /// <summary>The endpoint extension's route prefix, under LANCommander's <c>/api/Plugins</c>.</summary>

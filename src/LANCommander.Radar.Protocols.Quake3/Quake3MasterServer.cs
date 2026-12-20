@@ -81,7 +81,8 @@ public sealed class Quake3MasterServer(
     TimeProvider timeProvider,
     ILogger<Quake3MasterServer> logger,
     ListRequestLimiter? limiter = null,
-    ClientActivity? activity = null) : BackgroundService
+    ClientActivity? activity = null,
+    IEnumerable<ISharedUdpHandler>? sharedHandlers = null) : BackgroundService
 {
     private static readonly TimeSpan ChallengeLifetime = TimeSpan.FromSeconds(10);
 
@@ -164,6 +165,22 @@ public sealed class Quake3MasterServer(
             }
 
             var remote = (IPEndPoint)result.RemoteEndPoint;
+
+            // Another protocol on this port (Hydro Thunder's lobby master shares 27950) gets its own packets.
+            if (SharedUdpHandlers.Find(sharedHandlers ?? [], listener.Options.Port, buffer.AsSpan(0, result.ReceivedBytes)) is { } shared)
+            {
+                try
+                {
+                    await shared.HandleAsync(buffer.AsSpan(0, result.ReceivedBytes).ToArray(), remote,
+                        (data, to, ct) => SendAsync(listener, data, to, ct), stoppingToken);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogDebug(ex, "Bad packet from {Remote}", remote);
+                }
+
+                continue;
+            }
 
             if (!Quake3Protocol.TryReadOob(buffer.AsSpan(0, result.ReceivedBytes), out var text))
                 continue;
@@ -295,7 +312,7 @@ public sealed class Quake3MasterServer(
         return true;
     }
 
-    private async Task SendAsync(Listener listener, byte[] data, IPEndPoint remote, CancellationToken cancellationToken)
+    private async ValueTask SendAsync(Listener listener, ReadOnlyMemory<byte> data, IPEndPoint remote, CancellationToken cancellationToken)
     {
         try
         {

@@ -716,7 +716,7 @@
     <comment>{0}: the upstream's name</comment>
   </data>
   <data name="Upstreams.Added.Detail" xml:space="preserve">
-    <value>It's polled within a few seconds.</value>
+    <value>It will be polled for servers shortly.</value>
   </data>
   <data name="Upstreams.AddFailed" xml:space="preserve">
     <value>Could not add {0}</value>
@@ -1483,6 +1483,12 @@
     <value>Servers and browsers over plain HTTP, at {0} on the node's web address. Warband has warbandmain.taleworlds.com built in and always connects on port 80, so the node has to answer that path at the root of port 80.</value>
     <comment>{0}: the HTTP path servers ping and the browser reads the list from</comment>
   </data>
+  <data name="Listener.HydroThunder" xml:space="preserve">
+    <value>Hydro Thunder lobby master and relay</value>
+  </data>
+  <data name="Listener.HydroThunder.Used" xml:space="preserve">
+    <value>Hydro Thunder Online lobbies: players list, create and join them here, and the node relays every lobby's races. Shares the Quake 3 master's socket when both use the same port.</value>
+  </data>
   <data name="Listener.MasterName" xml:space="preserve">
     <value>{0} master</value>
     <comment>{0}: a protocol or game family, e.g. QuakeWorld</comment>
@@ -1795,5 +1801,316 @@
   <data name="QueryLayout.SaveFailed" xml:space="preserve">
     <value>Could not save the layout for {0}</value>
     <comment>{0}: the game's display name</comment>
+  </data>
+  <data name="Menu.Relay" xml:space="preserve">
+    <value>Relay</value>
+  </data>
+  <data name="Relay.Title" xml:space="preserve">
+    <value>Relay</value>
+  </data>
+  <data name="Relay.Subtitle" xml:space="preserve">
+    <value>Games running under the LANCommander Interposer join a virtual LAN through the node, and lobby games relay their races through it</value>
+  </data>
+  <data name="Relay.State.Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="Relay.State.Stopped" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Relay.State.Faulted" xml:space="preserve">
+    <value>Couldn't start</value>
+  </data>
+  <data name="Relay.Faulted.Title" xml:space="preserve">
+    <value>The relay couldn't start</value>
+  </data>
+  <data name="Relay.Off.Title" xml:space="preserve">
+    <value>The Interposer relay is off</value>
+  </data>
+  <data name="Relay.Off.Text" xml:space="preserve">
+    <value>Turn it on below. It carries players' game traffic, so it uses the node's bandwidth in a way a master server doesn't. Open its port for both TCP and UDP.</value>
+  </data>
+  <data name="Relay.Stat.Players" xml:space="preserve">
+    <value>Games connected</value>
+  </data>
+  <data name="Relay.Stat.Players.Peak" xml:space="preserve">
+    <value>{0} at most</value>
+    <comment>{0}: the most games connected at once</comment>
+  </data>
+  <data name="Relay.Stat.Networks" xml:space="preserve">
+    <value>Networks</value>
+  </data>
+  <data name="Relay.Stat.Networks.Sessions" xml:space="preserve">
+    <value>{0} sessions since the node started</value>
+    <comment>{0}: number of sessions</comment>
+  </data>
+  <data name="Relay.Stat.Traffic" xml:space="preserve">
+    <value>Traffic</value>
+  </data>
+  <data name="Relay.Stat.Traffic.Detail" xml:space="preserve">
+    <value>{0} in, {1} out, {2} dropped over the limits</value>
+    <comment>{0}, {1}: amounts of data, e.g. 1.2 MB</comment>
+  </data>
+  <data name="Relay.Stat.Refused" xml:space="preserve">
+    <value>Refused</value>
+  </data>
+  <data name="Relay.Stat.Refused.Detail" xml:space="preserve">
+    <value>Turned away by the access setting or the limits</value>
+  </data>
+  <data name="Relay.Clients.Title" xml:space="preserve">
+    <value>Connected games</value>
+  </data>
+  <data name="Relay.Clients.Subtitle" xml:space="preserve">
+    <value>Each game's player, network and address on the virtual LAN. A removed game is told why, and stays out until it's restarted.</value>
+  </data>
+  <data name="Relay.Clients.Empty" xml:space="preserve">
+    <value>No games are connected.</value>
+  </data>
+  <data name="Relay.Clients.Column.Player" xml:space="preserve">
+    <value>Player</value>
+  </data>
+  <data name="Relay.Clients.Column.Network" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="Relay.Clients.Column.Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Relay.Clients.Column.From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Relay.Clients.Column.Path" xml:space="preserve">
+    <value>Path</value>
+  </data>
+  <data name="Relay.Clients.Column.Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Relay.Clients.Column.Traffic" xml:space="preserve">
+    <value>Traffic</value>
+  </data>
+  <data name="Relay.Clients.Column.Connected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="Relay.Clients.Anonymous" xml:space="preserve">
+    <value>none</value>
+  </data>
+  <data name="Relay.Clients.Kick" xml:space="preserve">
+    <value>Remove {0}</value>
+    <comment>{0}: the player's name</comment>
+  </data>
+  <data name="Relay.Kick.Confirm.Title" xml:space="preserve">
+    <value>Remove this game?</value>
+  </data>
+  <data name="Relay.Kick.Confirm.Text" xml:space="preserve">
+    <value>{0}'s game is dropped from the relay and told it was removed. It doesn't reconnect until the player restarts it; whether it gets back in then is up to the access setting.</value>
+    <comment>{0}: the player's name</comment>
+  </data>
+  <data name="Relay.Kick.Confirm.Ok" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Relay.Kicked" xml:space="preserve">
+    <value>Removed {0}</value>
+    <comment>{0}: the player's name</comment>
+  </data>
+  <data name="Relay.Settings.Title" xml:space="preserve">
+    <value>Interposer relay</value>
+  </data>
+  <data name="Relay.Settings.Subtitle" xml:space="preserve">
+    <value>Changes apply as you save; only the port and UDP restart the relay.</value>
+  </data>
+  <data name="Relay.Settings.Enabled" xml:space="preserve">
+    <value>Run the relay</value>
+  </data>
+  <data name="Relay.Settings.Enabled.Help" xml:space="preserve">
+    <value>Off by default. Games connect over TCP, and their datagrams use UDP on the same port.</value>
+  </data>
+  <data name="Relay.Settings.Port" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="Relay.Settings.Port.Help" xml:space="preserve">
+    <value>TCP and UDP. The Interposer's default is 41300.</value>
+  </data>
+  <data name="Relay.Settings.Access" xml:space="preserve">
+    <value>Who may join</value>
+  </data>
+  <data name="Relay.Settings.Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Relay.Settings.Password.Help" xml:space="preserve">
+    <value>Players set it as NetworkRelay.Ticket in the game's Config.yml.</value>
+  </data>
+  <data name="Relay.Settings.Udp" xml:space="preserve">
+    <value>Use UDP</value>
+  </data>
+  <data name="Relay.Settings.Udp.Help" xml:space="preserve">
+    <value>Turn off where the UDP port can't be opened; everything then travels over TCP.</value>
+  </data>
+  <data name="Relay.Settings.Direct" xml:space="preserve">
+    <value>Direct connections</value>
+  </data>
+  <data name="Relay.Settings.Direct.Help" xml:space="preserve">
+    <value>Introduce players in the same network so their game traffic can go straight between them, through the node only when no direct path opens. Lower latency and less bandwidth here, but each player learns the others' public IP addresses.</value>
+  </data>
+  <data name="Relay.Settings.PerNetwork" xml:space="preserve">
+    <value>Players per network</value>
+  </data>
+  <data name="Relay.Settings.PerAddress" xml:space="preserve">
+    <value>Games per IP address</value>
+  </data>
+  <data name="Relay.Settings.Networks" xml:space="preserve">
+    <value>Networks at once</value>
+  </data>
+  <data name="Relay.Clients.Dropped" xml:space="preserve">
+    <value>{0} datagrams dropped over the bandwidth limits</value>
+  </data>
+  <data name="Relay.Settings.Bandwidth.Client" xml:space="preserve">
+    <value>KiB/s per game</value>
+  </data>
+  <data name="Relay.Settings.Bandwidth.Network" xml:space="preserve">
+    <value>KiB/s per network</value>
+  </data>
+  <data name="Relay.Settings.Bandwidth.Total" xml:space="preserve">
+    <value>KiB/s in all</value>
+  </data>
+  <data name="Relay.Settings.Bandwidth.Help" xml:space="preserve">
+    <value>What games may send through the node. Over it, datagrams are dropped and tunnelled streams slowed; traffic on direct paths isn't counted. 0 for no limit.</value>
+  </data>
+  <data name="Relay.Settings.ConnectionsPerMinute" xml:space="preserve">
+    <value>Connections a minute per IP address</value>
+  </data>
+  <data name="Relay.Settings.ConnectionsPerMinute.Help" xml:space="preserve">
+    <value>Past it, connections are closed unread and games retry after a back-off. 0 for no limit.</value>
+  </data>
+  <data name="Relay.Settings.Issuer.Bandwidth" xml:space="preserve">
+    <value>KiB/s</value>
+  </data>
+  <data name="Relay.Settings.NoLimit.Help" xml:space="preserve">
+    <value>0 for no limit.</value>
+  </data>
+  <data name="Relay.Settings.Issuers" xml:space="preserve">
+    <value>Trusted LANCommander servers</value>
+  </data>
+  <data name="Relay.Settings.Issuers.Help" xml:space="preserve">
+    <value>Servers whose relay tickets (v2, ECDSA P-256) admit players whatever the access setting, into the network the ticket names. The key is the server's public key, base64 SubjectPublicKeyInfo. The prefix keeps one server's networks apart from another's. KiB/s, when set, replaces the per-game bandwidth limit for its players.</value>
+  </data>
+  <data name="Relay.Settings.Issuer.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Relay.Settings.Issuer.Key" xml:space="preserve">
+    <value>Public key</value>
+  </data>
+  <data name="Relay.Settings.Issuer.Prefix" xml:space="preserve">
+    <value>Network prefix</value>
+  </data>
+  <data name="Relay.Settings.Issuer.Remove" xml:space="preserve">
+    <value>Remove this server</value>
+  </data>
+  <data name="Relay.Settings.Issuer.Add" xml:space="preserve">
+    <value>Add a server</value>
+  </data>
+  <data name="Relay.Access.Open" xml:space="preserve">
+    <value>Anyone</value>
+  </data>
+  <data name="Relay.Access.Open.Help" xml:space="preserve">
+    <value>Any game may join any network it names. Players who use the same network name see each other, so the name works like a room code.</value>
+  </data>
+  <data name="Relay.Access.Password" xml:space="preserve">
+    <value>Anyone with the password</value>
+  </data>
+  <data name="Relay.Access.Password.Help" xml:space="preserve">
+    <value>Games must give the relay password as their ticket.</value>
+  </data>
+  <data name="Relay.Access.TrustedIssuers" xml:space="preserve">
+    <value>Trusted servers' players only</value>
+  </data>
+  <data name="Relay.Access.TrustedIssuers.Help" xml:space="preserve">
+    <value>Only games started by a trusted LANCommander server's launcher, with a ticket it issued.</value>
+  </data>
+  <data name="Relay.Error.Port" xml:space="preserve">
+    <value>The port must be between 1 and 65535.</value>
+  </data>
+  <data name="Relay.Error.Password" xml:space="preserve">
+    <value>Set a password, or let anyone join.</value>
+  </data>
+  <data name="Relay.Error.IssuerKey" xml:space="preserve">
+    <value>The key of {0} isn't an ECDSA P-256 public key in base64.</value>
+    <comment>{0}: the trusted server's name</comment>
+  </data>
+  <data name="Relay.Error.NoIssuers" xml:space="preserve">
+    <value>Add a trusted server, or let other players join too.</value>
+  </data>
+  <data name="Relay.Connect.Title" xml:space="preserve">
+    <value>Connecting a game</value>
+  </data>
+  <data name="Relay.Connect.Subtitle" xml:space="preserve">
+    <value>Any game running under the LANCommander Interposer</value>
+  </data>
+  <data name="Relay.Connect.Config" xml:space="preserve">
+    <value>In the game's .interposer\Config.yml:</value>
+  </data>
+  <data name="Relay.Connect.Note" xml:space="preserve">
+    <value>Every player in a group uses the same network name. Pick one that's hard to guess: anyone who knows it can join. Players' own names come from the Interposer's Player.Username.</value>
+  </data>
+  <data name="Relay.Connect.Note.Issuers" xml:space="preserve">
+    <value>Only games launched by a trusted LANCommander server join: its launcher fills in the server, network and ticket by itself.</value>
+  </data>
+  <data name="Relay.Lobbies.Title" xml:space="preserve">
+    <value>Hydro Thunder lobbies</value>
+  </data>
+  <data name="Relay.Lobbies.Subtitle" xml:space="preserve">
+    <value>Lobbies on udp/{0}. The node relays their races: {1} packets so far.</value>
+    <comment>{0}: the port; {1}: number of packets</comment>
+  </data>
+  <data name="Relay.Lobbies.Empty" xml:space="preserve">
+    <value>No lobbies are open.</value>
+  </data>
+  <data name="Relay.Lobbies.Column.Name" xml:space="preserve">
+    <value>Lobby</value>
+  </data>
+  <data name="Relay.Lobbies.Column.Id" xml:space="preserve">
+    <value>Id</value>
+  </data>
+  <data name="Relay.Lobbies.Column.Players" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="Relay.Lobbies.Column.Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Relay.Lobbies.Column.Races" xml:space="preserve">
+    <value>Races</value>
+  </data>
+  <data name="Relay.Lobbies.Column.Created" xml:space="preserve">
+    <value>Opened</value>
+  </data>
+  <data name="Relay.Lobbies.Close" xml:space="preserve">
+    <value>Close {0}</value>
+    <comment>{0}: the lobby's name</comment>
+  </data>
+  <data name="Relay.Lobbies.Close.Confirm.Title" xml:space="preserve">
+    <value>Close this lobby?</value>
+  </data>
+  <data name="Relay.Lobbies.Close.Confirm.Text" xml:space="preserve">
+    <value>Everyone in {0} is told they were kicked, and the lobby closes.</value>
+    <comment>{0}: the lobby's name</comment>
+  </data>
+  <data name="Relay.Lobbies.Close.Confirm.Ok" xml:space="preserve">
+    <value>Close lobby</value>
+  </data>
+  <data name="Relay.Lobbies.Closed" xml:space="preserve">
+    <value>Closed {0}</value>
+    <comment>{0}: the lobby's name</comment>
+  </data>
+  <data name="Relay.Activity.Title" xml:space="preserve">
+    <value>Recent activity</value>
+  </data>
+  <data name="Relay.Activity.Subtitle" xml:space="preserve">
+    <value>Starts, joins, departures and refusals, newest first. Kept in memory only.</value>
+  </data>
+  <data name="Relay.Activity.Empty" xml:space="preserve">
+    <value>Nothing yet.</value>
+  </data>
+  <data name="Relay.Activity.Column.When" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="Relay.Activity.Column.What" xml:space="preserve">
+    <value>What</value>
   </data>
 </root>

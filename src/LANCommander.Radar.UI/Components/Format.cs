@@ -67,6 +67,7 @@ internal static partial class Format
         "redfaction" => "Red Faction",
         "mta" => "Multi Theft Auto",
         "warband" => "Mount & Blade: Warband",
+        "hydrothunder" => "Hydro Thunder",
         _ => protocol,
     };
 

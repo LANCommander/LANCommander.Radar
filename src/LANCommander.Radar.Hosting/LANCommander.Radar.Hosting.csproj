@@ -30,6 +30,8 @@
     <ProjectReference Include="..\LANCommander.Radar.Protocols.RedFaction\LANCommander.Radar.Protocols.RedFaction.csproj" />
     <ProjectReference Include="..\LANCommander.Radar.Protocols.Mta\LANCommander.Radar.Protocols.Mta.csproj" />
     <ProjectReference Include="..\LANCommander.Radar.Protocols.Warband\LANCommander.Radar.Protocols.Warband.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Protocols.HydroThunder\LANCommander.Radar.Protocols.HydroThunder.csproj" />
+    <ProjectReference Include="..\LANCommander.Radar.Relay\LANCommander.Radar.Relay.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="LANCommander.Radar.Tests" />

@@ -11,6 +11,7 @@
     <MenuDivider />
     <MenuItem Href="@Links.Upstreams" Icon="IconType.CloudArrowDown">@UIStrings.Menu_Upstreams</MenuItem>
     <MenuItem Href="@Links.Federation" Icon="IconType.ShareNetwork" Count="@(Peers.All.Count is > 0 and var n ? n : null)">@UIStrings.Menu_Federation</MenuItem>
+    <MenuItem Href="@Links.Relay" Icon="IconType.PlugsConnected">@UIStrings.Menu_Relay</MenuItem>
     <MenuDivider />
     <MenuItem Href="@Links.Settings" Icon="IconType.GearSix">@UIStrings.Menu_Settings</MenuItem>
 </Menu>

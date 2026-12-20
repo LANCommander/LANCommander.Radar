@@ -21,6 +21,9 @@
   <data name="Plugin.FederationPageTitle" xml:space="preserve">
     <value>Federation · Radar</value>
   </data>
+  <data name="Plugin.RelayPageTitle" xml:space="preserve">
+    <value>Relay · Radar</value>
+  </data>
   <data name="Plugin.GamesPageTitle" xml:space="preserve">
     <value>Games · Radar</value>
   </data>

@@ -13,6 +13,7 @@
 @using LANCommander.Radar.Protocols.RedFaction
 @using LANCommander.Radar.Protocols.Mta
 @using LANCommander.Radar.Protocols.Warband
+@using LANCommander.Radar.Protocols.HydroThunder
 @inject RadarConfiguration Radar
 @inject NotificationService Notifications
 @inject AlertService Alerts
@@ -108,6 +109,7 @@
     RedFactionOptions _redFaction = new();
     MtaOptions _mta = new();
     WarbandOptions _warband = new();
+    HydroThunderOptions _hydroThunder = new();
 
     List<Service> _services = [];
     bool _customized;
@@ -147,6 +149,7 @@
         _redFaction = Radar.Get<RedFactionOptions>(RedFactionOptions.SectionName);
         _mta = Radar.Get<MtaOptions>(MtaOptions.SectionName);
         _warband = Radar.Get<WarbandOptions>(WarbandOptions.SectionName);
+        _hydroThunder = Radar.Get<HydroThunderOptions>(HydroThunderOptions.SectionName);
 
         _customized =
             Radar.IsCustomized<GameSpyOptions>(GameSpyOptions.SectionName, GameSpyProperties) ||
@@ -163,7 +166,8 @@
             Radar.IsCustomized<Tes3mpOptions>(Tes3mpOptions.SectionName, EnabledAndPort) ||
             Radar.IsCustomized<RedFactionOptions>(RedFactionOptions.SectionName, EnabledAndPort) ||
             Radar.IsCustomized<MtaOptions>(MtaOptions.SectionName, EnabledOnly) ||
-            Radar.IsCustomized<WarbandOptions>(WarbandOptions.SectionName, EnabledOnly);
+            Radar.IsCustomized<WarbandOptions>(WarbandOptions.SectionName, EnabledOnly) ||
+            Radar.IsCustomized<HydroThunderOptions>(HydroThunderOptions.SectionName, EnabledAndPort);
 
         var gs = _gameSpy;
         var gp = _presence;
@@ -213,6 +217,7 @@
             Master(MasterName("Red Faction"), ServersAndBrowsersFor("Alpine Faction, Dash Faction, Pure Faction"), () => _redFaction.Enabled, v => _redFaction.Enabled = v, () => _redFaction.Port, v => _redFaction.Port = v, "udp"),
             new(MasterName("Multi Theft Auto"), string.Format(UIStrings.Listener_Mta_Used, MtaEndpoints.AnnounceRoute, MtaEndpoints.ListRoute), () => _mta.Enabled, v => _mta.Enabled = v, []),
             new(MasterName("Warband"), string.Format(UIStrings.Listener_Warband_Used, WarbandEndpoints.Route), () => _warband.Enabled, v => _warband.Enabled = v, []),
+            Master(UIStrings.Listener_HydroThunder, UIStrings.Listener_HydroThunder_Used, () => _hydroThunder.Enabled, v => _hydroThunder.Enabled = v, () => _hydroThunder.Port, v => _hydroThunder.Port = v, "udp"),
         ];
     }
 
@@ -264,7 +269,8 @@
                 Radar.Save(Tes3mpOptions.SectionName, _tes3mp, true, EnabledAndPort) |
                 Radar.Save(RedFactionOptions.SectionName, _redFaction, true, EnabledAndPort) |
                 Radar.Save(MtaOptions.SectionName, _mta, true, EnabledOnly) |
-                Radar.Save(WarbandOptions.SectionName, _warband, true, EnabledOnly);
+                Radar.Save(WarbandOptions.SectionName, _warband, true, EnabledOnly) |
+                Radar.Save(HydroThunderOptions.SectionName, _hydroThunder, true, EnabledAndPort);
 
             Load();
 
@@ -305,6 +311,7 @@
             Radar.Reset<RedFactionOptions>(RedFactionOptions.SectionName, EnabledAndPort, true);
             Radar.Reset<MtaOptions>(MtaOptions.SectionName, EnabledOnly, true);
             Radar.Reset<WarbandOptions>(WarbandOptions.SectionName, EnabledOnly, true);
+            Radar.Reset<HydroThunderOptions>(HydroThunderOptions.SectionName, EnabledAndPort, true);
 
             Load();
             Notifications.Success(UIStrings.Listener_ResetDone, UIStrings.Listener_RestartNeeded);

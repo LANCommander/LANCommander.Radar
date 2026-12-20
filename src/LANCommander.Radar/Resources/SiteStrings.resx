@@ -288,6 +288,9 @@
   <data name="Server.CopyAddress" xml:space="preserve">
     <value>Copy address</value>
   </data>
+  <data name="Server.LobbyOnNode" xml:space="preserve">
+    <value>A lobby on this node: find it in the game's lobby list</value>
+  </data>
   <data name="Server.Copied" xml:space="preserve">
     <value>Copied</value>
     <comment>Shown briefly on the copy button after copying.</comment>
@@ -655,6 +658,9 @@
   </data>
   <data name="Admin.FederationPageTitle" xml:space="preserve">
     <value>Federation · Radar</value>
+  </data>
+  <data name="Admin.RelayPageTitle" xml:space="preserve">
+    <value>Relay · Radar</value>
   </data>
   <data name="Admin.GamesPageTitle" xml:space="preserve">
     <value>Games · Radar</value>
