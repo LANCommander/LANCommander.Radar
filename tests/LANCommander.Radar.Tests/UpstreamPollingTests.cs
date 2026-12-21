@@ -72,6 +72,31 @@ public sealed class UpstreamPollingTests
         new() { Name = "up", Protocol = "fake", IntervalSeconds = intervalSeconds, Games = games.Length > 0 ? [.. games] : ["ut"] };
 
     [Fact]
+    public async Task A_server_listed_by_several_upstreams_credits_each_that_asks_for_it()
+    {
+        var time = new ManualTimeProvider();
+        var client = new FakeClient(game => [new UpstreamServer(game, Server)]);
+        var credited = new UpstreamDefinition { Name = "333networks", Protocol = "fake", IntervalSeconds = 600, Games = ["ut"], Attribution = "Server information from 333networks" };
+        var plain = new UpstreamDefinition { Name = "errorist", Protocol = "fake", IntervalSeconds = 300, Games = ["ut"] };
+        var registry = new InMemoryServerRegistry(time);
+        var status = new UpstreamStatusTracker();
+        var service = new UpstreamPollingService(
+            [client], registry, status, TestUpstreams.NoCache(), new ServerQueryTracker(),
+            Opts.Monitor(new RadarOptions { Upstreams = [credited, plain] }), time, NullLogger<UpstreamPollingService>.Instance);
+
+        // The uncredited upstream polls last, so the listing's origin is it.
+        await service.PollDueAsync(CancellationToken.None);
+        var record = Assert.Single(registry.Query());
+        Assert.Equal("errorist", record.Origin);
+
+        Assert.Equal(["Server information from 333networks"], status.Credits([record], [credited, plain], time.GetUtcNow()));
+
+        // Once the credited upstream's list has expired, so has its credit.
+        time.Advance(TimeSpan.FromMinutes(31));
+        Assert.Empty(status.Credits([record], [credited, plain], time.GetUtcNow()));
+    }
+
+    [Fact]
     public async Task Polls_wait_for_the_configured_interval()
     {
         var time = new ManualTimeProvider();

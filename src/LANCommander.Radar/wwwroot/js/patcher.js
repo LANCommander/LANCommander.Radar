@@ -28,6 +28,89 @@ export const DEFAULT_RULES = [
     { id: 'epicgames', find: 'epicgames.com', label: 'Epic Games', note: 'Unreal masters in UnrealTournament.ini / UT2004.ini', enabled: false },
 ];
 
+/**
+ * The patcher's text, in English. The page passes its own (data-text, from the Patcher.Ui.* strings
+ * in SiteStrings.resx), in the visitor's language; a key it leaves out falls back to these.
+ * {0}, {1}, ... are filled in with fmt, as with string.Format.
+ */
+export const TEXT = {
+    privacyStrong: 'Your files never leave your browser.',
+    privacyText: 'They are read, patched and saved on this device; this tool sends nothing anywhere. Keep a copy of the original: the patched file downloads under the same name.',
+    domainPlaceholder: 'master.example.org',
+    domainAria: 'Domain to point games at',
+    pointGamesAt: 'Point games at',
+    domainLength: '{0} characters',
+    domainInvalid: 'Not a valid domain (lowercase letters, digits, hyphens and at least one dot)',
+    domainEmpty: 'Enter a domain',
+    hostnamesToReplace: 'Hostnames to replace',
+    tooLongForExecutables: 'too long for executables',
+    dropAria: 'Choose files to patch',
+    dropTitle: 'Drop game files here',
+    dropHint: 'Executables (.exe, .dll) or config files (.ini, .cfg). Several at once is fine. Or click to choose.',
+    remove: 'Remove',
+    removeAria: 'Remove {0}',
+    reading: 'reading…',
+    readError: "Couldn't read this file: {0}",
+    hashesBefore: 'Before',
+    hashesAfter: 'After',
+    hashing: 'Hashing…',
+    sha1Unavailable: 'n/a (needs HTTPS)',
+    alreadyPatched: '{0} string(s) in this file already point at {1}.',
+    nothingToPatch: 'Nothing to patch: none of the hostnames above appear in this file. The game may keep its master in another file (a DLL or a config file), or in an encrypted section.',
+    seeGuides: 'See the guides for other ways to point it at a master.',
+    nothingSelected: 'Nothing selected',
+    patchOne: 'Patch 1 string and download',
+    patchMany: 'Patch {0} strings and download',
+    patched: 'Patched: {0} string(s), {1} bytes changed. The download is named {2}; replace the original with it (keep a backup).',
+    nothingApplied: 'Nothing was applied.',
+    log: 'Log',
+    copyLog: 'Copy log',
+    copied: 'Copied',
+    copyFailed: 'Copy failed',
+    downloadLog: 'Download log',
+    changedBytes: 'Changed bytes',
+    changedBytesPreview: 'Bytes that will change',
+    changedBytesMore: '{0} more changed rows not shown.',
+    changedBytesBefore: 'before',
+    diffPeChecksum: 'PE checksum',
+    diffPeChecksumNote: 'The 4 bytes at {0} are the executable\'s checksum, recalculated to match the patched file. Windows only enforces it for drivers and system files, but keeping it right means nothing reads the file as corrupted.',
+    changedBytesAfter: 'after',
+    columnRule: 'Rule',
+    columnOffset: 'Offset',
+    columnSection: 'Section',
+    columnEncoding: 'Encoding',
+    columnString: 'String: now / after',
+    columnStatus: 'Status',
+    patchAria: 'Patch {0}',
+    cantPatch: "can't patch: {0}",
+    ruleOff: 'rule is off',
+    formatPe: 'Windows executable ({0}, {1}{2}, checksum {3}, sections {4})',
+    formatPeBuilt: ', built {0}',
+    formatText: 'Text ({0})',
+    formatBinary: 'Binary file (not a Windows executable)',
+    warnSigned: 'This file is digitally signed (Authenticode, {0} bytes). Patching invalidates the signature, so Windows will treat it as unsigned.',
+    warnProtected: 'Its sections suggest {0}. Packed or copy-protected executables keep their code and strings encrypted on disk, so the hostnames may not be visible here, and changing the file may stop it from starting. Check the guides for another way to point this game at a master.',
+    warnNotPe: "This isn't a Windows executable. Strings are still patched in place, but check the result carefully.",
+    warnNoDomain: 'Enter the domain to point the game at before patching.',
+    reasonNoDomain: 'no valid domain entered',
+    reasonAlreadyPatched: 'already points at this domain',
+    reasonTooLong: '"{0}" is {1} characters and "{2}" is {3}: a string can\'t grow inside an executable',
+    reasonNoTerminator: 'the string has no NUL terminator nearby, so only a domain of the same length can replace it',
+    statusApplied: 'applied',
+    statusSkipped: 'skipped: not selected',
+    statusRefused: 'refused: {0}',
+    statusMoved: 'refused: the file no longer has the domain at this offset',
+    statusOverlaps: 'refused: overlaps another match',
+    statusTooLong: 'refused: the patched string would be longer than the original',
+};
+
+/** Fills in {0}, {1}, ... */
+export function fmt(template, ...args) {
+    return String(template).replace(/\{(\d+)\}/g, (all, i) => (i < args.length ? String(args[i]) : all));
+}
+
+const textOf = (text) => (text ? { ...TEXT, ...text } : TEXT);
+
 /** How far a string is followed either side of a match. Longer runs aren't strings. */
 const MAX_STRING = 4096;
 
@@ -305,7 +388,7 @@ function detectFormat(bytes, pe) {
  *
  * @param {Uint8Array} bytes The file.
  * @param {string} fileName Its name, to tell text files apart.
- * @param {{ domain: string, rules?: object[] }} config The replacement domain and the rules.
+ * @param {{ domain: string, rules?: object[], text?: object }} config The replacement domain, the rules, and the text (see TEXT) for warnings and reasons.
  */
 export function analyze(bytes, fileName, config) {
     const domain = (config?.domain ?? '').trim().toLowerCase();
@@ -314,20 +397,21 @@ export function analyze(bytes, fileName, config) {
     const pe = parsePe(bytes);
     const { format, encoding, unitSets } = detectFormat(bytes, pe);
     const text = format === 'text';
+    const T = textOf(config?.text);
     const warnings = [];
     const matches = [];
 
     if (pe?.security.size > 0)
-        warnings.push(`This file is digitally signed (Authenticode, ${pe.security.size} bytes). Patching invalidates the signature, so Windows will treat it as unsigned.`);
+        warnings.push(fmt(T.warnSigned, pe.security.size));
 
     if (pe?.protectors.length > 0)
-        warnings.push(`Its sections suggest ${pe.protectors.join(', ')}. Packed or copy-protected executables keep their code and strings encrypted on disk, so the hostnames may not be visible here, and changing the file may stop it from starting. Check the guides for another way to point this game at a master.`);
+        warnings.push(fmt(T.warnProtected, pe.protectors.join(', ')));
 
     if (format === 'binary')
-        warnings.push('This isn\'t a Windows executable. Strings are still patched in place, but check the result carefully.');
+        warnings.push(T.warnNotPe);
 
     if (!domainValid)
-        warnings.push('Enter the domain to point the game at before patching.');
+        warnings.push(T.warnNoDomain);
 
     for (const rule of rules) {
         if (!rule.find)
@@ -345,18 +429,18 @@ export function analyze(bytes, fileName, config) {
                 const before = describe(bytes, start, offset, unit, text);
                 const after = describe(bytes, offset + span, end, unit, text);
                 let fits = domainValid;
-                let reason = domainValid ? null : 'no valid domain entered';
+                let reason = domainValid ? null : T.reasonNoDomain;
 
                 if (domainValid && domain === rule.find) {
                     fits = false;
-                    reason = 'already points at this domain';
+                    reason = T.reasonAlreadyPatched;
                 } else if (domainValid && !text) {
                     if (domain.length > rule.find.length) {
                         fits = false;
-                        reason = `"${domain}" is ${domain.length} characters and "${rule.find}" is ${rule.find.length}: a string can't grow inside an executable`;
+                        reason = fmt(T.reasonTooLong, domain, domain.length, rule.find, rule.find.length);
                     } else if (domain.length < rule.find.length && !terminated) {
                         fits = false;
-                        reason = 'the string has no NUL terminator nearby, so only a domain of the same length can replace it';
+                        reason = T.reasonNoTerminator;
                     }
                 }
 
@@ -404,6 +488,7 @@ export function analyze(bytes, fileName, config) {
         warnings,
         matches,
         alreadyPatched,
+        text: T,
     };
 }
 
@@ -429,17 +514,19 @@ function unitsOf(value, unit) {
  */
 export function applyPatch(bytes, report, selectedMatchIds) {
     const selected = new Set(selectedMatchIds ?? report.matches.filter((m) => m.selected).map((m) => m.id));
+    const T = textOf(report.text);
     const statuses = new Map();
+    const appliedIds = new Set();
     const domain = report.domain;
     const chosen = [];
 
     for (const match of report.matches) {
         if (!selected.has(match.id))
-            statuses.set(match.id, 'skipped: not selected');
+            statuses.set(match.id, T.statusSkipped);
         else if (!match.fits || !domain)
-            statuses.set(match.id, `refused: ${match.reason ?? 'no valid domain'}`);
+            statuses.set(match.id, fmt(T.statusRefused, match.reason ?? T.reasonNoDomain));
         else if (!matchesAt(bytes, match.offset, match.find, match.unit))
-            statuses.set(match.id, 'refused: the file no longer has the domain at this offset');
+            statuses.set(match.id, T.statusMoved);
         else
             chosen.push(match);
     }
@@ -455,13 +542,14 @@ export function applyPatch(bytes, report, selectedMatchIds) {
 
         for (const match of chosen.sort((a, b) => a.offset - b.offset)) {
             if (match.offset < cursor) {
-                statuses.set(match.id, 'refused: overlaps another match');
+                statuses.set(match.id, T.statusOverlaps);
                 continue;
             }
 
             pieces.push(bytes.subarray(cursor, match.offset), unitsOf(domain, match.unit));
             cursor = match.offset + match.find.length * match.unit;
-            statuses.set(match.id, 'applied');
+            statuses.set(match.id, T.statusApplied);
+            appliedIds.add(match.id);
             regions.push({ offset: match.offset, length: match.find.length * match.unit });
         }
 
@@ -508,7 +596,7 @@ export function applyPatch(bytes, report, selectedMatchIds) {
 
             if (units.length > slots) {
                 for (const match of group)
-                    statuses.set(match.id, 'refused: the patched string would be longer than the original');
+                    statuses.set(match.id, T.statusTooLong);
                 continue;
             }
 
@@ -520,14 +608,16 @@ export function applyPatch(bytes, report, selectedMatchIds) {
                     out[regionStart + i * unit + 1] = value >> 8;
             }
 
-            for (const match of group)
-                statuses.set(match.id, 'applied');
+            for (const match of group) {
+                statuses.set(match.id, T.statusApplied);
+                appliedIds.add(match.id);
+            }
 
             regions.push({ offset: regionStart, length: regionEnd - regionStart });
         }
     }
 
-    const applied = [...statuses.values()].filter((s) => s === 'applied').length;
+    const applied = appliedIds.size;
     let checksum = null;
 
     if (report.pe && report.pe.checksum !== 0 && applied > 0) {
@@ -560,6 +650,78 @@ export function applyPatch(bytes, report, selectedMatchIds) {
     lines.push(`  ${applied} of ${report.matches.length} matches applied; ${changedBytes} bytes changed${report.format === 'text' ? `; size ${bytes.length} -> ${out.length} bytes` : ''}`);
 
     return { bytes: out, log: lines.join('\n'), applied, changedBytes, regions, checksum, statuses };
+}
+
+/**
+ * The bytes that differ between two files of the same length, as hex-dump rows grouped into hunks
+ * like a diff's: each changed row with `context` unchanged rows either side, and hunks whose context
+ * meets merged. Null when the lengths differ (a text file that was spliced), where a byte diff means
+ * nothing.
+ *
+ * @param {Uint8Array} before
+ * @param {Uint8Array} after
+ * @param {{ width?: number, context?: number, maxRows?: number }} [options] Bytes per row, context rows, and the most rows to return.
+ * @returns {{ hunks: { start: number, end: number, rows: { offset: number, before: Uint8Array, after: Uint8Array, changed: number[] }[] }[], changedRows: number, hiddenRows: number } | null}
+ */
+export function byteDiff(before, after, { width = 16, context = 1, maxRows = 400 } = {}) {
+    if (!before || !after || before.length !== after.length)
+        return null;
+
+    const changedRows = [];
+
+    for (let i = 0; i < before.length; i++) {
+        if (before[i] !== after[i]) {
+            const row = Math.floor(i / width);
+
+            if (changedRows[changedRows.length - 1] !== row)
+                changedRows.push(row);
+        }
+    }
+
+    const lastRow = Math.ceil(before.length / width) - 1;
+    const ranges = [];
+
+    for (const row of changedRows) {
+        const from = Math.max(0, row - context);
+        const to = Math.min(lastRow, row + context);
+        const previous = ranges[ranges.length - 1];
+
+        if (previous && from <= previous.to + 1)
+            previous.to = to;
+        else
+            ranges.push({ from, to });
+    }
+
+    const hunks = [];
+    let rowsLeft = maxRows;
+    let shownChanged = 0;
+
+    for (const { from, to } of ranges) {
+        if (rowsLeft <= 0)
+            break;
+
+        const rows = [];
+
+        for (let row = from; row <= to && rowsLeft > 0; row++, rowsLeft--) {
+            const offset = row * width;
+            const end = Math.min(offset + width, before.length);
+            const changed = [];
+
+            for (let i = offset; i < end; i++)
+                if (before[i] !== after[i])
+                    changed.push(i - offset);
+
+            if (changed.length > 0)
+                shownChanged++;
+
+            rows.push({ offset, before: before.subarray(offset, end), after: after.subarray(offset, end), changed });
+        }
+
+        const last = rows[rows.length - 1];
+        hunks.push({ start: rows[0].offset, end: last.offset + last.before.length, rows });
+    }
+
+    return { hunks, changedRows: changedRows.length, hiddenRows: changedRows.length - shownChanged };
 }
 
 /** The full plain-text log for one file: what was found, what changed and the hashes either side. */
@@ -608,12 +770,14 @@ function hashLines(hashes) {
 }
 
 export function formatLabel(report) {
+    const T = textOf(report.text);
+
     if (report.pe) {
-        const built = report.pe.timestamp ? `, built ${new Date(report.pe.timestamp * 1000).toISOString().replace('.000Z', 'Z')}` : '';
-        return `Windows executable (${report.pe.kind}, ${report.pe.machineName}${built}, checksum ${hex(report.pe.checksum)}, sections ${report.pe.sections.map((s) => s.name || '?').join(' ')})`;
+        const built = report.pe.timestamp ? fmt(T.formatPeBuilt, new Date(report.pe.timestamp * 1000).toISOString().replace('.000Z', 'Z')) : '';
+        return fmt(T.formatPe, report.pe.kind, report.pe.machineName, built, hex(report.pe.checksum), report.pe.sections.map((s) => s.name || '?').join(' '));
     }
 
-    return report.format === 'text' ? `Text (${report.encoding})` : 'Binary file (not a Windows executable)';
+    return report.format === 'text' ? fmt(T.formatText, report.encoding) : T.formatBinary;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -885,6 +1049,12 @@ function defineElement() {
             this._files = [];
 
             try {
+                this._text = textOf(JSON.parse(this.dataset.text ?? 'null'));
+            } catch {
+                this._text = TEXT;
+            }
+
+            try {
                 this._rules = JSON.parse(this.dataset.rules ?? 'null') ?? DEFAULT_RULES;
             } catch {
                 this._rules = DEFAULT_RULES;
@@ -895,10 +1065,12 @@ function defineElement() {
         }
 
         _config() {
-            return { domain: this._domain, rules: this._rules };
+            return { domain: this._domain, rules: this._rules, text: this._text };
         }
 
         _render() {
+            const T = this._text;
+
             this.replaceChildren();
 
             this._picker = h('input', { type: 'file', multiple: true, class: 'patcher-picker', onchange: () => this._add(this._picker.files) });
@@ -910,10 +1082,10 @@ function defineElement() {
                 type: 'text',
                 class: 'patcher-domain',
                 value: this._domain,
-                placeholder: 'master.example.org',
+                placeholder: T.domainPlaceholder,
                 spellcheck: 'false',
                 autocomplete: 'off',
-                'aria-label': 'Domain to point games at',
+                'aria-label': T.domainAria,
             });
 
             let timer = 0;
@@ -924,9 +1096,9 @@ function defineElement() {
                 timer = setTimeout(() => this._reanalyze(), 250);
             });
 
-            const drop = h('div', { class: 'patcher-drop', tabindex: '0', role: 'button', 'aria-label': 'Choose files to patch' },
-                h('div', { class: 'patcher-drop-title' }, 'Drop game files here'),
-                h('div', { class: 'patcher-drop-hint' }, 'Executables (.exe, .dll) or config files (.ini, .cfg). Several at once is fine. Or click to choose.'));
+            const drop = h('div', { class: 'patcher-drop', tabindex: '0', role: 'button', 'aria-label': T.dropAria },
+                h('div', { class: 'patcher-drop-title' }, T.dropTitle),
+                h('div', { class: 'patcher-drop-hint' }, T.dropHint));
 
             drop.addEventListener('click', () => this._picker.click());
             drop.addEventListener('keydown', (e) => {
@@ -948,11 +1120,11 @@ function defineElement() {
 
             this.append(h('div', { class: 'patcher' },
                 h('p', { class: 'patcher-privacy' },
-                    h('strong', null, 'Your files never leave your browser. '),
-                    'They are read, patched and saved on this device; this tool sends nothing anywhere. Keep a copy of the original: the patched file downloads under the same name.'),
+                    h('strong', null, T.privacyStrong), ' ',
+                    T.privacyText),
                 h('div', { class: 'patcher-settings' },
                     h('label', { class: 'patcher-field' },
-                        h('span', { class: 'patcher-label' }, 'Point games at'),
+                        h('span', { class: 'patcher-label' }, T.pointGamesAt),
                         domainInput,
                         this._domainStatus),
                     this._rulesList),
@@ -964,15 +1136,16 @@ function defineElement() {
         }
 
         _renderSettings() {
+            const T = this._text;
             const valid = isValidDomain(this._domain);
 
             this._domainStatus.className = 'patcher-domain-status ' + (valid ? 'patcher-ok' : 'patcher-bad');
             this._domainStatus.textContent = valid
-                ? `${this._domain.length} characters`
-                : this._domain ? 'Not a valid domain (lowercase letters, digits, hyphens and at least one dot)' : 'Enter a domain';
+                ? fmt(T.domainLength, this._domain.length)
+                : this._domain ? T.domainInvalid : T.domainEmpty;
 
             this._rulesList.replaceChildren(
-                h('div', { class: 'patcher-label' }, 'Hostnames to replace'),
+                h('div', { class: 'patcher-label' }, T.hostnamesToReplace),
                 ...this._rules.map((rule) => {
                     const fits = !valid || this._domain.length <= rule.find.length;
                     const checkbox = h('input', { type: 'checkbox', checked: rule.enabled });
@@ -988,7 +1161,7 @@ function defineElement() {
                         h('code', null, rule.find),
                         h('span', { class: 'patcher-arrow' }, '→'),
                         h('code', null, valid ? this._domain : '…'),
-                        valid && !fits ? h('span', { class: 'patcher-tag patcher-bad' }, 'too long for executables') : null,
+                        valid && !fits ? h('span', { class: 'patcher-tag patcher-bad' }, T.tooLongForExecutables) : null,
                         rule.note ? h('span', { class: 'patcher-note' }, rule.note) : null);
                 }));
         }
@@ -1021,6 +1194,7 @@ function defineElement() {
             entry.selected = new Set(entry.report.matches.filter((m) => m.selected).map((m) => m.id));
             entry.after = null;
             entry.result = null;
+            entry.diff = null;
         }
 
         _reanalyze() {
@@ -1035,6 +1209,7 @@ function defineElement() {
 
         async _patch(entry) {
             entry.result = applyPatch(entry.bytes, entry.report, entry.selected);
+            entry.diff = null;
             entry.after = null;
             this._renderFile(entry);
             saveFile(entry.result.bytes, entry.name);
@@ -1047,8 +1222,9 @@ function defineElement() {
         }
 
         _renderFile(entry) {
+            const T = this._text;
             const report = entry.report;
-            const remove = h('button', { type: 'button', class: 'patcher-button patcher-button-text', title: 'Remove', 'aria-label': `Remove ${entry.name}` }, '×');
+            const remove = h('button', { type: 'button', class: 'patcher-button patcher-button-text', title: T.remove, 'aria-label': fmt(T.removeAria, entry.name) }, '×');
 
             remove.addEventListener('click', () => {
                 this._files = this._files.filter((f) => f !== entry);
@@ -1058,11 +1234,11 @@ function defineElement() {
             const header = h('header', { class: 'patcher-file-header' },
                 h('div', null,
                     h('div', { class: 'patcher-file-name' }, entry.name),
-                    h('div', { class: 'patcher-muted' }, formatSize(entry.size), report ? ' · ' + formatLabel(report) : ' · reading…')),
+                    h('div', { class: 'patcher-muted' }, formatSize(entry.size), report ? ' · ' + formatLabel(report) : ' · ' + T.reading)),
                 remove);
 
             if (entry.error) {
-                entry.element.replaceChildren(header, h('p', { class: 'patcher-bad' }, `Couldn't read this file: ${entry.error}`));
+                entry.element.replaceChildren(header, h('p', { class: 'patcher-bad' }, fmt(T.readError, entry.error)));
                 return;
             }
 
@@ -1071,24 +1247,24 @@ function defineElement() {
                 return;
             }
 
-            const parts = [header, this._hashTable('Before', entry.before)];
+            const parts = [header, this._hashTable(T.hashesBefore, entry.before)];
 
             if (report.warnings.length > 0)
                 parts.push(h('ul', { class: 'patcher-warnings' }, report.warnings.map((w) => h('li', null, w))));
 
             if (report.alreadyPatched > 0)
-                parts.push(h('p', { class: 'patcher-muted' }, `${report.alreadyPatched} string(s) in this file already point at ${report.domain}.`));
+                parts.push(h('p', { class: 'patcher-muted' }, fmt(T.alreadyPatched, report.alreadyPatched, report.domain)));
 
             if (report.matches.length === 0) {
                 parts.push(h('p', { class: 'patcher-empty' },
-                    'Nothing to patch: none of the hostnames above appear in this file. The game may keep its master in another file (a DLL or a config file), or in an encrypted section. ',
-                    this._guides ? h('a', { href: this._guides }, 'See the guides for other ways to point it at a master.') : null));
+                    T.nothingToPatch, ' ',
+                    this._guides ? h('a', { href: this._guides }, T.seeGuides) : null));
             } else {
                 parts.push(this._matchTable(entry));
 
                 const count = report.matches.filter((m) => entry.selected.has(m.id) && m.fits).length;
                 const button = h('button', { type: 'button', class: 'patcher-button patcher-button-primary', disabled: count === 0 || !report.domain },
-                    count === 0 ? 'Nothing selected' : `Patch ${count} string${count === 1 ? '' : 's'} and download`);
+                    count === 0 ? T.nothingSelected : count === 1 ? T.patchOne : fmt(T.patchMany, count));
 
                 button.addEventListener('click', () => this._patch(entry));
                 parts.push(h('div', { class: 'patcher-actions' }, button));
@@ -1097,23 +1273,31 @@ function defineElement() {
             if (entry.result) {
                 parts.push(h('p', { class: entry.result.applied > 0 ? 'patcher-ok' : 'patcher-bad' },
                     entry.result.applied > 0
-                        ? `Patched: ${entry.result.applied} string(s), ${entry.result.changedBytes} bytes changed. The download is named ${entry.name}; replace the original with it (keep a backup).`
-                        : 'Nothing was applied.'));
-                parts.push(this._hashTable('After', entry.after));
+                        ? fmt(T.patched, entry.result.applied, entry.result.changedBytes, entry.name)
+                        : T.nothingApplied));
+                parts.push(this._hashTable(T.hashesAfter, entry.after));
+            }
+
+            // The bytes that change: a preview of the current selection, then the patch itself.
+            if (report.format !== 'text' && report.domain && report.matches.some((m) => entry.selected.has(m.id) && m.fits)) {
+                entry.diff ??= byteDiff(entry.bytes, (entry.result ?? applyPatch(entry.bytes, report, entry.selected)).bytes);
+
+                if (entry.diff?.hunks.length > 0)
+                    parts.push(this._diffView(entry.diff, report, !entry.result));
             }
 
             const log = this._log(entry);
-            const copy = h('button', { type: 'button', class: 'patcher-button' }, 'Copy log');
-            const save = h('button', { type: 'button', class: 'patcher-button' }, 'Download log');
+            const copy = h('button', { type: 'button', class: 'patcher-button' }, T.copyLog);
+            const save = h('button', { type: 'button', class: 'patcher-button' }, T.downloadLog);
 
             copy.addEventListener('click', async () => {
-                copy.textContent = (await copyText(this._log(entry))) ? 'Copied' : 'Copy failed';
-                setTimeout(() => (copy.textContent = 'Copy log'), 2000);
+                copy.textContent = (await copyText(this._log(entry))) ? T.copied : T.copyFailed;
+                setTimeout(() => (copy.textContent = T.copyLog), 2000);
             });
             save.addEventListener('click', () => saveFile(new TextEncoder().encode(this._log(entry)), `${entry.name}.patch-log.txt`, 'text/plain'));
 
             parts.push(h('details', { class: 'patcher-log', open: !!entry.result },
-                h('summary', null, 'Log'),
+                h('summary', null, T.log),
                 h('pre', null, log),
                 h('div', { class: 'patcher-actions' }, copy, save)));
 
@@ -1121,20 +1305,98 @@ function defineElement() {
         }
 
         _hashTable(title, hashes) {
+            const T = this._text;
             const row = (name, value) => h('tr', null, h('th', null, name), h('td', null, h('code', null, value)));
 
             return h('table', { class: 'patcher-hashes' },
                 h('caption', null, title),
                 h('tbody', null, hashes
-                    ? [row('SHA-256', hashes.sha256), row('SHA-1', hashes.sha1 ?? 'n/a (needs HTTPS)'), row('MD5', hashes.md5), row('CRC32', hashes.crc32)]
-                    : [h('tr', null, h('td', { colspan: '2', class: 'patcher-muted' }, 'Hashing…'))]));
+                    ? [row('SHA-256', hashes.sha256), row('SHA-1', hashes.sha1 ?? T.sha1Unavailable), row('MD5', hashes.md5), row('CRC32', hashes.crc32)]
+                    : [h('tr', null, h('td', { colspan: '2', class: 'patcher-muted' }, T.hashing))]));
+        }
+
+        /** A hex dump of the changed rows, before (-) and after (+), with the changed bytes marked. */
+        _diffView(diff, report, preview) {
+            const T = this._text;
+
+            // Consecutive bytes with the same changed/unchanged state share a span, to keep the DOM small.
+            // A gap between hex bytes is marked only when the bytes either side of it both changed.
+            const cells = (bytes, changed, render, spaced) => {
+                const marks = new Set(changed);
+                const tokens = [];
+
+                for (let i = 0; i < bytes.length; i++) {
+                    if (spaced && i > 0)
+                        tokens.push([i === 8 ? '  ' : ' ', marks.has(i) && marks.has(i - 1)]);
+
+                    tokens.push([render(bytes[i]), marks.has(i)]);
+                }
+
+                const out = [];
+
+                for (let i = 0; i < tokens.length;) {
+                    const isChanged = tokens[i][1];
+                    let run = '';
+
+                    for (; i < tokens.length && tokens[i][1] === isChanged; i++)
+                        run += tokens[i][0];
+
+                    out.push(isChanged ? h('mark', { class: 'patcher-hex-changed' }, run) : run);
+                }
+
+                return out;
+            };
+
+            const hexByte = (b) => b.toString(16).toUpperCase().padStart(2, '0');
+            const asciiChar = (b) => (b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : '.');
+            const fullRow = 16 * 3; // 16 bytes, 15 spaces and the extra one in the middle
+
+            const line = (kind, sign, row, bytes, changed, label) => {
+                const hexCells = cells(bytes, changed, hexByte, true);
+                // The last row of a file can be short; pad it so the ASCII column lines up.
+                const pad = ' '.repeat(Math.max(0, fullRow - (bytes.length * 3 - 1 + (bytes.length > 8 ? 1 : 0))));
+
+                return h('div', { class: `patcher-hex-line patcher-hex-${kind}`, title: label ?? null },
+                    h('span', { class: 'patcher-hex-sign' }, sign),
+                    h('span', { class: 'patcher-hex-offset' }, row.offset.toString(16).toUpperCase().padStart(8, '0')),
+                    h('span', { class: 'patcher-hex-bytes' }, hexCells, pad),
+                    h('span', { class: 'patcher-hex-ascii' }, cells(bytes, changed, asciiChar, false)));
+            };
+
+            const hunks = diff.hunks.map((hunk) => {
+                const section = sectionAt(report.pe, hunk.start);
+                const lines = [];
+                const checksumAt = report.pe?.checksumOffset ?? -1;
+                const hasChecksum = checksumAt >= 0 && hunk.rows.some((row) =>
+                    row.changed.some((i) => row.offset + i >= checksumAt && row.offset + i < checksumAt + 4));
+
+                for (const row of hunk.rows) {
+                    if (row.changed.length === 0) {
+                        lines.push(line('context', ' ', row, row.before, []));
+                    } else {
+                        lines.push(line('removed', '-', row, row.before, row.changed, T.changedBytesBefore));
+                        lines.push(line('added', '+', row, row.after, row.changed, T.changedBytesAfter));
+                    }
+                }
+
+                return h('div', { class: 'patcher-hunk' },
+                    h('div', { class: 'patcher-hunk-header' }, `@@ ${hex(hunk.start)}–${hex(hunk.end - 1)}${section ? ' · ' + section : ''}${hasChecksum ? ' · ' + T.diffPeChecksum : ''} @@`),
+                    hasChecksum ? h('div', { class: 'patcher-hunk-note' }, fmt(T.diffPeChecksumNote, hex(checksumAt))) : null,
+                    h('div', { class: 'patcher-hex' }, lines));
+            });
+
+            return h('details', { class: 'patcher-diff', open: true },
+                h('summary', null, preview ? T.changedBytesPreview : T.changedBytes),
+                h('div', { class: 'patcher-hunks' }, hunks),
+                diff.hiddenRows > 0 ? h('p', { class: 'patcher-muted' }, fmt(T.changedBytesMore, diff.hiddenRows)) : null);
         }
 
         _matchTable(entry) {
+            const T = this._text;
             const report = entry.report;
 
             const rows = report.matches.map((match) => {
-                const checkbox = h('input', { type: 'checkbox', checked: entry.selected.has(match.id) && match.fits, disabled: !match.fits, 'aria-label': `Patch ${match.offsetHex}` });
+                const checkbox = h('input', { type: 'checkbox', checked: entry.selected.has(match.id) && match.fits, disabled: !match.fits, 'aria-label': fmt(T.patchAria, match.offsetHex) });
 
                 checkbox.addEventListener('change', () => {
                     if (checkbox.checked)
@@ -1144,12 +1406,13 @@ function defineElement() {
 
                     entry.result = null;
                     entry.after = null;
+                    entry.diff = null;
                     this._renderFile(entry);
                 });
 
                 const status = entry.result
                     ? entry.result.statuses.get(match.id)
-                    : !match.fits ? `can't patch: ${match.reason}` : !match.ruleEnabled ? 'rule is off' : '';
+                    : !match.fits ? fmt(T.cantPatch, match.reason) : !match.ruleEnabled ? T.ruleOff : '';
 
                 return h('tr', { class: match.fits ? null : 'patcher-row-refused' },
                     h('td', null, checkbox),
@@ -1165,7 +1428,7 @@ function defineElement() {
 
             return h('div', { class: 'patcher-table-wrap' },
                 h('table', { class: 'patcher-matches' },
-                    h('thead', null, h('tr', null, ['', 'Rule', 'Offset', 'Section', 'Encoding', 'String: now / after', 'Status'].map((t) => h('th', null, t)))),
+                    h('thead', null, h('tr', null, ['', T.columnRule, T.columnOffset, T.columnSection, T.columnEncoding, T.columnString, T.columnStatus].map((t) => h('th', null, t)))),
                     h('tbody', null, rows)));
         }
     }

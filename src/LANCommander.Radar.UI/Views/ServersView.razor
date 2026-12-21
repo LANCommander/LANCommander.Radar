@@ -7,6 +7,7 @@
 @inject ServerQueryTracker Queries
 @inject DialogService Dialogs
 @inject IOptionsMonitor<RadarOptions> Options
+@inject UpstreamStatusTracker Upstreams
 
 @* Every listing in the registry, whatever its source. Read-only: listings expire on their own *@
 <PageHeader Title="@UIStrings.Servers_Title" Subtitle="@UIStrings.Servers_Subtitle">
@@ -96,7 +97,7 @@
 
 @code {
     readonly List<ServerRow> _rows = [];
-    List<string> _credits = [];
+    IReadOnlyList<string> _credits = [];
     List<SelectItem<string>> _protocolItems = [];
     Table<ServerRow>? _table;
     ServerRow? _selected;
@@ -171,12 +172,7 @@
         }
 
         // Credit the upstreams whose listings are on screen, where their terms ask for it.
-        var origins = records.Where(r => r.Source == ServerSource.Upstream).Select(r => r.Origin).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var credits = Options.CurrentValue.Upstreams
-            .Where(u => !string.IsNullOrWhiteSpace(u.Attribution) && origins.Contains(u.Name))
-            .Select(u => u.Attribution!)
-            .Distinct()
-            .ToList();
+        var credits = Upstreams.Credits(records, Options.CurrentValue.Upstreams, Time.GetUtcNow());
 
         if (!credits.SequenceEqual(_credits))
             _credits = credits;
@@ -201,8 +197,8 @@
             _ => UIStrings.Servers_NoResponse,
         };
 
-    string? Credit(string? upstream) =>
-        Options.CurrentValue.Upstreams.FirstOrDefault(u => string.Equals(u.Name, upstream, StringComparison.OrdinalIgnoreCase))?.Attribution is { Length: > 0 } credit ? credit : null;
+    string? Credit(GameServerRecord record) =>
+        Upstreams.Credits([record], Options.CurrentValue.Upstreams, Time.GetUtcNow()) is { Count: > 0 } credits ? string.Join(" · ", credits) : null;
 
     static string QueryText(ServerQueryState? state, DateTimeOffset now) => state switch
     {
@@ -245,7 +241,7 @@
         if (row.Record.Origin is { } origin)
             yield return new(row.Record.Source == ServerSource.Peer ? UIStrings.Servers_Summary_OriginNode : UIStrings.Servers_Summary_Origin, origin);
 
-        if (row.Record.Source == ServerSource.Upstream && Credit(row.Record.Origin) is { } credit)
+        if (Credit(row.Record) is { } credit)
             yield return new(UIStrings.Servers_Summary_Credit, credit);
 
         yield return new(UIStrings.Servers_Summary_LastSeen, Format.Relative(row.Record.LastSeen, now));

@@ -179,8 +179,8 @@ public sealed class RadarRelay : BackgroundService
                 await _server.StopAsync(CancellationToken.None);
 
                 var error = ex.SocketErrorCode == SocketError.AddressAlreadyInUse
-                    ? $"Port {settings.Port} is already in use by another program (a LANCommander Relay plugin on the same machine uses 41300 too)."
-                    : $"Couldn't listen on port {settings.Port}: {ex.Message}";
+                    ? string.Format(RelayStrings.Error_PortInUse, settings.Port)
+                    : string.Format(RelayStrings.Error_CouldNotListen, settings.Port, ex.Message);
 
                 _logger.LogError(ex, "The relay couldn't start on port {Port}", settings.Port);
                 Add(LogLevel.Error, error);
@@ -190,7 +190,7 @@ public sealed class RadarRelay : BackgroundService
 
             StartedOn = _time.GetUtcNow();
             _logger.LogInformation("Interposer relay on tcp+udp/{Port} ({Access})", _server.TcpEndPoint?.Port, settings.Access);
-            Add(LogLevel.Information, $"Relay started on port {_server.TcpEndPoint?.Port}");
+            Add(LogLevel.Information, string.Format(RelayStrings.Activity_Started, _server.TcpEndPoint?.Port));
             SetState(RelayState.Running, null);
         }
         finally
@@ -222,7 +222,7 @@ public sealed class RadarRelay : BackgroundService
 
         StartedOn = null;
         await _server.StopAsync(CancellationToken.None);
-        Add(LogLevel.Information, "Relay stopped");
+        Add(LogLevel.Information, RelayStrings.Activity_Stopped);
     }
 
     private void SetState(RelayState state, string? error)
@@ -234,18 +234,20 @@ public sealed class RadarRelay : BackgroundService
 
     private void OnJoined(object? sender, RelayClientEventArgs e)
     {
-        Add(LogLevel.Information, $"{Who(e.Client)} joined {e.Client.Network} as {e.Client.VirtualAddress}");
+        Add(LogLevel.Information, string.Format(RelayStrings.Activity_Joined, Who(e.Client), e.Client.Network, e.Client.VirtualAddress));
         Changed?.Invoke();
     }
 
     private void OnLeft(object? sender, RelayClientEventArgs e)
     {
-        Add(LogLevel.Information, $"{Who(e.Client)} left {e.Client.Network}{(e.Reason is { Length: > 0 } reason ? $" ({reason})" : "")}");
+        Add(LogLevel.Information, e.Reason is { Length: > 0 } reason
+            ? string.Format(RelayStrings.Activity_LeftWithReason, Who(e.Client), e.Client.Network, reason)
+            : string.Format(RelayStrings.Activity_Left, Who(e.Client), e.Client.Network));
         Changed?.Invoke();
     }
 
     private static string Who(RelayClientInfo client) =>
-        client.State is RelayMember { UserName: { } user, Issuer: { } issuer } ? $"{client.PlayerName} ({user} on {issuer})" : client.PlayerName;
+        client.State is RelayMember { UserName: { } user, Issuer: { } issuer } ? string.Format(RelayStrings.Activity_Member, client.PlayerName, user, issuer) : client.PlayerName;
 
     private void Add(LogLevel level, string message)
     {
@@ -270,7 +272,7 @@ public sealed class RadarRelay : BackgroundService
 
             if (!result.Allowed)
             {
-                relay.Add(LogLevel.Warning, $"Refused {request.PlayerName} from {request.RemoteEndPoint.Address}: {result.Message}");
+                relay.Add(LogLevel.Warning, string.Format(RelayStrings.Activity_Refused, request.PlayerName, request.RemoteEndPoint.Address, result.Message));
                 relay.Changed?.Invoke();
             }
 

@@ -32,7 +32,7 @@ public static class SiteLocalization
     private static List<CultureInfo> FindCultures()
     {
         var cultures = new List<CultureInfo> { CultureInfo.GetCultureInfo(NeutralCulture) };
-        var satellites = new[] { typeof(SiteStrings).Assembly, typeof(UIStrings).Assembly }
+        var satellites = new[] { typeof(SiteStrings).Assembly, typeof(UIStrings).Assembly, typeof(Relay.RelayStrings).Assembly, typeof(Federation.FederationStrings).Assembly }
             .Select(a => a.GetName().Name + ".resources.dll")
             .ToList();
         var root = AppContext.BaseDirectory;

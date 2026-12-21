@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Neutral (English) text of the relay's status and activity list, on the admin Relay page. Each entry becomes a property of the generated class of the same name as this file.
+    Values with {0}, {1}... are format strings: the comment says what goes in them. Translate by
+    copying this file to <name>.<culture>.resx (e.g. .de.resx) and changing the values; keep the names.
+  -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="Activity.Started" xml:space="preserve">
+    <value>Relay started on port {0}</value>
+    <comment>{0} is the port.</comment>
+  </data>
+  <data name="Activity.Stopped" xml:space="preserve">
+    <value>Relay stopped</value>
+  </data>
+  <data name="Activity.Joined" xml:space="preserve">
+    <value>{0} joined {1} as {2}</value>
+    <comment>{0} is the player (Activity.Member for signed-in players), {1} the network, {2} their virtual address.</comment>
+  </data>
+  <data name="Activity.Left" xml:space="preserve">
+    <value>{0} left {1}</value>
+    <comment>{0} is the player, {1} the network.</comment>
+  </data>
+  <data name="Activity.LeftWithReason" xml:space="preserve">
+    <value>{0} left {1} ({2})</value>
+    <comment>{0} is the player, {1} the network, {2} the reason the relay gave.</comment>
+  </data>
+  <data name="Activity.Member" xml:space="preserve">
+    <value>{0} ({1} on {2})</value>
+    <comment>A signed-in player: {0} is the player name, {1} the user name, {2} the server that signed them in.</comment>
+  </data>
+  <data name="Activity.Refused" xml:space="preserve">
+    <value>Refused {0} from {1}: {2}</value>
+    <comment>{0} is the player name, {1} their address, {2} why.</comment>
+  </data>
+  <data name="Error.PortInUse" xml:space="preserve">
+    <value>Port {0} is already in use by another program (a LANCommander Relay plugin on the same machine uses 41300 too).</value>
+    <comment>{0} is the port.</comment>
+  </data>
+  <data name="Error.CouldNotListen" xml:space="preserve">
+    <value>Couldn't listen on port {0}: {1}</value>
+    <comment>{0} is the port, {1} the system's error message.</comment>
+  </data>
+</root>

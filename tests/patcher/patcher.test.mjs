@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import {
-    analyze, applyPatch, parsePe, peChecksum, sectionAt, md5, crc32, sha1, sha256, sha256Pure, formatLog, isValidDomain, DEFAULT_RULES,
+    analyze, applyPatch, byteDiff, parsePe, peChecksum, sectionAt, md5, crc32, sha1, sha256, sha256Pure, formatLog, isValidDomain, DEFAULT_RULES,
 } from '../../src/LANCommander.Radar/wwwroot/js/patcher.js';
 
 const ascii = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0));
@@ -108,6 +108,60 @@ test('same-length domains are swapped in place and the PE checksum is recomputed
     }
 
     assert.match(result.log, /PE checksum: 0x00001234 -> 0x/);
+});
+
+test('byteDiff groups changed rows into hunks with context', () => {
+    const original = buildPe({ strings: ['%s.master.gamespy.com', 'peerchat.gamespy.com'] });
+    const report = analyze(original, 'game.exe', config());
+    const result = applyPatch(original, report);
+    const diff = byteDiff(original, result.bytes);
+
+    // The checksum in the headers and the two strings in .rdata: two hunks.
+    assert.equal(diff.hunks.length, 2);
+    assert.equal(diff.hiddenRows, 0);
+
+    const [checksumHunk, stringHunk] = diff.hunks;
+    const checksumRow = checksumHunk.rows.find((r) => r.changed.length > 0);
+
+    assert.ok(report.pe.checksumOffset >= checksumHunk.start && report.pe.checksumOffset < checksumHunk.end);
+    assert.ok(checksumRow.changed.every((i) => checksumRow.offset + i >= report.pe.checksumOffset && checksumRow.offset + i < report.pe.checksumOffset + 4));
+
+    // Rows are 16 bytes and aligned; one row of context either side.
+    assert.ok(stringHunk.rows.every((r) => r.offset % 16 === 0 && r.before.length === 16));
+    assert.equal(stringHunk.rows[0].changed.length, 0);
+    assert.equal(stringHunk.rows.at(-1).changed.length, 0);
+
+    // Every changed byte in the file is in a row, marked.
+    let marked = 0;
+
+    for (const hunk of diff.hunks)
+        for (const row of hunk.rows)
+            for (const i of row.changed) {
+                assert.notEqual(row.before[i], row.after[i]);
+                marked++;
+            }
+
+    assert.equal(marked, result.changedBytes);
+});
+
+test('byteDiff merges nearby changes, caps rows and skips files that changed length', () => {
+    const before = new Uint8Array(256);
+    const after = before.slice();
+
+    after[0x10] = 1;
+    after[0x30] = 1; // two rows apart: the context rows meet
+    after[0xf0] = 1;
+
+    const diff = byteDiff(before, after);
+
+    assert.deepEqual(diff.hunks.map((h) => [h.start, h.end]), [[0x00, 0x50], [0xe0, 0x100]]);
+
+    const capped = byteDiff(before, after, { maxRows: 2 });
+
+    assert.equal(capped.hunks.length, 1);
+    assert.equal(capped.hiddenRows, 2);
+    assert.equal(byteDiff(before, new Uint8Array(255)), null);
+    assert.deepEqual(byteDiff(before, before.slice()).hunks, []);
 });
 
 test('peChecksum ignores the checksum field itself', () => {

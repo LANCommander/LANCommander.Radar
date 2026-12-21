@@ -34,3 +34,46 @@ public static class PatchRules
     /// <summary>The rules as the <c>&lt;radar-patcher data-rules&gt;</c> attribute takes them.</summary>
     public static string ToJson() => JsonSerializer.Serialize(All, Json);
 }
+
+/// <summary>
+/// The patcher's own text (buttons, warnings, statuses): the <c>Patcher.Ui.*</c> strings in
+/// SiteStrings.resx, which patcher.js's <c>TEXT</c> has in English under the same names in camelCase
+/// (<c>Patcher.Ui.DropTitle</c> is <c>dropTitle</c>).
+/// </summary>
+public static class PatcherText
+{
+    public const string Prefix = "Patcher.Ui.";
+
+    /// <summary>The names of the strings, in their resx form.</summary>
+    public static IReadOnlyList<string> Keys { get; } = FindKeys();
+
+    /// <summary>The strings in the request's language, as the <c>&lt;radar-patcher data-text&gt;</c> attribute takes them.</summary>
+    public static string ToJson()
+    {
+        var text = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        foreach (var key in Keys)
+        {
+            if (SiteStrings.ResourceManager.GetString(key, SiteStrings.Culture) is { } value)
+                text[ScriptName(key)] = value;
+        }
+
+        return JsonSerializer.Serialize(text);
+    }
+
+    /// <summary><c>Patcher.Ui.DropTitle</c> → <c>dropTitle</c>.</summary>
+    public static string ScriptName(string key) =>
+        char.ToLowerInvariant(key[Prefix.Length]) + key[(Prefix.Length + 1)..];
+
+    private static List<string> FindKeys()
+    {
+        var neutral = SiteStrings.ResourceManager.GetResourceSet(System.Globalization.CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: false);
+
+        return neutral is null
+            ? []
+            : [.. neutral.Cast<System.Collections.DictionaryEntry>()
+                .Select(e => (string)e.Key)
+                .Where(k => k.StartsWith(Prefix, StringComparison.Ordinal))
+                .Order(StringComparer.Ordinal)];
+    }
+}

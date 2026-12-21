@@ -10,7 +10,7 @@
     @((MarkupString)string.Format(SiteStrings.Patcher_Lede, Html(Site.Value.PatchDomain ?? SiteStrings.Patcher_LedeNoDomain)))
 </p>
 
-<radar-patcher data-domain="@Site.Value.PatchDomain" data-rules="@PatchRules.ToJson()" data-guides-url="/guides"></radar-patcher>
+<radar-patcher data-domain="@Site.Value.PatchDomain" data-rules="@PatchRules.ToJson()" data-text="@PatcherText.ToJson()" data-guides-url="/guides"></radar-patcher>
 <noscript><p class="callout warning">@SiteStrings.Patcher_NeedsJavaScript</p></noscript>
 
 <div class="details-grid" style="margin-top: 32px;">

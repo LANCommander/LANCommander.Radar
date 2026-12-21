@@ -177,6 +177,8 @@ public sealed class UpstreamPollingService(
             if (cached.FetchedAt + ttl <= now || !upstream.Games.Contains(game, StringComparer.OrdinalIgnoreCase))
                 continue;
 
+            var keys = new List<ServerKey>(cached.Servers.Count);
+
             foreach (var server in cached.Servers)
             {
                 if (server.ToServer(game) is not { } entry)
@@ -185,9 +187,13 @@ public sealed class UpstreamPollingService(
                 var record = GameServerRecord.Create(client.RegistryProtocol, entry.Game, entry.EndPoint, ServerSource.Upstream, upstream.Name, now, ttl, entry.Properties)
                     with { LastSeen = cached.FetchedAt, ExpiresAt = cached.FetchedAt + ttl };
 
+                keys.Add(record.Key);
+
                 if (registry.Upsert(record))
                     restored++;
             }
+
+            status.RecordListing(upstream.Name, game, keys, cached.FetchedAt + ttl);
 
             status.Record(new UpstreamPollResult(upstream.Name, game, cached.FetchedAt, TimeSpan.Zero, cached.Servers.Count, null));
         }
@@ -296,6 +302,8 @@ public sealed class UpstreamPollingService(
 
             registry.Upsert(GameServerRecord.Create(client.RegistryProtocol, server.Game, server.EndPoint, ServerSource.Upstream, upstream.Name, now, ttl, properties));
         }
+
+        status.RecordListing(upstream.Name, game, servers.Select(s => ServerKey.Create(client.RegistryProtocol, s.Game, s.EndPoint)), now + ttl);
 
         snapshot.Games[game] = new CachedUpstreamGame
         {

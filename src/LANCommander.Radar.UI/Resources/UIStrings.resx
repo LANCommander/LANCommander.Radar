@@ -78,7 +78,7 @@
     <value>Syncing</value>
   </data>
   <data name="Health.Failing" xml:space="preserve">
-    <value>Failing</value>
+    <value>Fail</value>
   </data>
   <data name="Health.Pending" xml:space="preserve">
     <value>Pending</value>
@@ -151,7 +151,7 @@
     <value>Servers</value>
   </data>
   <data name="Servers.Subtitle" xml:space="preserve">
-    <value>Listings this node hands to game browsers</value>
+    <value>Discovered or reported servers</value>
   </data>
   <data name="Servers.Live" xml:space="preserve">
     <value>Live</value>
@@ -351,14 +351,14 @@
     <value>Without keys</value>
   </data>
   <data name="Games.Subtitle" xml:space="preserve">
-    <value>{0} games, {1} with secret keys</value>
+    <value>{0} games</value>
     <comment>{0}: number of games; {1}: number of games with secret keys</comment>
   </data>
   <data name="Overview.Title" xml:space="preserve">
     <value>Overview</value>
   </data>
   <data name="Overview.Subtitle" xml:space="preserve">
-    <value>Servers this node lists, where they come from, and the clients browsing them</value>
+    <value>Statistics about reported servers and active clients</value>
   </data>
   <data name="Overview.ServersListed" xml:space="preserve">
     <value>Servers listed</value>
@@ -380,10 +380,10 @@
     <value>From upstreams</value>
   </data>
   <data name="Overview.BusiestGames" xml:space="preserve">
-    <value>Busiest games</value>
+    <value>Busiest Games</value>
   </data>
   <data name="Overview.BusiestGames.Subtitle" xml:space="preserve">
-    <value>by servers listed</value>
+    <value>by server count</value>
   </data>
   <data name="Overview.Chart.Servers" xml:space="preserve">
     <value>Servers</value>
@@ -414,7 +414,7 @@
     <value>Dropped, last hour</value>
   </data>
   <data name="Overview.ListRequests" xml:space="preserve">
-    <value>List requests</value>
+    <value>List Requests</value>
   </data>
   <data name="Overview.ListRequests.Subtitle" xml:space="preserve">
     <value>per hour, last 24 hours</value>
@@ -423,10 +423,10 @@
     <value>Requests</value>
   </data>
   <data name="Overview.NoListRequests" xml:space="preserve">
-    <value>No list requests yet</value>
+    <value>No list requests</value>
   </data>
   <data name="Overview.ClientsByProtocol" xml:space="preserve">
-    <value>Clients by protocol</value>
+    <value>Clients By Protocol</value>
   </data>
   <data name="Overview.ClientsByProtocol.Subtitle" xml:space="preserve">
     <value>last 24 hours</value>
@@ -435,13 +435,13 @@
     <value>Clients</value>
   </data>
   <data name="Overview.NoClients" xml:space="preserve">
-    <value>No clients yet</value>
+    <value>No clients</value>
   </data>
   <data name="Overview.Upstreams" xml:space="preserve">
     <value>Upstreams</value>
   </data>
   <data name="Overview.ViewAll" xml:space="preserve">
-    <value>View all</value>
+    <value>View All</value>
   </data>
   <data name="Overview.NoUpstreams" xml:space="preserve">
     <value>No upstreams configured</value>
@@ -468,7 +468,7 @@
     <value>This node neither shares its servers nor receives other nodes'.</value>
   </data>
   <data name="Overview.NoPeers" xml:space="preserve">
-    <value>No peers yet</value>
+    <value>No Peers</value>
   </data>
   <data name="Overview.NoPeers.Description" xml:space="preserve">
     <value>Node {0} has no peers. Add one in configuration to join a network.</value>
@@ -494,7 +494,7 @@
     <value>None configured</value>
   </data>
   <data name="Overview.Upstreams.Failing" xml:space="preserve">
-    <value>{0} failing</value>
+    <value>{0} failed</value>
     <comment>{0}: number of failing upstreams</comment>
   </data>
   <data name="Overview.Upstreams.Enabled" xml:space="preserve">
@@ -679,7 +679,7 @@
     <value>Latest polls</value>
   </data>
   <data name="Upstreams.Polls.Subtitle" xml:space="preserve">
-    <value>The most recent pull of each game from each upstream</value>
+    <value>Live view of upstream server polling</value>
   </data>
   <data name="Upstreams.Polls.Empty" xml:space="preserve">
     <value>Nothing polled yet</value>
@@ -875,7 +875,7 @@
     <value>Federation</value>
   </data>
   <data name="Federation.Subtitle" xml:space="preserve">
-    <value>Sharing server listings with other Radar nodes</value>
+    <value>Share server listings with other Radar nodes</value>
   </data>
   <data name="Federation.Enabled" xml:space="preserve">
     <value>Enabled</value>
@@ -919,7 +919,7 @@
     <value>This node</value>
   </data>
   <data name="Federation.Node.Subtitle" xml:space="preserve">
-    <value>Peers identify this node by its id, derived from its public key</value>
+    <value>Peers identify this node by its ID</value>
   </data>
   <data name="Federation.Node.Column.Property" xml:space="preserve">
     <value>Property</value>
@@ -973,7 +973,7 @@
     <value>Origin nodes</value>
   </data>
   <data name="Federation.Origins.Subtitle" xml:space="preserve">
-    <value>Nodes whose servers are listed here, directly or relayed through a peer</value>
+    <value>Other nodes, added directly or relayed through a peer.</value>
   </data>
   <data name="Federation.Origins.Empty" xml:space="preserve">
     <value>No servers received from other nodes yet</value>
@@ -997,10 +997,10 @@
     <value>Servers</value>
   </data>
   <data name="Federation.Node.NodeId" xml:space="preserve">
-    <value>Node id</value>
+    <value>Node ID</value>
   </data>
   <data name="Federation.Node.PublicKey" xml:space="preserve">
-    <value>Public key</value>
+    <value>Public Key</value>
   </data>
   <data name="Federation.Node.PublicUrl" xml:space="preserve">
     <value>Public URL</value>
@@ -1019,7 +1019,7 @@
     <comment>{0}: number of trusted origins</comment>
   </data>
   <data name="Federation.Node.Discovery" xml:space="preserve">
-    <value>Peer discovery</value>
+    <value>Peer Discovery</value>
   </data>
   <data name="Federation.Node.Discovery.On" xml:space="preserve">
     <value>On, up to {0} peers</value>
@@ -1039,7 +1039,7 @@
     <value>Settings</value>
   </data>
   <data name="Settings.Subtitle" xml:space="preserve">
-    <value>How this node runs</value>
+    <value>Configure this node</value>
   </data>
   <data name="Settings.PendingRestart.Title" xml:space="preserve">
     <value>Restart to apply</value>
@@ -1809,7 +1809,7 @@
     <value>Relay</value>
   </data>
   <data name="Relay.Subtitle" xml:space="preserve">
-    <value>Games running under the LANCommander Interposer join a virtual LAN through the node, and lobby games relay their races through it</value>
+    <value>Host a LANCommander virtual LAN on this node by relaying game traffic.</value>
   </data>
   <data name="Relay.State.Running" xml:space="preserve">
     <value>Running</value>
@@ -1827,7 +1827,7 @@
     <value>The Interposer relay is off</value>
   </data>
   <data name="Relay.Off.Text" xml:space="preserve">
-    <value>Turn it on below. It carries players' game traffic, so it uses the node's bandwidth in a way a master server doesn't. Open its port for both TCP and UDP.</value>
+    <value>Turn it on below. Players will be able to route their game traffic through this node. Open its port for both TCP and UDP.</value>
   </data>
   <data name="Relay.Stat.Players" xml:space="preserve">
     <value>Games connected</value>
@@ -1860,7 +1860,7 @@
     <value>Connected games</value>
   </data>
   <data name="Relay.Clients.Subtitle" xml:space="preserve">
-    <value>Each game's player, network and address on the virtual LAN. A removed game is told why, and stays out until it's restarted.</value>
+    <value>Each game's player, network and address on the virtual LAN.</value>
   </data>
   <data name="Relay.Clients.Empty" xml:space="preserve">
     <value>No games are connected.</value>

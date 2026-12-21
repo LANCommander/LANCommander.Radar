@@ -189,6 +189,7 @@ public class SiteTests
             Opts.Catalog(new GameDefinition { Protocol = "gamespy", Name = "bfield1942", DisplayName = "Battlefield 1942" }),
             Opts.Monitor(new RadarOptions()),
             Options.Create(new SiteOptions { CacheSeconds = cacheSeconds }),
+            new UpstreamStatusTracker(),
             time);
 
         return (directory, registry, time);
@@ -283,6 +284,25 @@ public class SiteTests
         Assert.Equal(PatchRules.All.Count, json.RootElement.GetArrayLength());
         Assert.Equal("gamespy.com", json.RootElement[0].GetProperty("find").GetString());
         Assert.True(json.RootElement[0].GetProperty("enabled").GetBoolean());
+    }
+
+    [Fact]
+    public void PatcherText_MatchesThePatchersDefaults()
+    {
+        // The page passes the Patcher.Ui.* strings to the patcher; its TEXT should have each, and no others.
+        var script = File.ReadAllText(Path.Combine(RepoRoot(), "src", "LANCommander.Radar", "wwwroot", "js", "patcher.js"));
+        var start = script.IndexOf("export const TEXT = {", StringComparison.Ordinal);
+        var block = script[start..script.IndexOf("\n};", start, StringComparison.Ordinal)];
+        var scriptKeys = System.Text.RegularExpressions.Regex.Matches(block, @"^    (\w+):", System.Text.RegularExpressions.RegexOptions.Multiline)
+            .Select(m => m.Groups[1].Value)
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.NotEmpty(PatcherText.Keys);
+        Assert.Equal(scriptKeys, PatcherText.Keys.Select(PatcherText.ScriptName).Order(StringComparer.Ordinal).ToList());
+
+        using var json = JsonDocument.Parse(PatcherText.ToJson());
+        Assert.Equal(PatcherText.Keys.Count, json.RootElement.EnumerateObject().Count());
     }
 
     private static string RepoRoot()

@@ -9,6 +9,10 @@
   <ItemGroup>
     <PackageReference Include="LANCommander.Interposer.Relay" />
   </ItemGroup>
+  <PropertyGroup>
+    <!-- The relay's status and activity text: Resources/RelayStrings.resx (see Directory.Build.targets) -->
+    <LocalizedStrings>RelayStrings</LocalizedStrings>
+  </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="LANCommander.Radar.Tests" />
   </ItemGroup>

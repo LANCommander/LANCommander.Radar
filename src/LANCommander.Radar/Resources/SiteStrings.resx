@@ -353,10 +353,10 @@
     <value>Patcher · LANCommander Radar</value>
   </data>
   <data name="Patcher.Heading" xml:space="preserve">
-    <value>Patch a game</value>
+    <value>Patcher</value>
   </data>
   <data name="Patcher.Lede" xml:space="preserve">
-    <value>Many games have their master server's hostname built into the executable. Drop the file here and your browser rewrites those hostnames to point at {0}, then hands you the patched copy. &lt;strong&gt;The file never leaves your computer.&lt;/strong&gt; Nothing is uploaded, and you get a log of every string found and changed, with hashes of the file before and after.</value>
+    <value>Many games will have the master server hardcoded into its executable. This tool will automatically patch any selected executable or config file to point at this Radar node. The patching is done in browser and a detailed log explains what was done to patch the asset.</value>
     <comment>HTML. {0}: this node's patch domain, or Patcher_LedeNoDomain.</comment>
   </data>
   <data name="Patcher.LedeNoDomain" xml:space="preserve">
@@ -367,27 +367,27 @@
     <value>The patcher runs in your browser and needs JavaScript.</value>
   </data>
   <data name="Patcher.ChangesHeading" xml:space="preserve">
-    <value>What it changes</value>
+    <value>How it Works</value>
   </data>
   <data name="Patcher.ChangesText" xml:space="preserve">
-    <value>It looks for whole domains such as &lt;code&gt;gamespy.com&lt;/code&gt; and &lt;code&gt;activision.com&lt;/code&gt; and swaps in the new domain, keeping the rest of the hostname: &lt;code&gt;%s.master.gamespy.com&lt;/code&gt; becomes &lt;code&gt;%s.master.{0}&lt;/code&gt;. In an executable a string can't grow, so the new domain must be no longer than the old one; the rest of the string moves up and the freed bytes become zeros, so nothing else in the file moves. Settings files (INI and the like) are edited as text.</value>
+    <value>The patcher will look for any common domain and replace it with the specified host. It works by doing a binary scan, looking for ASCII, UTF-8, and UTF-16 wide characters with both little and big endian encoding. When patching binary files, the new domain must be no longer than the hardcoded one. Config files are edited as text.</value>
     <comment>HTML. {0}: the patch domain (or a placeholder domain). Keep %s as it is.</comment>
   </data>
   <data name="Patcher.ChecksumText" xml:space="preserve">
-    <value>If the executable carries a checksum, it's recalculated. A digital signature can't be kept: the patched file is unsigned, which Windows allows for games.</value>
+    <value>If the binary is a Windows Portable Executable (PE), its checksum will be recalculated. This will invalidate any digital signature on the executable and it may get flagged by SmartScreen or other anti-malware tools.</value>
   </data>
   <data name="Patcher.BeforeHeading" xml:space="preserve">
     <value>Before you start</value>
   </data>
   <data name="Patcher.BeforeKeepCopy" xml:space="preserve">
-    <value>Keep a copy of the original file. The download has the same name.</value>
+    <value>Backup the original file. This tool will not be able to revert the changes.</value>
   </data>
   <data name="Patcher.BeforeWhichFiles" xml:space="preserve">
-    <value>Patch the files the game actually loads. For GameSpy games that's usually the game's main &lt;code&gt;.exe&lt;/code&gt;, sometimes a &lt;code&gt;.dll&lt;/code&gt; beside it. The dedicated server has its own executable.</value>
+    <value>Identify all files that might reference the hardcoded master server. This is commonly either the main &lt;code&gt;.exe&lt;/code&gt; or a &lt;code&gt;.dll&lt;/code&gt; next to it.</value>
     <comment>HTML.</comment>
   </data>
   <data name="Patcher.BeforeCopyProtection" xml:space="preserve">
-    <value>Copy-protected executables (SafeDisc, SecuROM) keep their strings encrypted, and so can't be patched. The patcher warns when it sees one; use a &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt; instead.</value>
+    <value>Copy-protected executables (SafeDisc, SecuROM) may have their strings encrypted. This will prevent the patch from applying. The tools has the ability to discover this. In these cases, you will have to use Interposer, edit your hosts file, or redirect DNS some other way.</value>
     <comment>HTML. Keep the link's href.</comment>
   </data>
   <data name="Patcher.BeforeDnsDomain" xml:space="preserve">
@@ -395,19 +395,19 @@
     <comment>{0}: this node's patch domain.</comment>
   </data>
   <data name="Patcher.BeforeDnsNoDomain" xml:space="preserve">
-    <value>The new hostnames have to resolve to a Radar node: use a domain with a wildcard DNS record (*.your-domain) pointing at your node.</value>
+    <value></value>
   </data>
   <data name="Patcher.BeforeAntivirus" xml:space="preserve">
-    <value>Some antivirus programs distrust a changed executable. The log lists every byte range changed, so you can check it yourself.</value>
+    <value></value>
   </data>
   <data name="Guide.Index.PageTitle" xml:space="preserve">
     <value>Guides · LANCommander Radar</value>
   </data>
   <data name="Guide.Index.Heading" xml:space="preserve">
-    <value>Pointing games at Radar</value>
+    <value>Guides</value>
   </data>
   <data name="Guide.Index.Lede" xml:space="preserve">
-    <value>A game finds its master server by a hostname, either in a settings file or built into the game. Settings are the easy case: change one line. Built-in hostnames need the executable &lt;a href="/patcher"&gt;patched&lt;/a&gt;, or the old hostnames redirected in your &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt;.</value>
+    <value>In order to find servers using Radar, you will have to patch your game. In some cases, this can be done by just modifying a config file. In other cases, you might have to modify the game's binary, and in rare cases you will have to redirect DNS requests. Below are a set of guides curated for specific games.</value>
     <comment>HTML. Keep the links' hrefs.</comment>
   </data>
   <data name="Guide.Index.AnswersAs" xml:space="preserve">
@@ -433,22 +433,22 @@
     <comment>HTML. Keep the links' hrefs.</comment>
   </data>
   <data name="Guide.GameSpy.Title" xml:space="preserve">
-    <value>GameSpy games</value>
+    <value>GameSpy</value>
   </data>
   <data name="Guide.GameSpy.Summary" xml:space="preserve">
-    <value>The hundreds of titles built on GameSpy's SDK: which hostnames they use, and patching them.</value>
+    <value>Hundreds of games used the GameSpy SDK for multiplayer server discovery and P2P hosting. This generic guide will walk you through the different ways games can be patched to use Radar.</value>
   </data>
   <data name="Guide.HostsFile.Title" xml:space="preserve">
-    <value>Any game: the hosts file</value>
+    <value>Hosts File</value>
   </data>
   <data name="Guide.HostsFile.Summary" xml:space="preserve">
-    <value>Point a game's built-in hostnames at a node without changing the game. Works for copy-protected executables too.</value>
+    <value>Make any game use Radar by redirecting requests using your system's hosts file.</value>
   </data>
   <data name="Guide.Battlefield1942.Title" xml:space="preserve">
     <value>Battlefield 1942</value>
   </data>
   <data name="Guide.Battlefield1942.Summary" xml:space="preserve">
-    <value>The 1.61 client and dedicated server.</value>
+    <value>Patch the game's client and dedicated server to point at Radar.</value>
   </data>
   <data name="Guide.CallOfDuty.Title" xml:space="preserve">
     <value>Call of Duty and United Offensive</value>
@@ -580,7 +580,7 @@
     <comment>What the patcher's gamespy.com rule covers.</comment>
   </data>
   <data name="Patcher.Rule.OpenSpy" xml:space="preserve">
-    <value>Games already patched for OpenSpy</value>
+    <value>Games previously patched for OpenSpy</value>
     <comment>What the patcher's openspy.net rule covers.</comment>
   </data>
   <data name="Patcher.Rule.Activision" xml:space="preserve">
@@ -604,11 +604,11 @@
     <comment>What the patcher's epicgames.com rule covers.</comment>
   </data>
   <data name="Patcher.Rule.Mta" xml:space="preserve">
-    <value>MTA:SA's master, in the server's deathmatch module. The whole host becomes the domain</value>
+    <value>MTA:SA's master, in the server's deathmatch module</value>
     <comment>What the patcher's master.multitheftauto.com rule covers.</comment>
   </data>
   <data name="Patcher.Rule.Warband" xml:space="preserve">
-    <value>Mount &amp; Blade: Warband's master, in mb_warband_dedicated.exe. The whole host becomes the domain</value>
+    <value>Mount &amp; Blade: Warband's master</value>
     <comment>What the patcher's warbandmain.taleworlds.com rule covers.</comment>
   </data>
   <data name="Layout.NavLabel" xml:space="preserve">
@@ -651,7 +651,7 @@
     <comment>{0}: the start of the node's id.</comment>
   </data>
   <data name="Layout.SignOut" xml:space="preserve">
-    <value>sign out</value>
+    <value>Sign Out</value>
   </data>
   <data name="Layout.UnexpectedError" xml:space="preserve">
     <value>Unexpected Error</value>
@@ -687,10 +687,10 @@
     <value>Sign in</value>
   </data>
   <data name="Login.UserName" xml:space="preserve">
-    <value>User name</value>
+    <value>Username</value>
   </data>
   <data name="Login.WrongPassword" xml:space="preserve">
-    <value>Wrong user name or password.</value>
+    <value>Wrong username or password.</value>
   </data>
   <data name="Login.NotAdmin" xml:space="preserve">
     <value>This user isn't an admin, so it can't use this interface.</value>
@@ -713,7 +713,7 @@
     <value>Users</value>
   </data>
   <data name="Users.Subtitle" xml:space="preserve">
-    <value>Who has an account on this node. Admins can sign in to this interface, change every setting and manage users.</value>
+    <value>Manage accounts on this node.</value>
   </data>
   <data name="Users.Column.Admin" xml:space="preserve">
     <value>Admin</value>
@@ -750,14 +750,14 @@
     <value>Added</value>
   </data>
   <data name="Users.Column.LastSignIn" xml:space="preserve">
-    <value>Last sign-in</value>
+    <value>Last Seen</value>
   </data>
   <data name="Users.Never" xml:space="preserve">
     <value>Never</value>
     <comment>Shown when a user has never signed in.</comment>
   </data>
   <data name="Users.You" xml:space="preserve">
-    <value>you</value>
+    <value>me</value>
     <comment>Tag beside the signed-in user's name.</comment>
   </data>
   <data name="Users.ChangePasswordLabel" xml:space="preserve">
@@ -1425,5 +1425,231 @@
   </data>
   <data name="Guide.Ut2004.NoteQueryPort" xml:space="preserve">
     <value>Players' scores, pings and teams come from the server's own query port (game port + 1), so open it as well as the game port.</value>
+  </data>
+  <data name="Patcher.Ui.PrivacyStrong" xml:space="preserve">
+    <value>Uploaded files never leave your computer.</value>
+    <comment>Bold lead-in of the privacy note; Patcher.Ui.PrivacyText follows it.</comment>
+  </data>
+  <data name="Patcher.Ui.PrivacyText" xml:space="preserve">
+    <value>Any files uploaded here are read and patched through your browser. The original executable is not uploaded and the patched version is not downloaded from an external source.</value>
+  </data>
+  <data name="Patcher.Ui.DomainPlaceholder" xml:space="preserve">
+    <value>master.example.org</value>
+  </data>
+  <data name="Patcher.Ui.DomainAria" xml:space="preserve">
+    <value>Domain to point games at</value>
+  </data>
+  <data name="Patcher.Ui.PointGamesAt" xml:space="preserve">
+    <value>Replace with host</value>
+  </data>
+  <data name="Patcher.Ui.DomainLength" xml:space="preserve">
+    <value>{0} characters</value>
+  </data>
+  <data name="Patcher.Ui.DomainInvalid" xml:space="preserve">
+    <value>Not a valid domain (lowercase letters, digits, hyphens and at least one dot)</value>
+  </data>
+  <data name="Patcher.Ui.DomainEmpty" xml:space="preserve">
+    <value>Enter a domain</value>
+  </data>
+  <data name="Patcher.Ui.HostnamesToReplace" xml:space="preserve">
+    <value>Scan for</value>
+  </data>
+  <data name="Patcher.Ui.TooLongForExecutables" xml:space="preserve">
+    <value>too long for executables</value>
+  </data>
+  <data name="Patcher.Ui.DropAria" xml:space="preserve">
+    <value>Choose files to patch</value>
+  </data>
+  <data name="Patcher.Ui.DropTitle" xml:space="preserve">
+    <value>Drop or Select Files to Patch</value>
+  </data>
+  <data name="Patcher.Ui.DropHint" xml:space="preserve">
+    <value>Support binaries (.exe, .dll, .so) or config files (.ini, .cfg).</value>
+  </data>
+  <data name="Patcher.Ui.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Patcher.Ui.RemoveAria" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
+  <data name="Patcher.Ui.Reading" xml:space="preserve">
+    <value>reading…</value>
+  </data>
+  <data name="Patcher.Ui.ReadError" xml:space="preserve">
+    <value>Couldn't read this file: {0}</value>
+  </data>
+  <data name="Patcher.Ui.HashesBefore" xml:space="preserve">
+    <value>Before</value>
+  </data>
+  <data name="Patcher.Ui.HashesAfter" xml:space="preserve">
+    <value>After</value>
+  </data>
+  <data name="Patcher.Ui.Hashing" xml:space="preserve">
+    <value>Hashing…</value>
+  </data>
+  <data name="Patcher.Ui.Sha1Unavailable" xml:space="preserve">
+    <value>n/a (needs HTTPS)</value>
+  </data>
+  <data name="Patcher.Ui.AlreadyPatched" xml:space="preserve">
+    <value>{0} string(s) in this file already point at {1}.</value>
+    <comment>{0} count, {1} domain.</comment>
+  </data>
+  <data name="Patcher.Ui.NothingToPatch" xml:space="preserve">
+    <value>Nothing to patch: none of the hostnames above appear in this file. The game may keep its master in another file (a DLL or a config file), or in an encrypted section.</value>
+  </data>
+  <data name="Patcher.Ui.SeeGuides" xml:space="preserve">
+    <value>See the guides for other ways to point it at a master.</value>
+  </data>
+  <data name="Patcher.Ui.NothingSelected" xml:space="preserve">
+    <value>Nothing selected</value>
+  </data>
+  <data name="Patcher.Ui.PatchOne" xml:space="preserve">
+    <value>Patch 1 string and download</value>
+  </data>
+  <data name="Patcher.Ui.PatchMany" xml:space="preserve">
+    <value>Patch</value>
+  </data>
+  <data name="Patcher.Ui.Patched" xml:space="preserve">
+    <value>Patched: {0} string(s), {1} bytes changed. The download is named {2}; replace the original with it (keep a backup).</value>
+    <comment>{0} strings, {1} bytes, {2} file name.</comment>
+  </data>
+  <data name="Patcher.Ui.NothingApplied" xml:space="preserve">
+    <value>Nothing was applied.</value>
+  </data>
+  <data name="Patcher.Ui.Log" xml:space="preserve">
+    <value>Log</value>
+  </data>
+  <data name="Patcher.Ui.ChangedBytes" xml:space="preserve">
+    <value>Changed bytes</value>
+    <comment>Heading of the hex diff shown after a binary file is patched.</comment>
+  </data>
+  <data name="Patcher.Ui.ChangedBytesPreview" xml:space="preserve">
+    <value>Bytes that will change</value>
+    <comment>Heading of the hex diff before patching, previewing the selected matches.</comment>
+  </data>
+  <data name="Patcher.Ui.ChangedBytesMore" xml:space="preserve">
+    <value>{0} more changed rows not shown.</value>
+    <comment>Below the hex diff when it was cut short. {0} is a number of 16-byte rows.</comment>
+  </data>
+  <data name="Patcher.Ui.ChangedBytesBefore" xml:space="preserve">
+    <value>before</value>
+    <comment>Tooltip on a hex diff row showing the original bytes.</comment>
+  </data>
+  <data name="Patcher.Ui.DiffPeChecksum" xml:space="preserve">
+    <value>PE checksum</value>
+    <comment>Added to a hex diff block's header when the block holds the executable's checksum field.</comment>
+  </data>
+  <data name="Patcher.Ui.DiffPeChecksumNote" xml:space="preserve">
+    <value>The 4 bytes at {0} are the executable's checksum, recalculated to match the patched file. Windows only enforces it for drivers and system files, but keeping it right means nothing reads the file as corrupted.</value>
+    <comment>Note under the hex diff block that holds the PE checksum. {0} is the field's offset, like 0x00000160.</comment>
+  </data>
+  <data name="Patcher.Ui.ChangedBytesAfter" xml:space="preserve">
+    <value>after</value>
+    <comment>Tooltip on a hex diff row showing the patched bytes.</comment>
+  </data>
+  <data name="Patcher.Ui.CopyLog" xml:space="preserve">
+    <value>Copy log</value>
+  </data>
+  <data name="Patcher.Ui.Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="Patcher.Ui.CopyFailed" xml:space="preserve">
+    <value>Copy failed</value>
+  </data>
+  <data name="Patcher.Ui.DownloadLog" xml:space="preserve">
+    <value>Download log</value>
+  </data>
+  <data name="Patcher.Ui.ColumnRule" xml:space="preserve">
+    <value>Rule</value>
+  </data>
+  <data name="Patcher.Ui.ColumnOffset" xml:space="preserve">
+    <value>Offset</value>
+  </data>
+  <data name="Patcher.Ui.ColumnSection" xml:space="preserve">
+    <value>Section</value>
+  </data>
+  <data name="Patcher.Ui.ColumnEncoding" xml:space="preserve">
+    <value>Encoding</value>
+  </data>
+  <data name="Patcher.Ui.ColumnString" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Patcher.Ui.ColumnStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Patcher.Ui.PatchAria" xml:space="preserve">
+    <value>Patch {0}</value>
+  </data>
+  <data name="Patcher.Ui.CantPatch" xml:space="preserve">
+    <value>can't patch: {0}</value>
+  </data>
+  <data name="Patcher.Ui.RuleOff" xml:space="preserve">
+    <value>rule is off</value>
+  </data>
+  <data name="Patcher.Ui.FormatPe" xml:space="preserve">
+    <value>Windows executable ({0}, {1}{2}, checksum {3}, sections {4})</value>
+    <comment>{0} kind (EXE/DLL), {1} machine, {2} Patcher.Ui.FormatPeBuilt or nothing, {3} checksum, {4} section names.</comment>
+  </data>
+  <data name="Patcher.Ui.FormatPeBuilt" xml:space="preserve">
+    <value>, built {0}</value>
+    <comment>{0} is a UTC timestamp. Starts with the separator.</comment>
+  </data>
+  <data name="Patcher.Ui.FormatText" xml:space="preserve">
+    <value>Text ({0})</value>
+  </data>
+  <data name="Patcher.Ui.FormatBinary" xml:space="preserve">
+    <value>Binary file (not a Windows executable)</value>
+  </data>
+  <data name="Patcher.Ui.WarnSigned" xml:space="preserve">
+    <value>This binary is digitally signed. Patching it will invalidate the signature. Windows will treat it as unsigned and it may be flagged by SmartScreen.</value>
+  </data>
+  <data name="Patcher.Ui.WarnProtected" xml:space="preserve">
+    <value>Its sections suggest {0}. Packed or copy-protected executables keep their code and strings encrypted on disk, so the hostnames may not be visible here, and changing the file may stop it from starting. Check the guides for another way to point this game at a master.</value>
+  </data>
+  <data name="Patcher.Ui.WarnNotPe" xml:space="preserve">
+    <value>This isn't a Windows executable. Strings are still patched in place, but check the result carefully.</value>
+  </data>
+  <data name="Patcher.Ui.WarnNoDomain" xml:space="preserve">
+    <value>Enter the domain to point the game at before patching.</value>
+  </data>
+  <data name="Patcher.Ui.ReasonNoDomain" xml:space="preserve">
+    <value>no valid domain entered</value>
+  </data>
+  <data name="Patcher.Ui.ReasonAlreadyPatched" xml:space="preserve">
+    <value>already points at this domain</value>
+  </data>
+  <data name="Patcher.Ui.ReasonTooLong" xml:space="preserve">
+    <value>"{0}" is {1} characters and "{2}" is {3}: a string can't grow inside an executable</value>
+    <comment>{0} new domain, {1} its length, {2} old domain, {3} its length.</comment>
+  </data>
+  <data name="Patcher.Ui.ReasonNoTerminator" xml:space="preserve">
+    <value>the string has no NUL terminator nearby, so only a domain of the same length can replace it</value>
+  </data>
+  <data name="Patcher.Ui.StatusApplied" xml:space="preserve">
+    <value>applied</value>
+    <comment>Status of a match in the table and log.</comment>
+  </data>
+  <data name="Patcher.Ui.StatusSkipped" xml:space="preserve">
+    <value>skipped: not selected</value>
+  </data>
+  <data name="Patcher.Ui.StatusRefused" xml:space="preserve">
+    <value>refused: {0}</value>
+  </data>
+  <data name="Patcher.Ui.StatusMoved" xml:space="preserve">
+    <value>refused: the file no longer has the domain at this offset</value>
+  </data>
+  <data name="Patcher.Ui.StatusOverlaps" xml:space="preserve">
+    <value>refused: overlaps another match</value>
+  </data>
+  <data name="Patcher.Ui.StatusTooLong" xml:space="preserve">
+    <value>refused: the patched string would be longer than the original</value>
+  </data>
+  <data name="Layout.Api" xml:space="preserve">
+    <value>API</value>
+    <comment>Footer link to the HTTP API reference.</comment>
+  </data>
+  <data name="Guide.HostsFile.WarbandPort" xml:space="preserve">
+    <value>(port 80 on the node)</value>
+    <comment>After Warband's hostname in the hosts-file table.</comment>
   </data>
 </root>

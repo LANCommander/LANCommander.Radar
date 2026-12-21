@@ -58,7 +58,7 @@ public sealed class FederationSyncService(
             if (peer.PinnedNodeId is not null && !string.Equals(peer.PinnedNodeId, info.NodeId, StringComparison.OrdinalIgnoreCase))
             {
                 logger.LogWarning("Peer {Url} presented node id {Actual}, expected {Pinned}; skipping", peer.Url, info.NodeId, peer.PinnedNodeId);
-                peer.LastError = $"Node id {info.NodeId} does not match the pinned id {peer.PinnedNodeId}";
+                peer.LastError = string.Format(FederationStrings.Peer_PinnedIdMismatch, info.NodeId, peer.PinnedNodeId);
                 peers.ReportFailure(peer);
                 return;
             }

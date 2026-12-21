@@ -47,6 +47,7 @@ public sealed class PublicDirectory(
     IGameCatalog catalog,
     IOptionsMonitor<RadarOptions> radar,
     IOptions<SiteOptions> site,
+    UpstreamStatusTracker upstreams,
     TimeProvider time)
 {
     private readonly Lock _lock = new();
@@ -79,20 +80,8 @@ public sealed class PublicDirectory(
     public string GameLabel(string protocol, string game) => catalog.Find(protocol, game)?.DisplayName ?? game;
 
     /// <summary>Credits the upstreams' terms ask for, for those whose listings are among <paramref name="servers"/>.</summary>
-    public IReadOnlyList<string> Credits(IEnumerable<PublicServer> servers)
-    {
-        var origins = servers
-            .SelectMany(s => s.Mirrors.Prepend(s.Record))
-            .Where(r => r.Source == ServerSource.Upstream && r.Origin is not null)
-            .Select(r => r.Origin!)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-        return radar.CurrentValue.Upstreams
-            .Where(u => !string.IsNullOrWhiteSpace(u.Attribution) && origins.Contains(u.Name))
-            .Select(u => u.Attribution!)
-            .Distinct()
-            .ToList();
-    }
+    public IReadOnlyList<string> Credits(IEnumerable<PublicServer> servers) =>
+        upstreams.Credits(servers.SelectMany(s => s.Mirrors.Prepend(s.Record)), radar.CurrentValue.Upstreams, time.GetUtcNow());
 
     /// <summary>A listing by its key, from the snapshot or, for a mirror's address, the registry.</summary>
     public bool TryFind(ServerKey key, out PublicServer server)

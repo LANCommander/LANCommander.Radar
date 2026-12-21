@@ -300,3 +300,94 @@ radar-patcher {
     white-space: pre-wrap;
     word-break: break-all;
 }
+
+.patcher-diff summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.patcher-hunks {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.patcher-hunk {
+    overflow-x: auto;
+    border: 1px solid var(--lc-border-subtle-color, #262626);
+    border-radius: 6px;
+    background: var(--lc-body-background, #141414);
+    font-family: var(--lc-font-mono, ui-monospace, monospace);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.patcher-hunk-header {
+    padding: 2px 10px;
+    border-bottom: 1px solid var(--lc-border-subtle-color, #262626);
+    color: var(--lc-accent-text-color, #4096ff);
+    white-space: pre;
+}
+
+.patcher-hex {
+    width: max-content;
+    min-width: 100%;
+}
+
+.patcher-hex-line {
+    display: flex;
+    gap: 14px;
+    padding: 0 10px;
+    white-space: pre;
+}
+
+.patcher-hex-sign {
+    width: 1ch;
+    user-select: none;
+}
+
+.patcher-hex-offset {
+    color: var(--lc-text-disabled-color, #8c8c8c);
+}
+
+.patcher-hex-context {
+    color: var(--lc-text-disabled-color, #8c8c8c);
+}
+
+.patcher-hex-removed {
+    background: rgba(255, 77, 79, 0.1);
+}
+
+.patcher-hex-added {
+    background: rgba(115, 209, 61, 0.1);
+}
+
+.patcher-hex-removed .patcher-hex-sign {
+    color: #ff7875;
+}
+
+.patcher-hex-added .patcher-hex-sign {
+    color: #73d13d;
+}
+
+.patcher-hex-changed {
+    border-radius: 2px;
+    color: inherit;
+}
+
+.patcher-hex-removed .patcher-hex-changed {
+    background: rgba(255, 77, 79, 0.4);
+}
+
+.patcher-hex-added .patcher-hex-changed {
+    background: rgba(115, 209, 61, 0.4);
+}
+
+.patcher-hunk-note {
+    padding: 4px 10px;
+    border-bottom: 1px solid var(--lc-border-subtle-color, #262626);
+    color: var(--lc-text-disabled-color, #8c8c8c);
+    font-family: var(--lc-font-family, system-ui, sans-serif);
+    white-space: normal;
+}

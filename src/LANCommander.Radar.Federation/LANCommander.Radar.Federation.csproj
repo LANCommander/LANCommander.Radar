@@ -5,6 +5,10 @@
   <ItemGroup>
     <ProjectReference Include="..\LANCommander.Radar.Core\LANCommander.Radar.Core.csproj" />
   </ItemGroup>
+  <PropertyGroup>
+    <!-- Federation statuses the admin views show: Resources/FederationStrings.resx (see Directory.Build.targets) -->
+    <LocalizedStrings>FederationStrings</LocalizedStrings>
+  </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="LANCommander.Radar.Tests" />
   </ItemGroup>

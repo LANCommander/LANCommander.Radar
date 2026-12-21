@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Neutral (English) text of federation statuses shown in the admin views. Each entry becomes a property of the generated class of the same name as this file.
+    Values with {0}, {1}... are format strings: the comment says what goes in them. Translate by
+    copying this file to <name>.<culture>.resx (e.g. .de.resx) and changing the values; keep the names.
+  -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="Peer.PinnedIdMismatch" xml:space="preserve">
+    <value>Node id {0} does not match the pinned id {1}</value>
+    <comment>A peer's last error. {0} is the id it presented, {1} the one pinned for it.</comment>
+  </data>
+</root>
