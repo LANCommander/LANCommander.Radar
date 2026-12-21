@@ -1,4 +1,4 @@
-@page "/admin/users"
+@page "/Admin/Users"
 @using Microsoft.AspNetCore.Components.Authorization
 @using LANCommander.Server.UI.Services
 @inject UserStore UserStore
@@ -110,7 +110,7 @@
         // A new password ends the user's sign-ins, this one included when it's their own: sign in again.
         if (user.Id == _me)
         {
-            Navigation.NavigateTo("/login?returnUrl=" + Uri.EscapeDataString(new Uri(Navigation.Uri).PathAndQuery), forceLoad: true);
+            Navigation.NavigateTo("/Login?returnUrl=" + Uri.EscapeDataString(new Uri(Navigation.Uri).PathAndQuery), forceLoad: true);
             return;
         }
 

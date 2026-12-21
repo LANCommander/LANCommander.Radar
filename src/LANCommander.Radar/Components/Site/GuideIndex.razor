@@ -1,4 +1,4 @@
-@page "/guides"
+@page "/Guides"
 @inject IOptions<SiteOptions> Site
 @inject NavigationManager Navigation
 
@@ -16,7 +16,7 @@
 <div class="card-grid">
     @foreach (var guide in GuideCatalog.All)
     {
-        <a class="site-card site-card-link" href="@($"/guides/{guide.Slug}")">
+        <a class="site-card site-card-link" href="@($"/Guides/{guide.Slug}")">
             <h3>@guide.Title</h3>
             <p>@guide.Summary</p>
             <div class="guide-meta" style="margin: 12px 0 0;">
@@ -31,6 +31,6 @@
     protected override void OnInitialized()
     {
         if (!Site.Value.Tools)
-            Navigation.NavigateTo("/admin");
+            Navigation.NavigateTo("/Admin");
     }
 }

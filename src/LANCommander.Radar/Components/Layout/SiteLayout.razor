@@ -7,7 +7,7 @@
 <div class="site">
     <header class="site-header">
         <div class="site-header-inner">
-            <a class="site-brand" href="@(Site.Value.Home ? "/" : Site.Value.Browser ? "/servers" : "/guides")">
+            <a class="site-brand" href="@(Site.Value.Home ? "/" : Site.Value.Browser ? "/Servers" : "/Guides")">
                 <img src="img/radar-icon.png" alt="" />
                 <span>LANCommander Radar</span>
             </a>
@@ -18,16 +18,16 @@
                 }
                 @if (Site.Value.Browser)
                 {
-                    <a href="/servers" class="@Active("/servers")">@SiteStrings.Layout_Servers</a>
+                    <a href="/Servers" class="@Active("/Servers")">@SiteStrings.Layout_Servers</a>
                 }
                 @if (Site.Value.Tools)
                 {
-                    <a href="/patcher" class="@Active("/patcher")">@SiteStrings.Layout_Patcher</a>
-                    <a href="/guides" class="@Active("/guides")">@SiteStrings.Layout_Guides</a>
+                    <a href="/Patcher" class="@Active("/Patcher")">@SiteStrings.Layout_Patcher</a>
+                    <a href="/Guides" class="@Active("/Guides")">@SiteStrings.Layout_Guides</a>
                 }
             </nav>
             @* A full page load: the admin interface is interactive and behind a sign-in *@
-            <a class="site-admin" href="/admin" data-enhance-nav="false">@SiteStrings.Layout_Admin</a>
+            <a class="site-admin" href="/Admin" data-enhance-nav="false">@SiteStrings.Layout_Admin</a>
         </div>
     </header>
 
@@ -41,7 +41,7 @@
             <span class="site-footer-links">
                 <a href="https://lancommander.app" rel="noopener">LANCommander</a>
                 <a href="https://github.com/LANCommander/LANCommander.Radar" rel="noopener">@SiteStrings.Layout_Source</a>
-                <a href="/api/docs/" data-enhance-nav="false">@SiteStrings.Layout_Api</a>
+                <a href="/Api/Docs/" data-enhance-nav="false">@SiteStrings.Layout_Api</a>
             </span>
         </div>
     </footer>
@@ -55,7 +55,7 @@
         var current = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0];
 
         return exact
-            ? current == path ? "active" : null
-            : current == path || current.StartsWith(path + "/", StringComparison.OrdinalIgnoreCase) ? "active" : null;
+            ? string.Equals(current, path, StringComparison.OrdinalIgnoreCase) ? "active" : null
+            : string.Equals(current, path, StringComparison.OrdinalIgnoreCase) || current.StartsWith(path + "/", StringComparison.OrdinalIgnoreCase) ? "active" : null;
     }
 }

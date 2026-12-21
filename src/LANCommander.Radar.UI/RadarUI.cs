@@ -27,12 +27,12 @@ public sealed class RadarUIOptions
 /// </summary>
 public sealed class RadarLinks(IOptions<RadarUIOptions> options)
 {
-    public const string ServersPath = "servers";
-    public const string GamesPath = "games";
-    public const string UpstreamsPath = "upstreams";
-    public const string FederationPath = "federation";
-    public const string RelayPath = "relay";
-    public const string SettingsPath = "settings";
+    public const string ServersPath = "Servers";
+    public const string GamesPath = "Games";
+    public const string UpstreamsPath = "Upstreams";
+    public const string FederationPath = "Federation";
+    public const string RelayPath = "Relay";
+    public const string SettingsPath = "Settings";
 
     private string Base => options.Value.BasePath.TrimEnd('/');
 

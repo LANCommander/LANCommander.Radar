@@ -271,19 +271,19 @@ public sealed class PluginTests
             Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync($"{root}/admin-only")).StatusCode);
 
             // Before the plugin initializes, the node isn't there to answer.
-            Assert.Equal(HttpStatusCode.ServiceUnavailable, (await http.GetAsync($"{root}/health")).StatusCode);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, (await http.GetAsync($"{root}/Health")).StatusCode);
 
             await app.Services.GetRequiredService<RadarRuntime>().StartNodeAsync(CancellationToken.None);
 
-            var node = await http.GetFromJsonAsync<JsonObject>($"{root}/federation/v1/node");
+            var node = await http.GetFromJsonAsync<JsonObject>($"{root}/Federation/V1/Node");
             Assert.Equal(app.Services.GetRequiredService<NodeIdentity>().NodeId, node!["nodeId"]!.GetValue<string>());
 
-            Assert.Equal(HttpStatusCode.OK, (await http.GetAsync($"{root}/federation/v1/announcements")).StatusCode);
-            Assert.Equal(HttpStatusCode.OK, (await http.GetAsync($"{root}/federation/v1/peers")).StatusCode);
-            Assert.Equal(HttpStatusCode.OK, (await http.GetAsync($"{root}{RadarRoutes.ApiPath}/servers")).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await http.GetAsync($"{root}/Federation/V1/Announcements")).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await http.GetAsync($"{root}/Federation/V1/Peers")).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await http.GetAsync($"{root}{RadarRoutes.ApiPath}/Servers")).StatusCode);
             Assert.Equal(HttpStatusCode.OK, (await http.GetAsync($"{root}{RadarRoutes.ApiPath}/games")).StatusCode);
 
-            var health = await http.GetFromJsonAsync<JsonObject>($"{root}/health");
+            var health = await http.GetFromJsonAsync<JsonObject>($"{root}/Health");
             Assert.Equal("ok", health!["status"]!.GetValue<string>());
         }
         finally

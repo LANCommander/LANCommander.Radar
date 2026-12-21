@@ -91,6 +91,10 @@ public sealed class UpstreamPollingTests
 
         Assert.Equal(["Server information from 333networks"], status.Credits([record], [credited, plain], time.GetUtcNow()));
 
+        // With a fallback, the upstream that asked for nothing is credited too.
+        Assert.Equal(["Server information from 333networks", "from errorist"],
+            status.Credits([record], [credited, plain], time.GetUtcNow(), u => $"from {u.Name}"));
+
         // Once the credited upstream's list has expired, so has its credit.
         time.Advance(TimeSpan.FromMinutes(31));
         Assert.Empty(status.Credits([record], [credited, plain], time.GetUtcNow()));

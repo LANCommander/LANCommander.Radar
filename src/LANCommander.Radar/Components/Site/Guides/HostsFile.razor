@@ -1,10 +1,12 @@
+@page "/Guides/HostsFile"
+@* The address before routes were PascalCased, for links already shared *@
 @page "/guides/hosts-file"
 @inherits GuideBase
 @using System.Net
 @inject IGameCatalog Catalog
 @inject PublicDirectory Directory
 
-<GuideArticle Slug="hosts-file">
+<GuideArticle Slug="HostsFile">
     <p>@((MarkupString)SiteStrings.Guide_HostsFile_Intro)</p>
     <p>@((MarkupString)SiteStrings.Guide_HostsFile_Catch)</p>
 
@@ -16,7 +18,7 @@
     <p>@SiteStrings.Guide_HostsFile_SaveCopy</p>
 
     <h2>@SiteStrings.Guide_HostsFile_GameSpyHeading</h2>
-    <form method="get" action="/guides/hosts-file" class="browse-filters">
+    <form method="get" action="/Guides/HostsFile" class="browse-filters">
         <input type="text" name="game" value="@_game" list="gamespy-games" placeholder="@SiteStrings.Guide_HostsFile_GameNamePlaceholder" aria-label="@SiteStrings.Guide_HostsFile_GameNameLabel" style="flex: 1; min-width: 220px;" />
         <datalist id="gamespy-games">
             @foreach (var game in _games)

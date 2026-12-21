@@ -43,7 +43,7 @@ builder.Services.AddSingleton<IDbContextFactory<RadarDbContext>>(database);
 builder.Services.AddSingleton(users);
 builder.Services.AddRadar(radar);
 
-// Public reads (/api/v1, /federation/v1) are cached for a short while, so many browsers or peers
+// Public reads (/Api/V1, /Federation/V1) are cached for a short while, so many browsers or peers
 // asking at once cost one registry walk. Signed-in admins bypass it (the default policy skips
 // authenticated requests). Cache-Control lets a reverse proxy or CDN in front cache them too.
 var httpCacheSeconds = radar.Get<RadarOptions>(RadarOptions.SectionName).HttpCacheSeconds;
@@ -73,7 +73,7 @@ builder.Services.AddOutputCache(o =>
         o.AddPolicy(SitePolicies.Cache, b => b.NoCache());
 });
 
-// Public pages and /api/v1 are limited per client address (fixed one-minute windows). Loopback
+// Public pages and /Api/V1 are limited per client address (fixed one-minute windows). Loopback
 // isn't limited, so a reverse proxy without TrustForwardedHeaders doesn't get everyone blocked
 // as one address; behind one, turn TrustForwardedHeaders on.
 builder.Services.AddRateLimiter(o =>
@@ -98,15 +98,15 @@ builder.Services.AddRateLimiter(o =>
 });
 
 // Admin interface. It needs an admin (see UserStore): the first is created on first start, with a
-// generated password in data/admin-password.txt if none is configured. /api/v1, /federation/v1,
-// /health and the game endpoints stay public.
+// generated password in data/admin-password.txt if none is configured. /Api/V1, /Federation/V1,
+// /Health and the game endpoints stay public.
 builder.Services.AddAdminAuth(builder.Configuration);
-// An OpenAPI document of the public HTTP API (/openapi/v1.json), and Scalar's reference page for
-// it (/api/docs). Both public, like the endpoints they describe.
+// An OpenAPI document of the public HTTP API (/OpenApi/v1.json), and Scalar's reference page for
+// it (/Api/Docs). Both public, like the endpoints they describe.
 builder.Services.AddRadarOpenApi();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
-// The admin views live under /admin, leaving the root to the public site.
-builder.Services.AddRadarUI(o => o.BasePath = "/admin");
+// The admin views live under /Admin, leaving the root to the public site.
+builder.Services.AddRadarUI(o => o.BasePath = "/Admin");
 
 var app = builder.Build();
 
@@ -157,7 +157,7 @@ app.MapAdminLogin();
 
 // The admin pages were at the root before the public site.
 foreach (var path in new[] { RadarLinks.GamesPath, RadarLinks.UpstreamsPath, RadarLinks.FederationPath, RadarLinks.SettingsPath })
-    app.MapGet("/" + path, () => Results.Redirect("/admin/" + path, permanent: false));
+    app.MapGet("/" + path, () => Results.Redirect("/Admin/" + path, permanent: false));
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode().RequireAuthorization(AdminAuthExtensions.AdminRole);
 
 app.Run();

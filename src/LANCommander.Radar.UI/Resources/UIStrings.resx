@@ -1089,7 +1089,7 @@
     <value>Public API cache (seconds)</value>
   </data>
   <data name="Settings.Registry.HttpCache.Help" xml:space="preserve">
-    <value>How long /api/v1 and federation responses are cached; 0 turns it off. Applies after a restart.</value>
+    <value>How long /Api/V1 and federation responses are cached; 0 turns it off. Applies after a restart.</value>
   </data>
   <data name="Settings.RateLimit.Title" xml:space="preserve">
     <value>List rate limit</value>

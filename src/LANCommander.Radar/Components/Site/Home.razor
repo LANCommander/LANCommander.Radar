@@ -21,12 +21,12 @@
             <div class="home-actions">
                 @if (Site.Value.Browser)
                 {
-                    <a class="site-button primary" href="/servers">@SiteStrings.Home_BrowseServers</a>
+                    <a class="site-button primary" href="/Servers">@SiteStrings.Home_BrowseServers</a>
                 }
                 @if (Site.Value.Tools)
                 {
-                    <a class="site-button" href="/patcher">@SiteStrings.Home_PatchAGame</a>
-                    <a class="site-button" href="/guides">@SiteStrings.Home_SetupGuides</a>
+                    <a class="site-button" href="/Patcher">@SiteStrings.Home_PatchAGame</a>
+                    <a class="site-button" href="/Guides">@SiteStrings.Home_SetupGuides</a>
                 }
             </div>
         </div>
@@ -88,7 +88,7 @@
                 {
                     @if (Site.Value.Browser)
                     {
-                        <a class="home-game" href="@($"/servers?game={Uri.EscapeDataString(game.Id)}")">@game.Label<span>@game.Servers</span></a>
+                        <a class="home-game" href="@($"/Servers?game={Uri.EscapeDataString(game.Id)}")">@game.Label<span>@game.Servers</span></a>
                     }
                     else
                     {
@@ -105,15 +105,15 @@
             @SiteStrings.Home_OnlineIntro
         </p>
         <div class="card-grid">
-            <a class="site-card site-card-link" href="/guides">
+            <a class="site-card site-card-link" href="/Guides">
                 <h3>@SiteStrings.Home_SettingTitle</h3>
                 <p>@SiteStrings.Home_SettingText</p>
             </a>
-            <a class="site-card site-card-link" href="/patcher">
+            <a class="site-card site-card-link" href="/Patcher">
                 <h3>@SiteStrings.Home_PatchTitle</h3>
                 <p>@SiteStrings.Home_PatchText</p>
             </a>
-            <a class="site-card site-card-link" href="/guides/hosts-file">
+            <a class="site-card site-card-link" href="/Guides/HostsFile">
                 <h3>@SiteStrings.Home_DnsTitle</h3>
                 <p>@SiteStrings.Home_DnsText</p>
             </a>
@@ -139,7 +139,7 @@
     {
         if (!Site.Value.Home)
         {
-            Navigation.NavigateTo("/admin");
+            Navigation.NavigateTo("/Admin");
             return;
         }
 

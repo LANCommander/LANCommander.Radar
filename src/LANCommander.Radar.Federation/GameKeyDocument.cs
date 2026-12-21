@@ -82,7 +82,7 @@ public sealed record GameKeyEntry
     public List<string> Keys { get; init; } = [];
 }
 
-/// <summary>Body of <c>GET /federation/v1/game-keys</c>.</summary>
+/// <summary>Body of <c>GET /Federation/V1/GameKeys</c>.</summary>
 public sealed record GameKeyBundle
 {
     /// <summary>node id → Base64 SPKI public key, for every origin appearing in <see cref="Documents"/>.</summary>

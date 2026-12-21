@@ -90,14 +90,14 @@ internal static class StatusEmbed
 
     /// <summary>
     /// The server's page on a Radar public site. The same path as the site's
-    /// <c>/servers/{protocol}/{game}/{endpoint}</c> route (PublicDirectory.DetailsUrl).
+    /// <c>/Servers/{protocol}/{game}/{endpoint}</c> route (PublicDirectory.DetailsUrl).
     /// </summary>
     internal static string? PageUrl(string? serverPageUrl, ServerKey key)
     {
         if (string.IsNullOrWhiteSpace(serverPageUrl) || !Uri.TryCreate(serverPageUrl.Trim(), UriKind.Absolute, out var site) || site.Scheme is not ("http" or "https"))
             return null;
 
-        return $"{site.ToString().TrimEnd('/')}/servers/{Uri.EscapeDataString(key.Protocol)}/{Uri.EscapeDataString(key.Game)}/{Uri.EscapeDataString(key.EndPoint.ToString())}";
+        return $"{site.ToString().TrimEnd('/')}/Servers/{Uri.EscapeDataString(key.Protocol)}/{Uri.EscapeDataString(key.Game)}/{Uri.EscapeDataString(key.EndPoint.ToString())}";
     }
 
     // Every line of a player table is this wide, so the code block fills a desktop embed: names

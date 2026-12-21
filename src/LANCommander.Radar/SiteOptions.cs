@@ -18,10 +18,10 @@ public sealed partial class SiteOptions
     /// </summary>
     public bool Home { get; set; }
 
-    /// <summary>The public server browser at <c>/servers</c>. Its data is public through <c>/api/v1</c> anyway.</summary>
+    /// <summary>The public server browser at <c>/Servers</c>. Its data is public through <c>/Api/V1</c> anyway.</summary>
     public bool Browser { get; set; } = true;
 
-    /// <summary>The executable patcher (<c>/patcher</c>) and the guides (<c>/guides</c>).</summary>
+    /// <summary>The executable patcher (<c>/Patcher</c>) and the guides (<c>/Guides</c>).</summary>
     public bool Tools { get; set; } = true;
 
     /// <summary>
@@ -32,7 +32,7 @@ public sealed partial class SiteOptions
     /// </summary>
     public string? Domain { get; set; }
 
-    /// <summary>Public page and <c>/api/v1</c> requests one address may make per minute. 0 turns the limit off.</summary>
+    /// <summary>Public page and <c>/Api/V1</c> requests one address may make per minute. 0 turns the limit off.</summary>
     public int RequestsPerMinute { get; set; } = 120;
 
     /// <summary>How long public pages are cached, in seconds. 0 turns caching off.</summary>

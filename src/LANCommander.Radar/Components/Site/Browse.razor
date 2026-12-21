@@ -1,4 +1,4 @@
-@page "/servers"
+@page "/Servers"
 @inject IOptions<SiteOptions> Site
 @inject PublicDirectory Directory
 @inject NavigationManager Navigation
@@ -18,7 +18,7 @@
     }
 </p>
 
-<form class="browse-filters" method="get" action="/servers" role="search">
+<form class="browse-filters" method="get" action="/Servers" role="search">
     <input type="search" name="q" value="@Q" placeholder="@SiteStrings.Browse_SearchPlaceholder" aria-label="@SiteStrings.Browse_SearchLabel" />
     <select name="game" aria-label="@SiteStrings.Browse_GameLabel" onchange="this.form.submit()">
         <option value="">@SiteStrings.Browse_AllGames</option>
@@ -49,7 +49,7 @@
             }
             else
             {
-                <span>@SiteStrings.Browse_EmptyNoMatch <a href="/servers">@SiteStrings.Browse_ShowAll</a></span>
+                <span>@SiteStrings.Browse_EmptyNoMatch <a href="/Servers">@SiteStrings.Browse_ShowAll</a></span>
             }
         </div>
     </div>
@@ -120,11 +120,6 @@ else
     }
 }
 
-@foreach (var credit in _credits)
-{
-    <p class="site-credits">@credit</p>
-}
-
 @code {
     const int PageSize = 50;
 
@@ -140,7 +135,6 @@ else
     bool _withPlayers;
     List<PublicServer> _matches = [];
     List<PublicServer> _page = [];
-    IReadOnlyList<string> _credits = [];
     int _offset;
     int _pageNumber = 1;
     int _pages = 1;
@@ -149,7 +143,7 @@ else
     {
         if (!Site.Value.Browser)
         {
-            Navigation.NavigateTo("/admin/servers");
+            Navigation.NavigateTo("/Admin/Servers");
             return;
         }
 
@@ -185,7 +179,6 @@ else
         _pageNumber = Math.Clamp(PageNumber ?? 1, 1, _pages);
         _offset = (_pageNumber - 1) * PageSize;
         _page = _matches.Skip(_offset).Take(PageSize).ToList();
-        _credits = Directory.Credits(_page);
     }
 
     static string ServersText(int count) => Plural(count, SiteStrings.Browse_Servers_One, SiteStrings.Browse_Servers_Other);

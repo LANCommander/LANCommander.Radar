@@ -4,10 +4,10 @@
 <div class="guide-layout">
     <nav class="guide-nav" aria-label="@SiteStrings.Guide_NavLabel">
         <p class="guide-nav-title">@SiteStrings.Guide_NavTitle</p>
-        <a href="/guides">@SiteStrings.Guide_AllGuides</a>
+        <a href="/Guides">@SiteStrings.Guide_AllGuides</a>
         @foreach (var guide in GuideCatalog.All)
         {
-            <a href="@($"/guides/{guide.Slug}")" class="@(guide.Slug == Slug ? "active" : null)">@guide.Title</a>
+            <a href="@($"/Guides/{guide.Slug}")" class="@(guide.Slug == Slug ? "active" : null)">@guide.Title</a>
         }
     </nav>
 

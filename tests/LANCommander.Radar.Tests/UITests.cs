@@ -124,8 +124,8 @@ public class UILinkTests
         var links = Links("");
 
         Assert.Equal("/", links.Overview);
-        Assert.Equal("/servers", links.Servers);
-        Assert.Equal("/settings", links.Settings);
+        Assert.Equal("/Servers", links.Servers);
+        Assert.Equal("/Settings", links.Settings);
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public class UILinkTests
         var links = Links("/Plugins/Radar/");
 
         Assert.Equal("/Plugins/Radar", links.Overview);
-        Assert.Equal("/Plugins/Radar/federation", links.Federation);
+        Assert.Equal("/Plugins/Radar/Federation", links.Federation);
     }
 
     [Fact]
@@ -142,10 +142,10 @@ public class UILinkTests
     {
         var links = Links("");
 
-        Assert.Equal("/servers", links.ServersFor());
-        Assert.Equal("/servers", links.ServersFor(source: ServerSourceFilter.All));
-        Assert.Equal("/servers?protocol=gamespy&game=bfield1942&source=Peer", links.ServersFor("gamespy", "bfield1942", ServerSourceFilter.Peer));
-        Assert.Equal("/servers?game=a%20b%26c", links.ServersFor(game: "a b&c"));
+        Assert.Equal("/Servers", links.ServersFor());
+        Assert.Equal("/Servers", links.ServersFor(source: ServerSourceFilter.All));
+        Assert.Equal("/Servers?protocol=gamespy&game=bfield1942&source=Peer", links.ServersFor("gamespy", "bfield1942", ServerSourceFilter.Peer));
+        Assert.Equal("/Servers?game=a%20b%26c", links.ServersFor(game: "a b&c"));
     }
 
     [Fact]

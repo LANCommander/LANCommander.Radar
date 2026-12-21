@@ -386,8 +386,8 @@ public static class AdminAuthExtensions
         services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(o =>
             {
-                o.LoginPath = "/login";
-                o.AccessDeniedPath = "/login";
+                o.LoginPath = "/Login";
+                o.AccessDeniedPath = "/Login";
                 o.Cookie.Name = "RadarAdmin";
                 o.Cookie.HttpOnly = true;
                 o.Cookie.SameSite = SameSiteMode.Lax;
@@ -419,10 +419,10 @@ public static class AdminAuthExtensions
 
     public static void MapAdminLogin(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet("/login", (HttpContext context, IAntiforgery antiforgery, string? returnUrl) =>
+        endpoints.MapGet("/Login", (HttpContext context, IAntiforgery antiforgery, string? returnUrl) =>
             LoginPage(context, antiforgery, returnUrl, null, null, StatusCodes.Status200OK));
 
-        endpoints.MapPost("/login", async Task<IResult> (HttpContext context, IAntiforgery antiforgery, UserStore users,
+        endpoints.MapPost("/Login", async Task<IResult> (HttpContext context, IAntiforgery antiforgery, UserStore users,
             [FromForm] string? userName, [FromForm] string? password, [FromForm] string? returnUrl) =>
         {
             switch (users.SignIn(context.Connection.RemoteIpAddress, userName, password, out var user, out var stamp))
@@ -446,13 +446,13 @@ public static class AdminAuthExtensions
                 ],
                 CookieAuthenticationDefaults.AuthenticationScheme);
             await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
-            return Results.LocalRedirect(IsLocal(returnUrl) ? returnUrl! : "/admin");
+            return Results.LocalRedirect(IsLocal(returnUrl) ? returnUrl! : "/Admin");
         });
 
-        endpoints.MapGet("/logout", async (HttpContext context) =>
+        endpoints.MapGet("/Logout", async (HttpContext context) =>
         {
             await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            return Results.LocalRedirect("/login");
+            return Results.LocalRedirect("/Login");
         });
     }
 
@@ -481,17 +481,18 @@ public static class AdminAuthExtensions
             </style>
             </head>
             <body>
-            <form method="post" action="/login">
+            <form method="post" action="/Login">
               <h1>LANCommander Radar</h1>
               {{(error is null ? "" : $"<p class=\"error\">{encode(error)}</p>")}}
               <label for="userName">{{encode(SiteStrings.Login_UserName)}}</label>
               <input id="userName" name="userName" type="text" value="{{encode(userName)}}" autocomplete="username" autocapitalize="none" spellcheck="false" required{{(focusPassword ? "" : " autofocus")}} />
               <label for="password">{{encode(SiteStrings.Login_Password)}}</label>
               <input id="password" name="password" type="password" autocomplete="current-password" required{{(focusPassword ? " autofocus" : "")}} />
-              <input type="hidden" name="returnUrl" value="{{encode(returnUrl ?? "/admin")}}" />
+              <input type="hidden" name="returnUrl" value="{{encode(returnUrl ?? "/Admin")}}" />
               <input type="hidden" name="{{encode(tokens.FormFieldName)}}" value="{{encode(tokens.RequestToken ?? "")}}" />
               <button type="submit">{{encode(SiteStrings.Login_SignIn)}}</button>
             </form>
+            {{ResxLiveSupport.OverlayScriptTag}}
             </body>
             </html>
             """;

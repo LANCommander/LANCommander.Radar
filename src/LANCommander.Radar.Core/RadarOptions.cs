@@ -45,7 +45,7 @@ public sealed class RadarOptions
     public int ServerQueryBatchSize { get; set; } = 400;
 
     /// <summary>
-    /// How long the public HTTP API (<c>/api/v1</c>) and federation endpoints are cached, here and by
+    /// How long the public HTTP API (<c>/Api/V1</c>) and federation endpoints are cached, here and by
     /// anything in between (<c>Cache-Control: public</c>). 0 turns caching off.
     /// </summary>
     public int HttpCacheSeconds { get; set; } = 30;

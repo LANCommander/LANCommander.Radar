@@ -131,12 +131,12 @@ public static class RadarHosting
     }
 
     /// <summary>
-    /// The endpoints anyone may call: federation (<c>federation/v1</c>, which peers pull) and the
+    /// The endpoints anyone may call: federation (<c>Federation/V1</c>, which peers pull) and the
     /// read-only listing API (<paramref name="apiPath"/>). Both relative to <paramref name="endpoints"/>,
     /// so a host can mount them under a prefix. Peers then use that prefix as this node's URL.
     /// </summary>
     /// <returns>The group holding them, for the host to add caching or anonymous access to.</returns>
-    public static RouteGroupBuilder MapRadarPublicEndpoints(this IEndpointRouteBuilder endpoints, string apiPath = "/api/v1")
+    public static RouteGroupBuilder MapRadarPublicEndpoints(this IEndpointRouteBuilder endpoints, string apiPath = "/Api/V1")
     {
         var group = endpoints.MapGroup("");
 
@@ -153,7 +153,7 @@ public static class RadarHosting
 
         var api = group.MapGroup(apiPath).WithTags("Listings");
 
-        api.MapGet("/servers", (IServerRegistry registry, string? protocol, string? game, ServerSource? source) =>
+        api.MapGet("/Servers", (IServerRegistry registry, string? protocol, string? game, ServerSource? source) =>
             Results.Json(
                 registry.Query(protocol, game, source)
                     .OrderBy(r => r.Protocol).ThenBy(r => r.Game).ThenBy(r => r.EndPoint.ToString())
@@ -174,7 +174,7 @@ public static class RadarHosting
                 "`game` the game id within it, `source` one of `Local`, `Peer` or `Upstream`.")
             .Produces<IEnumerable<ServerListing>>();
 
-        api.MapGet("/games", (IServerRegistry registry, IGameCatalog catalog) =>
+        api.MapGet("/Games", (IServerRegistry registry, IGameCatalog catalog) =>
             Results.Json(
                 registry.Query()
                     .GroupBy(r => (r.Protocol, r.Game))
@@ -193,7 +193,7 @@ public static class RadarHosting
     }
 
     /// <summary>A liveness check: <c>{ "status": "ok", "servers": n }</c>.</summary>
-    public static RouteHandlerBuilder MapRadarHealth(this IEndpointRouteBuilder endpoints, string path = "/health") =>
+    public static RouteHandlerBuilder MapRadarHealth(this IEndpointRouteBuilder endpoints, string path = "/Health") =>
         endpoints.MapGet(path, (IServerRegistry registry) => Results.Json(new HealthStatus("ok", registry.Count), Json))
             .WithTags("Health")
             .WithName("GetHealth")
@@ -201,7 +201,7 @@ public static class RadarHosting
             .Produces<HealthStatus>();
 }
 
-/// <summary>One listing in <c>GET /api/v1/servers</c>.</summary>
+/// <summary>One listing in <c>GET /Api/V1/Servers</c>.</summary>
 /// <param name="Protocol">Protocol family, e.g. <c>gamespy</c> or <c>quake3</c>. Always lower case.</param>
 /// <param name="Game">Game id within the protocol. Always lower case.</param>
 /// <param name="Address">The address clients query and connect to.</param>
@@ -222,12 +222,12 @@ public sealed record ServerListing(
     DateTimeOffset ExpiresAt,
     IReadOnlyDictionary<string, string> Properties);
 
-/// <summary>One game in <c>GET /api/v1/games</c>.</summary>
+/// <summary>One game in <c>GET /Api/V1/Games</c>.</summary>
 /// <param name="Protocol">Protocol family. Always lower case.</param>
 /// <param name="Game">Game id within the protocol. Always lower case.</param>
 /// <param name="DisplayName">The game's name, if the catalog knows it.</param>
 /// <param name="Servers">Listings held for it.</param>
 public sealed record GameSummary(string Protocol, string Game, string? DisplayName, int Servers);
 
-/// <summary>Body of <c>GET /health</c>.</summary>
+/// <summary>Body of <c>GET /Health</c>.</summary>
 public sealed record HealthStatus(string Status, int Servers);

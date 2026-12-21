@@ -83,7 +83,7 @@ public sealed record Announcement
     public ServerKey ServerKey => TryGetEndPoint(out var ep) ? ServerKey.Create(Protocol, Game, ep) : default;
 }
 
-/// <summary>Body of <c>GET /federation/v1/announcements</c>.</summary>
+/// <summary>Body of <c>GET /Federation/V1/Announcements</c>.</summary>
 public sealed record AnnouncementBundle
 {
     /// <summary>node id → Base64 SPKI public key, for every origin appearing in <see cref="Announcements"/>.</summary>
@@ -92,8 +92,8 @@ public sealed record AnnouncementBundle
     public List<Announcement> Announcements { get; init; } = [];
 }
 
-/// <summary>Body of <c>GET /federation/v1/node</c>.</summary>
+/// <summary>Body of <c>GET /Federation/V1/Node</c>.</summary>
 public sealed record NodeInfo(string NodeId, string PublicKey, string? PublicUrl, string Version, IReadOnlyList<string> Protocols);
 
-/// <summary>Body of <c>GET /federation/v1/peers</c>.</summary>
+/// <summary>Body of <c>GET /Federation/V1/Peers</c>.</summary>
 public sealed record PeerList(IReadOnlyList<string> Peers);

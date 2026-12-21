@@ -13,10 +13,10 @@ namespace LANCommander.Radar;
 public static class ApiDocs
 {
     public const string DocumentName = "v1";
-    public const string DocumentPath = "/openapi/{documentName}.json";
-    public const string ReferencePath = "/api/docs";
+    public const string DocumentPath = "/OpenApi/{documentName}.json";
+    public const string ReferencePath = "/Api/Docs";
 
-    private static readonly string[] DocumentedPrefixes = ["api/v1/", "federation/v1/", "health"];
+    private static readonly string[] DocumentedPrefixes = ["Api/V1/", "Federation/V1/", "Health"];
 
     public static IServiceCollection AddRadarOpenApi(this IServiceCollection services) =>
         services.AddOpenApi(DocumentName, options =>

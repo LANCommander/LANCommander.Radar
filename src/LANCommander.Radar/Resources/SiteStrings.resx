@@ -342,6 +342,10 @@
   <data name="Server.PropertiesHeading" xml:space="preserve">
     <value>Everything it reports</value>
   </data>
+  <data name="Server.SourceCredit" xml:space="preserve">
+    <value>Server information from {0}</value>
+    <comment>Under a server listed by an upstream master that has no attribution text of its own. {0} is the master's host name.</comment>
+  </data>
   <data name="Server.EmbedMap" xml:space="preserve">
     <value>Map: {0}</value>
     <comment>Link preview (Discord etc.). {0}: the map.</comment>
@@ -429,7 +433,7 @@
     <value>All guides</value>
   </data>
   <data name="Guide.ReportProblem" xml:space="preserve">
-    <value>Something here wrong or missing for your copy of the game? The &lt;a href="/patcher"&gt;patcher&lt;/a&gt;'s log and the hashes it shows say exactly which build you have; please include them when you &lt;a href="https://github.com/LANCommander/LANCommander.Radar/issues" rel="noopener"&gt;report it&lt;/a&gt;.</value>
+    <value>Something here wrong or missing for your copy of the game? The &lt;a href="/Patcher"&gt;patcher&lt;/a&gt;'s log and the hashes it shows say exactly which build you have; please include them when you &lt;a href="https://github.com/LANCommander/LANCommander.Radar/issues" rel="noopener"&gt;report it&lt;/a&gt;.</value>
     <comment>HTML. Keep the links' hrefs.</comment>
   </data>
   <data name="Guide.GameSpy.Title" xml:space="preserve">
@@ -866,18 +870,18 @@
     <comment>HTML.</comment>
   </data>
   <data name="Guide.Battlefield1942.PatchedInstalls" xml:space="preserve">
-    <value>&lt;strong&gt;Patched installs.&lt;/strong&gt; If your install has a patch or launcher that adds a &lt;code&gt;dinput8.dll&lt;/code&gt; pointing the game at &lt;code&gt;master.openspy.net&lt;/code&gt;, drop that &lt;code&gt;dinput8.dll&lt;/code&gt; into the &lt;a href="/patcher"&gt;patcher&lt;/a&gt;: it finds &lt;code&gt;openspy.net&lt;/code&gt; (and &lt;code&gt;gamespy.com&lt;/code&gt;) and points them at &lt;code&gt;{0}&lt;/code&gt;. Patches that read a &lt;code&gt;game.masterServer&lt;/code&gt; setting can be set there instead:</value>
+    <value>&lt;strong&gt;Patched installs.&lt;/strong&gt; If your install has a patch or launcher that adds a &lt;code&gt;dinput8.dll&lt;/code&gt; pointing the game at &lt;code&gt;master.openspy.net&lt;/code&gt;, drop that &lt;code&gt;dinput8.dll&lt;/code&gt; into the &lt;a href="/Patcher"&gt;patcher&lt;/a&gt;: it finds &lt;code&gt;openspy.net&lt;/code&gt; (and &lt;code&gt;gamespy.com&lt;/code&gt;) and points them at &lt;code&gt;{0}&lt;/code&gt;. Patches that read a &lt;code&gt;game.masterServer&lt;/code&gt; setting can be set there instead:</value>
     <comment>HTML. {0} = the domain patched games use (HTML-encoded). Followed by a game.masterServer config sample.</comment>
   </data>
   <data name="Guide.Battlefield1942.NoPatch" xml:space="preserve">
-    <value>&lt;strong&gt;No patch.&lt;/strong&gt; Use the &lt;a href="/guides/hosts-file?game=bfield1942"&gt;hosts file lines for bfield1942&lt;/a&gt;.</value>
+    <value>&lt;strong&gt;No patch.&lt;/strong&gt; Use the &lt;a href="/Guides/HostsFile?game=bfield1942"&gt;hosts file lines for bfield1942&lt;/a&gt;.</value>
     <comment>HTML.</comment>
   </data>
   <data name="Guide.Battlefield1942.ServerHeading" xml:space="preserve">
     <value>The dedicated server</value>
   </data>
   <data name="Guide.Battlefield1942.ServerPatch" xml:space="preserve">
-    <value>Patch &lt;code&gt;BF1942_w32ded.exe&lt;/code&gt; with the &lt;a href="/patcher"&gt;patcher&lt;/a&gt;. It holds &lt;code&gt;master.gamespy.com&lt;/code&gt;, which becomes &lt;code&gt;master.{0}&lt;/code&gt;.</value>
+    <value>Patch &lt;code&gt;BF1942_w32ded.exe&lt;/code&gt; with the &lt;a href="/Patcher"&gt;patcher&lt;/a&gt;. It holds &lt;code&gt;master.gamespy.com&lt;/code&gt;, which becomes &lt;code&gt;master.{0}&lt;/code&gt;.</value>
     <comment>HTML. {0} = the domain patched games use (HTML-encoded).</comment>
   </data>
   <data name="Guide.Battlefield1942.ServerInternet" xml:space="preserve">
@@ -918,7 +922,7 @@
     <value>Patching</value>
   </data>
   <data name="Guide.CallOfDuty.PatchStep1" xml:space="preserve">
-    <value>Drop &lt;code&gt;CoDMP.exe&lt;/code&gt; (and &lt;code&gt;CoDUOMP.exe&lt;/code&gt; for United Offensive) into the &lt;a href="/patcher"&gt;patcher&lt;/a&gt;. It finds about a dozen &lt;code&gt;activision.com&lt;/code&gt; names in each, the ones above among them.</value>
+    <value>Drop &lt;code&gt;CoDMP.exe&lt;/code&gt; (and &lt;code&gt;CoDUOMP.exe&lt;/code&gt; for United Offensive) into the &lt;a href="/Patcher"&gt;patcher&lt;/a&gt;. It finds about a dozen &lt;code&gt;activision.com&lt;/code&gt; names in each, the ones above among them.</value>
     <comment>HTML.</comment>
   </data>
   <data name="Guide.CallOfDuty.PatchStep2" xml:space="preserve">
@@ -943,7 +947,7 @@
     <value>Without patching</value>
   </data>
   <data name="Guide.CallOfDuty.WithoutPatching" xml:space="preserve">
-    <value>Put the four hostnames above in your &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt;, pointing at the node.</value>
+    <value>Put the four hostnames above in your &lt;a href="/Guides/HostsFile"&gt;hosts file&lt;/a&gt;, pointing at the node.</value>
     <comment>HTML.</comment>
   </data>
   <data name="Guide.CallOfDuty.LaterGames" xml:space="preserve">
@@ -1003,7 +1007,7 @@
     <comment>HTML.</comment>
   </data>
   <data name="Guide.GameSpy.PatchStep2" xml:space="preserve">
-    <value>Drop it into the &lt;a href="/patcher"&gt;patcher&lt;/a&gt;. It lists every &lt;code&gt;gamespy.com&lt;/code&gt; hostname it finds, with where it is in the file.</value>
+    <value>Drop it into the &lt;a href="/Patcher"&gt;patcher&lt;/a&gt;. It lists every &lt;code&gt;gamespy.com&lt;/code&gt; hostname it finds, with where it is in the file.</value>
     <comment>HTML.</comment>
   </data>
   <data name="Guide.GameSpy.PatchStep3" xml:space="preserve">
@@ -1069,7 +1073,7 @@
     <value>When patching doesn't work</value>
   </data>
   <data name="Guide.GameSpy.CopyProtection" xml:space="preserve">
-    <value>&lt;strong&gt;Copy protection.&lt;/strong&gt; SafeDisc and SecuROM keep the executable encrypted on disk, so the hostnames can't be seen. The patcher says so when it recognises one. Use the &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt;.</value>
+    <value>&lt;strong&gt;Copy protection.&lt;/strong&gt; SafeDisc and SecuROM keep the executable encrypted on disk, so the hostnames can't be seen. The patcher says so when it recognises one. Use the &lt;a href="/Guides/HostsFile"&gt;hosts file&lt;/a&gt;.</value>
     <comment>HTML.</comment>
   </data>
   <data name="Guide.GameSpy.NothingFound" xml:space="preserve">
@@ -1084,7 +1088,7 @@
     <value>Tried so far</value>
   </data>
   <data name="Guide.GameSpy.Tried" xml:space="preserve">
-    <value>Battlefield 1942 1.61 has been played end to end against a node (see &lt;a href="/guides/battlefield-1942"&gt;its guide&lt;/a&gt;). The patcher has been checked against the Battlefield 1942 and Neverwinter Nights 1.69 client and server executables, where it finds the master, list and Peerchat hostnames.</value>
+    <value>Battlefield 1942 1.61 has been played end to end against a node (see &lt;a href="/Guides/Battlefield1942"&gt;its guide&lt;/a&gt;). The patcher has been checked against the Battlefield 1942 and Neverwinter Nights 1.69 client and server executables, where it finds the master, list and Peerchat hostnames.</value>
     <comment>HTML.</comment>
   </data>
   <data name="Guide.HalfLife.Intro" xml:space="preserve">
@@ -1140,7 +1144,7 @@
     <value>Show lines</value>
   </data>
   <data name="Guide.HostsFile.GameNameHelp" xml:space="preserve">
-    <value>GameSpy games are known by a short name (&lt;code&gt;bfield1942&lt;/code&gt;, &lt;code&gt;nwn&lt;/code&gt;, &lt;code&gt;ut&lt;/code&gt;). The box suggests the games with servers up right now; for others, the name is in the &lt;code&gt;gamename&lt;/code&gt; of the game's GameSpy hostnames, which the &lt;a href="/patcher"&gt;patcher&lt;/a&gt; shows.</value>
+    <value>GameSpy games are known by a short name (&lt;code&gt;bfield1942&lt;/code&gt;, &lt;code&gt;nwn&lt;/code&gt;, &lt;code&gt;ut&lt;/code&gt;). The box suggests the games with servers up right now; for others, the name is in the &lt;code&gt;gamename&lt;/code&gt; of the game's GameSpy hostnames, which the &lt;a href="/Patcher"&gt;patcher&lt;/a&gt; shows.</value>
     <comment>HTML.</comment>
   </data>
   <data name="Guide.HostsFile.LinesFor" xml:space="preserve">
@@ -1181,7 +1185,7 @@
     <value>The in-game browser</value>
   </data>
   <data name="Guide.IdTech4.Browser" xml:space="preserve">
-    <value>Browsers only ask &lt;code&gt;net_master0&lt;/code&gt;, which is built in and can't be changed from the console. Their CD-key checks go there too. Patch the game's executable with the &lt;a href="/patcher"&gt;patcher&lt;/a&gt;, or redirect the hostname in your &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt;:</value>
+    <value>Browsers only ask &lt;code&gt;net_master0&lt;/code&gt;, which is built in and can't be changed from the console. Their CD-key checks go there too. Patch the game's executable with the &lt;a href="/Patcher"&gt;patcher&lt;/a&gt;, or redirect the hostname in your &lt;a href="/Guides/HostsFile"&gt;hosts file&lt;/a&gt;:</value>
     <comment>HTML. Followed by a table of built-in masters.</comment>
   </data>
   <data name="Guide.IdTech4.TableGame" xml:space="preserve">
@@ -1238,7 +1242,7 @@
     <value>The in-game browser</value>
   </data>
   <data name="Guide.Quake3.Browser" xml:space="preserve">
-    <value>ioquake3 and most engines based on it fetch the Internet list from the same &lt;code&gt;sv_master&lt;/code&gt; variables, so the line above does for players too. Builds that only ask a master built into the executable can be patched: the &lt;a href="/patcher"&gt;patcher&lt;/a&gt; finds &lt;code&gt;quake3arena.com&lt;/code&gt; and &lt;code&gt;idsoftware.com&lt;/code&gt; hostnames.</value>
+    <value>ioquake3 and most engines based on it fetch the Internet list from the same &lt;code&gt;sv_master&lt;/code&gt; variables, so the line above does for players too. Builds that only ask a master built into the executable can be patched: the &lt;a href="/Patcher"&gt;patcher&lt;/a&gt; finds &lt;code&gt;quake3arena.com&lt;/code&gt; and &lt;code&gt;idsoftware.com&lt;/code&gt; hostnames.</value>
     <comment>HTML.</comment>
   </data>
   <data name="Guide.Quake3.OwnPortsHeading" xml:space="preserve">
@@ -1306,7 +1310,7 @@
     <value>Servers</value>
   </data>
   <data name="Guide.Mta.ServersConfig" xml:space="preserve">
-    <value>Servers announce to an address in their deathmatch module: &lt;code&gt;mods/deathmatch/deathmatch.dll&lt;/code&gt; on Windows, &lt;code&gt;deathmatch.so&lt;/code&gt; on Linux. Replace &lt;code&gt;master.multitheftauto.com&lt;/code&gt; in it with the node's host name using the &lt;a href="/patcher"&gt;patcher&lt;/a&gt;. The new name can be at most 25 characters, and it has to serve the node itself rather than redirect to it. Leave &lt;code&gt;ase&lt;/code&gt; in &lt;code&gt;mtaserver.conf&lt;/code&gt; at 1, the default:</value>
+    <value>Servers announce to an address in their deathmatch module: &lt;code&gt;mods/deathmatch/deathmatch.dll&lt;/code&gt; on Windows, &lt;code&gt;deathmatch.so&lt;/code&gt; on Linux. Replace &lt;code&gt;master.multitheftauto.com&lt;/code&gt; in it with the node's host name using the &lt;a href="/Patcher"&gt;patcher&lt;/a&gt;. The new name can be at most 25 characters, and it has to serve the node itself rather than redirect to it. Leave &lt;code&gt;ase&lt;/code&gt; in &lt;code&gt;mtaserver.conf&lt;/code&gt; at 1, the default:</value>
     <comment>HTML. Followed by a config sample.</comment>
   </data>
   <data name="Guide.Mta.ServersNote" xml:space="preserve">
@@ -1332,11 +1336,11 @@
     <value>Pointing the game at a node</value>
   </data>
   <data name="Guide.Warband.Patch" xml:space="preserve">
-    <value>&lt;strong&gt;Patch.&lt;/strong&gt; Drop &lt;code&gt;mb_warband_dedicated.exe&lt;/code&gt; into the &lt;a href="/patcher"&gt;patcher&lt;/a&gt;: &lt;code&gt;warbandmain.taleworlds.com&lt;/code&gt; becomes &lt;code&gt;{0}&lt;/code&gt;. The new name can be at most 26 characters, and it has to serve the node itself on port 80 rather than redirect to it. The game and the server each have their own copy of the address, so each has to be patched (or redirected) on its own.</value>
+    <value>&lt;strong&gt;Patch.&lt;/strong&gt; Drop &lt;code&gt;mb_warband_dedicated.exe&lt;/code&gt; into the &lt;a href="/Patcher"&gt;patcher&lt;/a&gt;: &lt;code&gt;warbandmain.taleworlds.com&lt;/code&gt; becomes &lt;code&gt;{0}&lt;/code&gt;. The new name can be at most 26 characters, and it has to serve the node itself on port 80 rather than redirect to it. The game and the server each have their own copy of the address, so each has to be patched (or redirected) on its own.</value>
     <comment>HTML. {0} = the domain patched games use (HTML-encoded).</comment>
   </data>
   <data name="Guide.Warband.HostsFile" xml:space="preserve">
-    <value>&lt;strong&gt;Hosts file.&lt;/strong&gt; Since the master is plain HTTP, a &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt; line works too, on the server's machine and on the players':</value>
+    <value>&lt;strong&gt;Hosts file.&lt;/strong&gt; Since the master is plain HTTP, a &lt;a href="/Guides/HostsFile"&gt;hosts file&lt;/a&gt; line works too, on the server's machine and on the players':</value>
     <comment>HTML. Followed by a hosts file line.</comment>
   </data>
   <data name="Guide.Warband.ServersHeading" xml:space="preserve">
@@ -1361,7 +1365,7 @@
     <value>Radar runs the masters of the Dynamix games: Starsiege: Tribes on udp/28000, Starsiege on udp/29000, and Tribes 2 on udp/28002, plus the HTTP master the TribesNext patch uses. The masters have been checked against the live community masters and servers; pointing a real game at a node hasn't been tried yet.</value>
   </data>
   <data name="Guide.Tribes.StarsiegeTribes" xml:space="preserve">
-    <value>The community patches point the game at &lt;code&gt;t1m1.tribes1.co:28000&lt;/code&gt; and several other masters, set in the patch's master settings. Replace one with &lt;code&gt;{0}:28000&lt;/code&gt;, or redirect &lt;code&gt;t1m1.tribes1.co&lt;/code&gt; in your &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt;.</value>
+    <value>The community patches point the game at &lt;code&gt;t1m1.tribes1.co:28000&lt;/code&gt; and several other masters, set in the patch's master settings. Replace one with &lt;code&gt;{0}:28000&lt;/code&gt;, or redirect &lt;code&gt;t1m1.tribes1.co&lt;/code&gt; in your &lt;a href="/Guides/HostsFile"&gt;hosts file&lt;/a&gt;.</value>
     <comment>HTML. {0} = the node's master hostname (HTML-encoded).</comment>
   </data>
   <data name="Guide.Tribes.Starsiege" xml:space="preserve">
@@ -1372,7 +1376,7 @@
     <value>Tribes 2 with TribesNext</value>
   </data>
   <data name="Guide.Tribes.TribesNext" xml:space="preserve">
-    <value>TribesNext doesn't use the UDP master. Its scripts make HTTP requests to &lt;code&gt;master.tribesnext.com&lt;/code&gt; and &lt;code&gt;www.tribesnext.com&lt;/code&gt; on port 80, so both names have to reach a node that answers on port 80, through your &lt;a href="/guides/hosts-file"&gt;hosts file&lt;/a&gt; or DNS. Player accounts are still checked by TribesNext's own authentication servers.</value>
+    <value>TribesNext doesn't use the UDP master. Its scripts make HTTP requests to &lt;code&gt;master.tribesnext.com&lt;/code&gt; and &lt;code&gt;www.tribesnext.com&lt;/code&gt; on port 80, so both names have to reach a node that answers on port 80, through your &lt;a href="/Guides/HostsFile"&gt;hosts file&lt;/a&gt; or DNS. Player accounts are still checked by TribesNext's own authentication servers.</value>
     <comment>HTML.</comment>
   </data>
   <data name="Guide.UnrealTournament.Intro" xml:space="preserve">
@@ -1397,7 +1401,7 @@
     <value>Other games on the engine</value>
   </data>
   <data name="Guide.UnrealTournament.Other" xml:space="preserve">
-    <value>Deus Ex, Rune, Tactical Ops and other games of the time keep the same settings in their own INI files, with their own &lt;code&gt;GameName&lt;/code&gt;. The &lt;a href="/patcher"&gt;patcher&lt;/a&gt; can edit an INI file too: tick the Epic Games rule to swap &lt;code&gt;epicgames.com&lt;/code&gt; masters for &lt;code&gt;{0}&lt;/code&gt; ones, and it changes &lt;code&gt;gamespy.com&lt;/code&gt; masters such as &lt;code&gt;master0.gamespy.com&lt;/code&gt; by default.</value>
+    <value>Deus Ex, Rune, Tactical Ops and other games of the time keep the same settings in their own INI files, with their own &lt;code&gt;GameName&lt;/code&gt;. The &lt;a href="/Patcher"&gt;patcher&lt;/a&gt; can edit an INI file too: tick the Epic Games rule to swap &lt;code&gt;epicgames.com&lt;/code&gt; masters for &lt;code&gt;{0}&lt;/code&gt; ones, and it changes &lt;code&gt;gamespy.com&lt;/code&gt; masters such as &lt;code&gt;master0.gamespy.com&lt;/code&gt; by default.</value>
     <comment>HTML. {0} = the domain patched games use (HTML-encoded).</comment>
   </data>
   <data name="Guide.Ut2004.Intro" xml:space="preserve">

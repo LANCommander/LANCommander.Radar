@@ -45,7 +45,7 @@ public sealed class FederationSyncService(
 
         try
         {
-            var info = await http.GetFromJsonAsync<NodeInfo>($"{peer.Url}/federation/v1/node", cancellationToken)
+            var info = await http.GetFromJsonAsync<NodeInfo>($"{peer.Url}/Federation/V1/Node", cancellationToken)
                        ?? throw new InvalidDataException("Empty node info");
 
             if (info.NodeId == identity.NodeId)
@@ -65,7 +65,7 @@ public sealed class FederationSyncService(
 
             peer.NodeId = info.NodeId;
 
-            var bundle = await http.GetFromJsonAsync<AnnouncementBundle>($"{peer.Url}/federation/v1/announcements", cancellationToken);
+            var bundle = await http.GetFromJsonAsync<AnnouncementBundle>($"{peer.Url}/Federation/V1/Announcements", cancellationToken);
 
             if (bundle is not null)
             {
@@ -80,7 +80,7 @@ public sealed class FederationSyncService(
 
             if (options.CurrentValue.DiscoverPeers)
             {
-                var peerList = await http.GetFromJsonAsync<PeerList>($"{peer.Url}/federation/v1/peers", cancellationToken);
+                var peerList = await http.GetFromJsonAsync<PeerList>($"{peer.Url}/Federation/V1/Peers", cancellationToken);
 
                 foreach (var url in peerList?.Peers ?? [])
                     if (await peers.TryDiscoverAsync(url, cancellationToken))
@@ -100,14 +100,14 @@ public sealed class FederationSyncService(
     }
 
     /// <summary>
-    /// Separate from the listing sync so a peer running a version without <c>/game-keys</c> (404)
+    /// Separate from the listing sync so a peer running a version without <c>/GameKeys</c> (404)
     /// still counts as healthy.
     /// </summary>
     private async Task SyncGameKeysAsync(HttpClient http, PeerState peer, CancellationToken cancellationToken)
     {
         try
         {
-            var bundle = await http.GetFromJsonAsync<GameKeyBundle>($"{peer.Url}/federation/v1/game-keys", cancellationToken);
+            var bundle = await http.GetFromJsonAsync<GameKeyBundle>($"{peer.Url}/Federation/V1/GameKeys", cancellationToken);
 
             if (bundle is not null && gameKeys.Ingest(bundle, peer.Url) is var accepted and > 0)
                 logger.LogInformation("Learned game keys from {Count} nodes via {Url}", accepted, peer.Url);

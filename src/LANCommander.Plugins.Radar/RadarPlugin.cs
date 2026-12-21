@@ -131,7 +131,7 @@ public sealed class RadarPlugin : IPlugin
 }
 
 /// <summary>
-/// The public endpoints, under <c>/api/Plugins/Radar</c>: federation (<c>federation/v1</c>), the
+/// The public endpoints, under <c>/api/Plugins/Radar</c>: federation (<c>Federation/V1</c>), the
 /// listing API (<c>v1</c>) and <c>health</c>. Peers and browsers call them without signing in to
 /// LANCommander, so each is opened to anonymous callers; anything added here later stays
 /// administrators-only unless it is opened the same way.
@@ -189,5 +189,5 @@ public static class RadarRoutes
     public const string PublicEndpoints = $"/api/Plugins/{EndpointPrefix}";
 
     /// <summary>The listing API, relative to <see cref="PublicEndpoints"/>.</summary>
-    public const string ApiPath = "/v1";
+    public const string ApiPath = "/V1";
 }

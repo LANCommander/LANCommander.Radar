@@ -18,33 +18,33 @@ public enum GuideStatus
     Untested,
 }
 
-/// <param name="Slug">The guide's path under <c>/guides/</c>.</param>
+/// <param name="Slug">The guide's path under <c>/Guides/</c>.</param>
 /// <param name="Method">How the game is pointed at a node: "Settings", "Patch", "Hosts file"...</param>
 public sealed record GuideInfo(string Slug, string Title, string Summary, string Method, GuideStatus Status);
 
-/// <summary>The guides, in the order the index and sidebar show them. Each has a page at <c>/guides/{Slug}</c>.</summary>
+/// <summary>The guides, in the order the index and sidebar show them. Each has a page at <c>/Guides/{Slug}</c>.</summary>
 public static class GuideCatalog
 {
     /// <summary>Built on each read: the titles and summaries are in the request's language.</summary>
     public static IReadOnlyList<GuideInfo> All =>
     [
-        new("gamespy", SiteStrings.Guide_GameSpy_Title, SiteStrings.Guide_GameSpy_Summary, SiteStrings.Guide_Method_Patch, GuideStatus.Partly),
-        new("hosts-file", SiteStrings.Guide_HostsFile_Title, SiteStrings.Guide_HostsFile_Summary, SiteStrings.Guide_Method_HostsFile, GuideStatus.Partly),
-        new("battlefield-1942", SiteStrings.Guide_Battlefield1942_Title, SiteStrings.Guide_Battlefield1942_Summary, SiteStrings.Guide_Method_PatchOrHostsFile, GuideStatus.Partly),
-        new("call-of-duty", SiteStrings.Guide_CallOfDuty_Title, SiteStrings.Guide_CallOfDuty_Summary, SiteStrings.Guide_Method_Patch, GuideStatus.Partly),
-        new("unreal-tournament", SiteStrings.Guide_UnrealTournament_Title, SiteStrings.Guide_UnrealTournament_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Untested),
-        new("ut2004", SiteStrings.Guide_Ut2004_Title, SiteStrings.Guide_Ut2004_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Partly),
-        new("quake3", SiteStrings.Guide_Quake3_Title, SiteStrings.Guide_Quake3_Summary, SiteStrings.Guide_Method_SettingsOrPatch, GuideStatus.Partly),
-        new("doom3-quake4", SiteStrings.Guide_IdTech4_Title, SiteStrings.Guide_IdTech4_Summary, SiteStrings.Guide_Method_SettingsAndPatch, GuideStatus.Partly),
-        new("half-life", SiteStrings.Guide_HalfLife_Title, SiteStrings.Guide_HalfLife_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Untested),
-        new("cube2", SiteStrings.Guide_Cube2_Title, SiteStrings.Guide_Cube2_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Untested),
-        new("doom-ports", SiteStrings.Guide_DoomPorts_Title, SiteStrings.Guide_DoomPorts_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Untested),
-        new("openrct2", SiteStrings.Guide_OpenRCT2_Title, SiteStrings.Guide_OpenRCT2_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Tested),
-        new("tes3mp", SiteStrings.Guide_Tes3mp_Title, SiteStrings.Guide_Tes3mp_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Tested),
-        new("red-faction", SiteStrings.Guide_RedFaction_Title, SiteStrings.Guide_RedFaction_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Partly),
-        new("mta", SiteStrings.Guide_Mta_Title, SiteStrings.Guide_Mta_Summary, SiteStrings.Guide_Method_SettingsAndPatch, GuideStatus.Partly),
-        new("warband", SiteStrings.Guide_Warband_Title, SiteStrings.Guide_Warband_Summary, SiteStrings.Guide_Method_PatchOrHostsFile, GuideStatus.Partly),
-        new("tribes", SiteStrings.Guide_Tribes_Title, SiteStrings.Guide_Tribes_Summary, SiteStrings.Guide_Method_SettingsOrHostsFile, GuideStatus.Partly),
+        new("GameSpy", SiteStrings.Guide_GameSpy_Title, SiteStrings.Guide_GameSpy_Summary, SiteStrings.Guide_Method_Patch, GuideStatus.Partly),
+        new("HostsFile", SiteStrings.Guide_HostsFile_Title, SiteStrings.Guide_HostsFile_Summary, SiteStrings.Guide_Method_HostsFile, GuideStatus.Partly),
+        new("Battlefield1942", SiteStrings.Guide_Battlefield1942_Title, SiteStrings.Guide_Battlefield1942_Summary, SiteStrings.Guide_Method_PatchOrHostsFile, GuideStatus.Partly),
+        new("CallOfDuty", SiteStrings.Guide_CallOfDuty_Title, SiteStrings.Guide_CallOfDuty_Summary, SiteStrings.Guide_Method_Patch, GuideStatus.Partly),
+        new("UnrealTournament", SiteStrings.Guide_UnrealTournament_Title, SiteStrings.Guide_UnrealTournament_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Untested),
+        new("UT2004", SiteStrings.Guide_Ut2004_Title, SiteStrings.Guide_Ut2004_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Partly),
+        new("Quake3", SiteStrings.Guide_Quake3_Title, SiteStrings.Guide_Quake3_Summary, SiteStrings.Guide_Method_SettingsOrPatch, GuideStatus.Partly),
+        new("Doom3Quake4", SiteStrings.Guide_IdTech4_Title, SiteStrings.Guide_IdTech4_Summary, SiteStrings.Guide_Method_SettingsAndPatch, GuideStatus.Partly),
+        new("HalfLife", SiteStrings.Guide_HalfLife_Title, SiteStrings.Guide_HalfLife_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Untested),
+        new("Cube2", SiteStrings.Guide_Cube2_Title, SiteStrings.Guide_Cube2_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Untested),
+        new("DoomPorts", SiteStrings.Guide_DoomPorts_Title, SiteStrings.Guide_DoomPorts_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Untested),
+        new("OpenRCT2", SiteStrings.Guide_OpenRCT2_Title, SiteStrings.Guide_OpenRCT2_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Tested),
+        new("TES3MP", SiteStrings.Guide_Tes3mp_Title, SiteStrings.Guide_Tes3mp_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Tested),
+        new("RedFaction", SiteStrings.Guide_RedFaction_Title, SiteStrings.Guide_RedFaction_Summary, SiteStrings.Guide_Method_Settings, GuideStatus.Partly),
+        new("MTA", SiteStrings.Guide_Mta_Title, SiteStrings.Guide_Mta_Summary, SiteStrings.Guide_Method_SettingsAndPatch, GuideStatus.Partly),
+        new("Warband", SiteStrings.Guide_Warband_Title, SiteStrings.Guide_Warband_Summary, SiteStrings.Guide_Method_PatchOrHostsFile, GuideStatus.Partly),
+        new("Tribes", SiteStrings.Guide_Tribes_Title, SiteStrings.Guide_Tribes_Summary, SiteStrings.Guide_Method_SettingsOrHostsFile, GuideStatus.Partly),
     ];
 
     public static GuideInfo Get(string slug) => All.First(g => g.Slug == slug);
@@ -84,7 +84,7 @@ public abstract class GuideBase : ComponentBase
     protected override void OnInitialized()
     {
         if (!Site.Value.Tools)
-            Navigation.NavigateTo("/admin");
+            Navigation.NavigateTo("/Admin");
     }
 
     /// <summary>The node's IPv4 address, for hosts files: <see cref="Master"/> resolved (cached for 10 minutes), or a placeholder.</summary>

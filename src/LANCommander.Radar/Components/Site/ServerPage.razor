@@ -1,4 +1,4 @@
-@page "/servers/{Protocol}/{Game}/{EndPoint}"
+@page "/Servers/{Protocol}/{Game}/{EndPoint}"
 @inject IOptions<SiteOptions> Site
 @inject PublicDirectory Directory
 @inject NavigationManager Navigation
@@ -8,7 +8,7 @@
 @if (_server is null)
 {
     <PageTitle>@SiteStrings.Server_NotFoundPageTitle</PageTitle>
-    <a class="back-link" href="/servers">@SiteStrings.Server_AllServers</a>
+    <a class="back-link" href="/Servers">@SiteStrings.Server_AllServers</a>
     <h1 class="site-page-title">@SiteStrings.Server_NotFound</h1>
     <p class="site-lede">@SiteStrings.Server_NotFoundText</p>
 }
@@ -28,7 +28,7 @@ else
         <meta property="og:image" content="@Navigation.ToAbsoluteUri("img/radar-icon.png")" />
         <meta name="twitter:card" content="summary" />
     </HeadContent>
-    <a class="back-link" href="@($"/servers?game={Uri.EscapeDataString($"{server.Record.Protocol}/{server.Record.Game}")}")">@string.Format(SiteStrings.Server_GameServers, server.GameLabel)</a>
+    <a class="back-link" href="@($"/Servers?game={Uri.EscapeDataString($"{server.Record.Protocol}/{server.Record.Game}")}")">@string.Format(SiteStrings.Server_GameServers, server.GameLabel)</a>
     <h1 class="site-page-title">@(server.Hostname ?? server.Address)</h1>
     <div class="address-line">
         <span>@server.GameLabel</span>
@@ -172,7 +172,7 @@ else
     {
         if (!Site.Value.Browser)
         {
-            Navigation.NavigateTo("/admin/servers");
+            Navigation.NavigateTo("/Admin/Servers");
             return;
         }
 

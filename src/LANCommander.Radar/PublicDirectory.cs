@@ -79,9 +79,13 @@ public sealed class PublicDirectory(
 
     public string GameLabel(string protocol, string game) => catalog.Find(protocol, game)?.DisplayName ?? game;
 
-    /// <summary>Credits the upstreams' terms ask for, for those whose listings are among <paramref name="servers"/>.</summary>
+    /// <summary>
+    /// Where <paramref name="servers"/>' listings came from: each upstream's own attribution, or its
+    /// host for those without one.
+    /// </summary>
     public IReadOnlyList<string> Credits(IEnumerable<PublicServer> servers) =>
-        upstreams.Credits(servers.SelectMany(s => s.Mirrors.Prepend(s.Record)), radar.CurrentValue.Upstreams, time.GetUtcNow());
+        upstreams.Credits(servers.SelectMany(s => s.Mirrors.Prepend(s.Record)), radar.CurrentValue.Upstreams, time.GetUtcNow(),
+            u => string.Format(SiteStrings.Server_SourceCredit, u.Host));
 
     /// <summary>A listing by its key, from the snapshot or, for a mirror's address, the registry.</summary>
     public bool TryFind(ServerKey key, out PublicServer server)
@@ -97,7 +101,7 @@ public sealed class PublicDirectory(
     }
 
     public static string DetailsUrl(ServerKey key) =>
-        $"/servers/{Uri.EscapeDataString(key.Protocol)}/{Uri.EscapeDataString(key.Game)}/{Uri.EscapeDataString(key.EndPoint.ToString())}";
+        $"/Servers/{Uri.EscapeDataString(key.Protocol)}/{Uri.EscapeDataString(key.Game)}/{Uri.EscapeDataString(key.EndPoint.ToString())}";
 
     public static bool TryParseKey(string? protocol, string? game, string? endPoint, out ServerKey key)
     {

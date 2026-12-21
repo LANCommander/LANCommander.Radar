@@ -186,7 +186,7 @@ address, so raise or disable the per-address limit.
 
 ### Web interface
 
-Open `http://<host>:8080/admin` for the admin interface, built on [LANCommander.Server.UI](https://www.nuget.org/packages/LANCommander.Server.UI). It has these page:
+Open `http://<host>:8080/Admin` for the admin interface, built on [LANCommander.Server.UI](https://www.nuget.org/packages/LANCommander.Server.UI). It has these page:
 
 | Page | Shows |
 |---|---|
@@ -206,10 +206,10 @@ on every start and never stored in the database, so each deployment sets its own
 
 | Path | Shows | Setting |
 |---|---|---|
-| `/` | A landing page explaining the project. Off by default (the project's own node turns it on); when off, `/` goes to `/admin` | `Home` |
-| `/servers` | A server browser: search, filter by game, players and details for each server, read with the games' query layouts | `Browser` (on) |
-| `/patcher` | Patches the master hostnames built into a game's executable, in the visitor's browser. The file is never uploaded; a log lists every string found and changed, with SHA-256, SHA-1, MD5 and CRC32 of the file before and after | `Tools` (on) |
-| `/guides` | How to point each supported game at a node: settings, patching or the hosts file | `Tools` (on) |
+| `/` | A landing page explaining the project. Off by default (the project's own node turns it on); when off, `/` goes to `/Admin` | `Home` |
+| `/Servers` | A server browser: search, filter by game, players and details for each server, read with the games' query layouts | `Browser` (on) |
+| `/Patcher` | Patches the master hostnames built into a game's executable, in the visitor's browser. The file is never uploaded; a log lists every string found and changed, with SHA-256, SHA-1, MD5 and CRC32 of the file before and after | `Tools` (on) |
+| `/Guides` | How to point each supported game at a node: settings, patching or the hosts file | `Tools` (on) |
 
 - **`Domain`** is the domain players' games are pointed at, such as `lancmdr.app`. The patcher
   swaps it in for `gamespy.com` and the like, keeping the rest of each hostname, and the guides use
@@ -219,7 +219,7 @@ on every start and never stored in the database, so each deployment sets its own
   `CacheSeconds` (15). The server browser reads a snapshot of the listings rebuilt at most that
   often, so however many people browse, the registry is walked once per interval.
 - **Rate limit.** Each address may make `RequestsPerMinute` (120) requests to the public pages and
-  `/api/v1` and `/federation/v1` together, then gets `429` with `Retry-After`. Loopback isn't limited.
+  `/Api/V1` and `/Federation/V1` together, then gets `429` with `Retry-After`. Loopback isn't limited.
 - **Behind a reverse proxy**, set `TrustForwardedHeaders` so the limit and the sign-in lockout see
   each client's address from `X-Forwarded-For` rather than the proxy's. Only do this when the app's
   port can't be reached except through the proxy.
@@ -234,8 +234,8 @@ Radar also runs as a plugin for LANCommander server 2.2.1 or later (`LANCommande
   the standalone node uses, named `Plugin_Radar_*`. LANCommander migrates them before the plugin
   starts, and a new set is filled with the built-in defaults. If they can't be migrated, the
   plugin is turned off, its pages say so and its endpoints answer 503.
-- The public endpoints are under `/api/Plugins/Radar` (`federation/v1`, `v1/servers`,
-  `v1/games`, `health`). Use the server's address followed by `/api/Plugins/Radar` as the node's
+- The public endpoints are under `/api/Plugins/Radar` (`Federation/V1`, `V1/Servers`,
+  `V1/Games`, `Health`). Use the server's address followed by `/api/Plugins/Radar` as the node's
   federation public URL, and as the peer URL when another node adds it.
 - The game ports are the same, so open them on the LANCommander host. The TribesNext HTTP master
   is standalone only.  
@@ -323,7 +323,7 @@ connects out to Discord's gateway, so it works behind NAT, with no public URL.
 
 ## Patching Games
 
-See https://radar.lancommander.app/patcher for more information
+See https://radar.lancommander.app/Patcher for more information
 
 ## Building and testing
 
