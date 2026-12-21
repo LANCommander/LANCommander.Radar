@@ -1,0 +1,126 @@
+name: Radar Docker
+
+# Builds the lancommander/radar image from the Dockerfile.
+#
+# - Pull requests: build only (amd64 and arm64), nothing is pushed.
+# - Pushes to main: publish :development and :sha-<commit>.
+# - Tags like v1.2.3: publish :v1.2.3 and move :latest (or :prerelease for tags like v1.2.3-beta.1).
+# - Manual runs: build the chosen ref and publish it like a push to main, or as a release when
+#   given a tag.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch or release tag to build (e.g. main or v1.2.3)'
+        required: false
+        default: main
+        type: string
+
+concurrency:
+  group: radar-docker-${{ github.event_name }}-${{ inputs.ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: docker.io
+  IMAGE_NAME: lancommander/radar
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Resolve version
+        id: version
+        env:
+          REF: ${{ inputs.ref || github.ref_name }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [[ "$EVENT" != "pull_request" && "$REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            VERSION="${REF#v}"
+            echo "release=true" >> $GITHUB_OUTPUT
+            if [[ "$VERSION" == *-* ]]; then
+              echo "prerelease=true" >> $GITHUB_OUTPUT
+            else
+              echo "prerelease=false" >> $GITHUB_OUTPUT
+            fi
+          else
+            # Directory.Build.props' version, marked as a development build (the SDK appends the
+            # commit hash to the informational version itself)
+            BASE=$(grep -oPm1 '(?<=<Version>)[^<]+' Directory.Build.props)
+            VERSION="$BASE-dev.${{ github.run_number }}"
+            echo "release=false" >> $GITHUB_OUTPUT
+            echo "prerelease=false" >> $GITHUB_OUTPUT
+          fi
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Version: $VERSION"
+
+      - name: Extract metadata for Docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          flavor: latest=false
+          tags: |
+            type=raw,value=v${{ steps.version.outputs.version }},enable=${{ steps.version.outputs.release == 'true' }}
+            type=raw,value=latest,enable=${{ steps.version.outputs.release == 'true' && steps.version.outputs.prerelease == 'false' }}
+            type=raw,value=prerelease,enable=${{ steps.version.outputs.prerelease == 'true' }}
+            type=raw,value=development,enable=${{ steps.version.outputs.release == 'false' && github.event_name != 'pull_request' }}
+            type=sha,format=short,enable=${{ steps.version.outputs.release == 'false' && github.event_name != 'pull_request' }}
+            type=ref,event=pr
+          labels: |
+            org.opencontainers.image.title=LANCommander Radar
+            org.opencontainers.image.description=A decentralized master server for multiplayer games
+            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+
+      # No QEMU needed: the Dockerfile cross-publishes on the runner's platform, and the arm64
+      # stage only copies files.
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and publish
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ steps.version.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+
+      - name: Generate image attestation
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true

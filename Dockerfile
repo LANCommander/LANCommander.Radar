@@ -1,7 +1,12 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+# The SDK runs on the build machine's platform and cross-publishes for the target's (amd64 or
+# arm64), so multi-platform builds don't run the compiler under emulation.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+ARG TARGETARCH
+# Overrides <Version> in Directory.Build.props when given (the release workflow passes the tag)
+ARG VERSION=
 WORKDIR /src
 COPY . .
-RUN dotnet publish src/LANCommander.Radar/LANCommander.Radar.csproj -c Release -o /app
+RUN dotnet publish src/LANCommander.Radar/LANCommander.Radar.csproj -c Release -a $TARGETARCH --self-contained false -o /app ${VERSION:+-p:Version=$VERSION}
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
