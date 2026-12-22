@@ -492,7 +492,6 @@ public static class AdminAuthExtensions
               <input type="hidden" name="{{encode(tokens.FormFieldName)}}" value="{{encode(tokens.RequestToken ?? "")}}" />
               <button type="submit">{{encode(SiteStrings.Login_SignIn)}}</button>
             </form>
-            {{ResxLiveSupport.OverlayScriptTag}}
             </body>
             </html>
             """;
